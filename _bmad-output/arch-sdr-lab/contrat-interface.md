@@ -135,4 +135,9 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 
 - La courbe et le spectrogramme sont deux `canvas` nommés « Courbe de spectre » et « Spectrogramme » (`aria-label`).
 - Dans le `canvas` du spectrogramme, un point du spectre occupe un pixel de large et une ligne un pixel de haut. Le CSS l'étire à la taille de l'écran.
+- L'axe affiche ses fréquences en MHz sous forme de texte HTML, entre les deux `canvas`.
+- La légende affiche ses bornes et l'unité (`-100`, `-10`, `dBFS`) sous forme de texte HTML, au-dessus de la courbe.
+- Chaque onglet a le rôle `tab`.
+- La fréquence centrale est un champ de texte dont le nom accessible contient « Fréquence », en MHz avec trois décimales.
+- Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain » ; sa valeur s'affiche en dB avec une décimale.
 - Les textes affichés viennent de la [spec UX](../ux-spectre/EXPERIENCE.md#états).

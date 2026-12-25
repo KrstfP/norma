@@ -1,0 +1,217 @@
+"""Black-box tools for the acceptance tests: a running SDR Lab process and a simulated browser page.
+
+Everything here follows _bmad-output/arch-sdr-lab/contrat-interface.md, never the product code.
+"""
+
+import http.client
+import json
+import os
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from contextlib import suppress
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+from websockets.sync.client import connect
+
+HEADER = struct.Struct("<BBHIddIf")
+POINTS = 2048
+LINE_BYTES = HEADER.size + POINTS
+LINES_PER_SECOND = 20
+START_TIMEOUT_S = 15
+
+
+@dataclass(frozen=True)
+class Line:
+    number: int
+    time_s: float
+    center_frequency_hz: float
+    sample_rate_hz: int
+    levels_dbfs: np.ndarray
+    received_s: float
+
+    @property
+    def age_s(self) -> float:
+        return self.received_s - self.time_s
+
+    def frequency_hz(self, point: int) -> float:
+        return self.center_frequency_hz + (point - POINTS // 2) * self.sample_rate_hz / POINTS
+
+
+def parse_line(message: bytes) -> Line:
+    received_s = time.time()
+    assert len(message) == LINE_BYTES
+    version, kind, points, number, time_ms, center, rate, _gain = HEADER.unpack_from(message)
+    assert (version, kind, points) == (1, 1, POINTS)
+    levels = np.frombuffer(message, np.uint8, offset=HEADER.size) / -2.0
+    return Line(number, time_ms / 1000, center, rate, levels, received_s)
+
+
+def parse_utc(text: str) -> float:
+    """Return the POSIX time of a journal timestamp, which must be ISO 8601 in UTC."""
+    assert text.endswith("Z"), f"not a UTC timestamp: {text}"
+    moment = datetime.fromisoformat(text)
+    assert moment.tzinfo is not None and moment.utcoffset() == UTC.utcoffset(None)
+    return moment.timestamp()
+
+
+class SdrLab:
+    """An SDR Lab process on a free port, observed through its network interface and its stdout.
+
+    With `test_source`, the application runs on the scripted source of serve_with_test_source.py.
+    """
+
+    def __init__(self, *, test_source: bool = False, extra_host: str | None = None) -> None:
+        with socket.create_server(("127.0.0.1", 0)) as probe:
+            self.port = probe.getsockname()[1]
+        self.host = f"127.0.0.1:{self.port}"
+        self.extra_host = f"{extra_host}:{self.port}" if extra_host else None
+        self._test_source = test_source
+
+    def __enter__(self) -> "SdrLab":
+        self._folder = tempfile.TemporaryDirectory()
+        folder = Path(self._folder.name)
+        static = folder / "static"
+        static.mkdir()
+        (static / "index.html").write_text("<!doctype html><title>SDR Lab</title>")
+        self._stdout, self._stderr = folder / "stdout", folder / "stderr"
+
+        env = {name: value for name, value in os.environ.items() if not name.startswith("SDRLAB_")}
+        env |= {
+            "SDRLAB_BIND_ADDRESS": "127.0.0.1",
+            "SDRLAB_PORT": str(self.port),
+            "SDRLAB_ALLOWED_HOSTS": ",".join(filter(None, [self.host, self.extra_host])),
+            "SDRLAB_STATIC_DIR": str(static),
+            "PYTHONUNBUFFERED": "1",
+            # Nine hours away from UTC: a local time written as UTC is caught.
+            "TZ": "JST-9",
+        }
+        script = Path(__file__).with_name("serve_with_test_source.py")
+        target = [str(script)] if self._test_source else ["-m", "sdrlab"]
+        with self._stdout.open("wb") as out, self._stderr.open("wb") as err:
+            self._process = subprocess.Popen(
+                [sys.executable, *target], env=env, stdin=subprocess.PIPE, stdout=out, stderr=err
+            )
+        try:
+            assert self._wait_ready(), f"SDR Lab did not start:\n{self._stderr.read_text()[-2000:]}"
+        except BaseException:
+            self.__exit__()
+            raise
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self._process.terminate()
+        try:
+            self._process.wait(10)
+        except subprocess.TimeoutExpired:
+            self._process.kill()
+            self._process.wait()
+        with suppress(BrokenPipeError):
+            self._process.stdin.close()
+        self._folder.cleanup()
+
+    def _wait_ready(self) -> bool:
+        deadline = time.monotonic() + START_TIMEOUT_S
+        while time.monotonic() < deadline and self._process.poll() is None:
+            try:
+                self.request()
+                return True
+            except OSError:
+                time.sleep(0.1)
+        return False
+
+    def command(self, text: str) -> None:
+        """Send one command to the scripted test source."""
+        self._process.stdin.write(f"{text}\n".encode())
+        self._process.stdin.flush()
+
+    def request(
+        self,
+        path: str = "/",
+        *,
+        host: str | None = None,
+        origin: str | None = None,
+        websocket: bool = False,
+    ) -> tuple[int, bytes]:
+        """Send one GET with exactly these headers. Return the status and the body."""
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        connection.putrequest("GET", path, skip_host=True, skip_accept_encoding=True)
+        connection.putheader("Host", host or self.host)
+        if origin is not None:
+            connection.putheader("Origin", origin)
+        if websocket:
+            connection.putheader("Connection", "Upgrade")
+            connection.putheader("Upgrade", "websocket")
+            connection.putheader("Sec-WebSocket-Version", "13")
+            connection.putheader("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
+        connection.endheaders()
+        try:
+            response = connection.getresponse()
+            # An opened WebSocket has no HTTP body to read: its status already tells the outcome.
+            return response.status, b"" if response.status == 101 else response.read()
+        finally:
+            connection.close()
+
+    def journal(self, event: str | None = None, page: str | None = None) -> list[dict]:
+        """Return the journal entries. Every stdout line must be a JSON object."""
+        entries = [json.loads(line) for line in self._stdout.read_text().splitlines()]
+        return [
+            entry
+            for entry in entries
+            if event in (None, entry["event"]) and page in (None, entry.get("page"))
+        ]
+
+
+class Display:
+    """A browser page showing the spectrum: it acknowledges each line as soon as it reads it."""
+
+    def __init__(self, app: SdrLab, *, host: str | None = None) -> None:
+        self.page = uuid.uuid4().hex
+        host = host or app.host
+        self._connection = connect(
+            f"ws://{host}/ws?page={self.page}&attempt=0",
+            sock=socket.create_connection(("127.0.0.1", app.port), timeout=5),
+            origin=f"http://{host}",
+            ping_interval=None,
+            close_timeout=1,
+            proxy=None,
+        )
+
+    def __enter__(self) -> "Display":
+        self._socket = self._connection.__enter__()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._connection.__exit__(*exc)
+
+    def read(self, *, seconds: float, count: int | None = None) -> list[Line]:
+        """Read for `seconds`, or until `count` lines have arrived."""
+        lines: list[Line] = []
+        deadline = time.monotonic() + seconds
+        while count is None or len(lines) < count:
+            try:
+                message = self._socket.recv(timeout=max(0, deadline - time.monotonic()))
+            except TimeoutError:
+                break
+            if isinstance(message, bytes):
+                line = parse_line(message)
+                self._socket.send(json.dumps({"type": "ack", "line_number": line.number}))
+                lines.append(line)
+            if time.monotonic() >= deadline:
+                break
+        return lines
+
+    def close_page(self) -> None:
+        """Close the way a browser does when its page is closed."""
+        self._socket.close(code=1001)
+
+    def cut(self) -> None:
+        """Break the connection without a WebSocket close code."""
+        self._socket.socket.shutdown(socket.SHUT_RDWR)
