@@ -1,0 +1,9 @@
+  [8103] interruption logged 1.0 s after last ack
+  [8102] interruption logged 1.0 s after last ack
+  [8101] interruption logged 1.1 s after last ack
+  [8101] resumed, 558 lines dropped
+  [8102] resumed, 561 lines dropped
+  [8103] resumed, 0 lines dropped
+port 8102 ack=True ping_timeout=60: after the freeze 85 lines, 10 older than 1 s, client alive=True
+port 8101 ack=True ping_timeout=20: after the freeze 86 lines, 10 older than 1 s, client alive=True
+port 8103 ack=False ping_timeout=60: after the freeze 641 lines, 548 older than 1 s, client alive=True

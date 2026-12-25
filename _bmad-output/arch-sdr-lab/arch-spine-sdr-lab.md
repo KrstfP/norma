@@ -11,6 +11,7 @@ sources:
   - ../ux-spectre/EXPERIENCE.md
   - ../cadrage/cadrage-sponsor.md
   - ../cadrage/decisions-sponsor.md
+  - ../test-artifacts/test-design/test-design-epic-1.md
 ---
 
 # Architecture de SDR Lab
@@ -24,6 +25,7 @@ sources:
 - [Consistency conventions](#consistency-conventions)
 - [Stack](#stack)
 - [Structural seed and operations](#structural-seed-and-operations)
+- [Contract index](#contract-index)
 - [Capability map](#capability-map)
 - [Explicitly deferred decisions](#explicitly-deferred-decisions)
 - [Open questions](#open-questions)
@@ -110,7 +112,7 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 
 - **Binds:** E01, E02, E03
 - **Prevents:** une saturation ou des pertes calculées différemment selon la source.
-- **Rule:** Le cœur détecte la saturation à partir de la part d'échantillons bruts en butée, jamais à partir de la FFT. Le backend compte les pertes de ses files et compare le nombre d'échantillons reçus au temps écoulé.
+- **Rule:** Le cœur détecte la saturation à partir de la part d'échantillons bruts en butée, jamais à partir de la FFT. Le backend compte les pertes de ses files. Seul l'adaptateur d'une SDR compare en plus le nombre d'échantillons reçus au temps écoulé : une source simulée ou un fichier ne perd rien en USB, et un simple retard compterait comme une perte.
 - **Limite :** à notre connaissance, le pilote ne signale pas les pertes USB. L'écart avec l'horloge les estime sans prouver un zéro absolu ; le niveau « Excellent » de OKR-4 ne pourra donc pas être démontré ainsi. À vérifier pendant l'essai.
 
 ### AD-6 — Le backend détient l'état
@@ -129,7 +131,7 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 
 - **Binds:** all
 - **Prevents:** un site web ouvert dans le même navigateur qui piloterait la SDR, puisqu'il n'y a pas de mot de passe.
-- **Rule:** Le backend refuse toute commande et tout WebSocket dont l'en-tête `Host` ou `Origin` ne figure pas dans la configuration.
+- **Rule:** Le backend refuse toute requête HTTP et tout WebSocket dont l'en-tête `Host` ou `Origin` ne figure pas dans la configuration. Sans `Origin`, il accepte une requête HTTP, car un navigateur n'en envoie pas pour ouvrir une page, et refuse un WebSocket.
 
 ### AD-9 — pyrtlsdr plutôt que SoapySDR
 
@@ -153,6 +155,27 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 - **Limite :** un signal plus court qu'une ligne (50 ms) peut ne pas apparaître.
 - **À lever :** au changement de matériel, prévu par le sponsor. Refaire l'essai sur la nouvelle machine, puis régler la valeur pour couvrir tout le signal : environ 59 FFT par ligne à 2,4 Méch/s et 20 lignes par seconde.
 
+### AD-12 — Le navigateur confirme les lignes reçues
+
+- **Binds:** E01, E02, E03
+- **Prevents:** un navigateur bloqué que le backend croit à jour, et un retour sur de vieilles lignes.
+- **Rule:** Le navigateur confirme chaque ligne reçue. Le backend garde au plus 10 lignes non confirmées par navigateur, soit 0,5 s, et jette les suivantes jusqu'à la prochaine confirmation. Il note une coupure après 1 s sans nouvelle confirmation.
+- **Why:** Le système garde 34 à 45 s de lignes pour un client qui ne lit plus ([mesure](../test-artifacts/test-design/evidence/results.txt)). Dans un [prototype](evidence/ack_window.py), un client gelé 30 s relit [10 vieilles lignes avec confirmation, 548 sans](evidence/ack_window-results.txt).
+- **Limite :** la confirmation prouve la réception, pas le dessin à l'écran.
+
+### AD-13 — Simulateur en 16 bits
+
+- **Binds:** E01
+- **Prevents:** des niveaux faux et de faux pics dus au simulateur.
+- **Rule:** Le simulateur livre des échantillons `ci16_le`, avec un bruit moyen de -90 dBFS par point au plus au gain par défaut. Le reste du code accepte tous les formats de `IqBlock`.
+- **Why:** En 8 bits, la porteuse de référence à -60 dBFS est fausse de 5 à 11 dB ([mesure](../test-artifacts/test-design/evidence/results.txt)). Le 16 bits garde une butée, utile à la saturation de la story 2.
+
+### AD-14 — Source fournie à l'assemblage
+
+- **Binds:** E01, E02, E03
+- **Prevents:** du code de test dans le produit.
+- **Rule:** `bootstrap.create_app` accepte une source `IqSource` en argument. Les sources de test restent dans `backend/tests/`.
+
 ## Consistency conventions
 
 | Sujet | Convention |
@@ -163,7 +186,7 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 | Échantillons bruts | Format de la source conservé pour l'enregistrement (`cu8` pour la RTL-SDR) ; conversion en flottant pour le calcul |
 | Ligne de spectre | 2 048 points, fréquences croissantes, un octet par point : `dBFS = -octet / 2` |
 | Cadence d'affichage | 20 lignes par seconde, soit environ 41 Ko/s |
-| Temps | UTC, ISO 8601 |
+| Temps | UTC, ISO 8601 ; en ms depuis 1970 dans les lignes binaires |
 | Erreurs HTTP | `code` stable en anglais et `message` affichable |
 | Configuration | Variables d'environnement `SDRLAB_*`, lues uniquement par `bootstrap` |
 | Journal | JSON sur la sortie standard : démarrage, coupures d'affichage, pertes, erreurs de la source |
@@ -214,11 +237,17 @@ deploy/
 - Aucun service payant ni cloud.
 - **Essai sur le Pi, pendant E01 :** une heure à 2,4 Méch/s avec FFT et un navigateur connecté. Il relève les pertes, le processeur et la mémoire, puis l'effet d'une clé débranchée. En cas d'échec, il est refait à environ 1 MHz, comme le prévoit le critère d'arrêt du PRD. Un [premier test](../../deploy/pi-check/README.md), sans navigateur, vérifie la clé, l'USB et la FFT dès maintenant.
 
+## Contract index
+
+| Contract | Status | Owning epic | Canonical path |
+|---|---|---|---|
+| Configuration, HTTP, WebSocket, journal, source IQ | Approved | E01 | [contrat-interface.md](contrat-interface.md) |
+
 ## Capability map
 
 | Epic | Emplacement | Décisions |
 |---|---|---|
-| E01 Spectre sans matériel | `core`, `simulated`, `iq_file`, `web`, `frontend` | AD-1 à AD-8, AD-10, AD-11 |
+| E01 Spectre sans matériel | `core`, `simulated`, `iq_file`, `web`, `frontend` | AD-1 à AD-8, AD-10 à AD-14 |
 | E02 Spectre en direct | `rtlsdr`, `deploy` | AD-3 à AD-6, AD-9, AD-11 |
 | E03 Enregistrement SigMF | `sigmf`, cas d'utilisation d'enregistrement | AD-3, AD-4, AD-6 |
 | E04 à E07 | À définir | AD-1, AD-2, AD-3 |
@@ -250,6 +279,8 @@ Le sponsor n'a pas confirmé ces choix un par un. Aucun ne bloque E01.
 
 | Sujet | Hypothèse |
 |---|---|
+| Dessin du spectrogramme | Un point par pixel dans le spectrogramme, étiré par le CSS |
+| Gain par défaut du simulateur | 28 dB, repris de la maquette |
 | Files (AD-4) | Lignes de spectre anciennes jetées ; retard d'enregistrement compté comme perte |
 | Mesures (AD-5) | Saturation lue sur le signal brut ; pertes estimées avec l'horloge |
 | Ligne de spectre | 2 048 points, un octet par point |

@@ -1,0 +1,11 @@
+float noise=  -85 hann            offset=0 | err -40:0.04 dB -60:0.35 dB | floor median -85.2 max other -79.2 dBFS
+float noise=  -90 hann            offset=0 | err -40:0.02 dB -60:0.19 dB | floor median -90.2 max other -84.3 dBFS
+cs16  noise=  -90 hann            offset=0 | err -40:0.02 dB -60:0.23 dB | floor median -90.2 max other -84.4 dBFS
+float noise=  -90 hann            offset=0.5 | err -40:1.44 dB -60:1.67 dB | floor median -90.2 max other -84.7 dBFS
+float noise=  -90 rect            offset=0.5 | err -40:3.94 dB -60:4.12 dB | floor median -89.5 max other -64.4 dBFS
+float noise=  -90 blackman-harris offset=0.5 | err -40:0.84 dB -60:1.03 dB | floor median -90.2 max other -84.8 dBFS
+cu8   noise= -300 hann            offset=0 | err -40:3.18 dB -60:140.00 dB | floor median -200.0 max other -51.8 dBFS
+cu8   noise=  -90 hann            offset=0 | err -40:1.65 dB -60:10.53 dB | floor median -82.8 max other -56.5 dBFS
+cu8   noise=  -85 hann            offset=0 | err -40:1.08 dB -60:5.28 dB | floor median -80.1 max other -62.5 dBFS
+client SO_RCVBUF None absorbed 1857060 bytes = 45.2 s of lines
+client SO_RCVBUF 4096 absorbed 1409724 bytes = 34.4 s of lines

@@ -22,7 +22,7 @@ Le sponsor ouvre son navigateur et voit défiler le spectre d'un signal simulé,
 - **À l'écran :** l'onglet Spectre montre la courbe de spectre, l'axe des fréquences et le spectrogramme. Le bandeau montre la fréquence, le gain, la légende des couleurs et la source.
 - **En cas de coupure :** un message apparaît, puis l'affichage reprend seul.
 - **Pour le suivi :** le journal de l'application note les coupures et les échantillons perdus.
-- **Socle :** la story crée aussi le backend, le frontend, l'image Docker et la CI dont elle a besoin.
+- **Socle :** la story crée aussi le backend et le frontend. Otto fournit l'image Docker et la CI.
 - **Part du sponsor :** il lance l'image sur son Mac pour la vérification finale, car l'environnement des agents n'a pas accès à Docker.
 
 ## Requirements
@@ -43,6 +43,7 @@ Signal de référence, au gain par défaut du simulateur : une porteuse à 100,6
 - **E01-REQ-07 — Retour au direct :** WHEN ce navigateur recommence à lire, SDR Lab shall lui envoyer des lignes datant de moins d'une seconde.
 - **E01-REQ-08 — Requête refusée :** IF une requête HTTP porte un en-tête `Host` ou `Origin` absent de la configuration, THEN SDR Lab shall la refuser.
 - **E01-REQ-08 — WebSocket refusé :** IF une demande de WebSocket porte un en-tête `Host` ou `Origin` absent de la configuration, THEN SDR Lab shall la refuser.
+- **E01-REQ-08 — WebSocket sans origine :** IF une demande de WebSocket ne porte pas d'en-tête `Origin`, THEN SDR Lab shall la refuser.
 - **E01-REQ-09 (OKR-3) — Coupure notée :** WHEN un navigateur connecté ne reçoit plus de ligne pendant plus d'une seconde, SDR Lab shall écrire dans le journal le début de la coupure en heure UTC.
 - **E01-REQ-09 (OKR-3) — Reprise notée :** WHEN l'affichage reprend, SDR Lab shall écrire dans le journal l'heure UTC de la reprise.
 - **E01-REQ-09 (OKR-3) — Fermeture volontaire :** WHEN le sponsor ferme la page, SDR Lab shall écrire dans le journal une fermeture distincte d'une coupure.
@@ -66,7 +67,7 @@ Signal de référence, au gain par défaut du simulateur : une porteuse à 100,6
 | E01-REQ-05 | Backend injoignable à l'ouverture de la connexion | « Connexion au Raspberry Pi… » | Test dans un navigateur |
 | E01-REQ-06 | Backend arrêté 10 s puis relancé | Message en moins de 5 s, puis reprise en moins de 5 s sans recharger la page | Test dans un navigateur |
 | E01-REQ-07 | Client bloqué 30 s, second client actif | Aucune perte au journal ; second client sans interruption ; premier client de retour au direct | Test automatisé avec deux clients |
-| E01-REQ-08 | `Host` inconnu, puis `Origin` inconnu, en HTTP et en WebSocket | Quatre refus ; aucune ligne de spectre envoyée | Tests négatifs automatisés |
+| E01-REQ-08 | `Host` inconnu, puis `Origin` inconnu, en HTTP et en WebSocket ; `Origin` absent en WebSocket, puis en HTTP | Cinq refus, aucune ligne de spectre envoyée ; la requête HTTP sans `Origin` est acceptée | Tests négatifs automatisés |
 | E01-REQ-09 | Flux suspendu 3 s, puis page fermée | Une coupure, une reprise et une fermeture distincte au journal, en JSON et en UTC | Test automatisé sur la sortie standard |
 | E01-REQ-10 | Source de test déclarant 1 000 échantillons perdus | 1 000 échantillons perdus au journal | Test automatisé sur la sortie standard |
 | INV-4 | CI sans SDR ni pilote RTL-SDR | Tous les tests automatisés passent et l'image ARM64 se construit | CI |
@@ -81,11 +82,15 @@ Verify: sur le Mac, sans SDR, le sponsor lance l'image et ouvre l'interface. Il 
 - design — _bmad-output/ux-spectre/EXPERIENCE.md#couleur
 - design — _bmad-output/ux-spectre/EXPERIENCE.md#états
 - design — _bmad-output/ux-spectre/mockups/key-spectre.html
-- architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-1 à AD-8, AD-10, AD-11)
+- architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-1 à AD-8, AD-10 à AD-14)
+- contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md
+- stratégie de test — _bmad-output/test-artifacts/test-design/test-design-epic-1.md
 
 ## Notes
 
 - Decision: 2026-12-25 — signal de référence de deux porteuses, placées de façon asymétrique pour révéler un spectre inversé.
 - Decision: 2026-12-25 — tolérance de 2 dB sur les niveaux ; délais de 5 secondes pour le message et la reprise ; coupure notée au-delà d'une seconde sans ligne.
 - Decision: 2026-12-25 — la CI tourne sur GitHub Actions, car le dépôt est sur GitHub.
+- Decision: 2026-12-25 — un WebSocket sans `Origin` est refusé ; une requête HTTP sans `Origin` est acceptée, car un navigateur n'en envoie pas pour ouvrir une page.
+- Decision: 2026-12-25 — Tess écrit les tests d'acceptation, Otto l'image Docker et la CI, Amelia le code et les tests unitaires.
 - Open question: fenêtre et moyennage de la FFT ; Amelia les propose dans son plan, que le sponsor valide avant le code.
