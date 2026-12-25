@@ -3,7 +3,7 @@ title: "Architecture de SDR Lab"
 template: arch-spine
 label: "Architecture Spine"
 version: 1.0.0
-status: draft
+status: final
 created: "2026-12-25"
 updated: "2026-12-25"
 sources:
@@ -27,6 +27,7 @@ sources:
 - [Capability map](#capability-map)
 - [Explicitly deferred decisions](#explicitly-deferred-decisions)
 - [Open questions](#open-questions)
+- [Hypothèses](#hypothèses)
 
 ## Context and inherited invariants
 
@@ -78,7 +79,6 @@ flowchart LR
 Le frontend n'est pas hexagonal : il isole seulement la réception des données et le dessin des composants React.
 
 ## Invariants and decisions
-<!-- open -->
 
 ### AD-1 — Un seul processus Python [ADOPTED]
 
@@ -104,13 +104,13 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 
 - **Binds:** E01, E02, E03
 - **Prevents:** un navigateur lent qui fait perdre des échantillons.
-- **Rule:** Des files de taille bornée séparent l'acquisition, le calcul, l'enregistrement et le web. Si le web prend du retard, le backend jette les lignes de spectre les plus anciennes. Si l'enregistrement prend du retard, le backend compte les échantillons manquants comme perdus. [ASSUMPTION]
+- **Rule:** Des files de taille bornée séparent l'acquisition, le calcul, l'enregistrement et le web. Si le web prend du retard, le backend jette les lignes de spectre les plus anciennes. Si l'enregistrement prend du retard, le backend compte les échantillons manquants comme perdus.
 
 ### AD-5 — Mesures faites sur le signal brut
 
 - **Binds:** E01, E02, E03
 - **Prevents:** une saturation ou des pertes calculées différemment selon la source.
-- **Rule:** Le cœur détecte la saturation à partir de la part d'échantillons bruts en butée, jamais à partir de la FFT. Le backend compte les pertes de ses files et compare le nombre d'échantillons reçus au temps écoulé. [ASSUMPTION]
+- **Rule:** Le cœur détecte la saturation à partir de la part d'échantillons bruts en butée, jamais à partir de la FFT. Le backend compte les pertes de ses files et compare le nombre d'échantillons reçus au temps écoulé.
 - **Limite :** à notre connaissance, le pilote ne signale pas les pertes USB. L'écart avec l'horloge les estime sans prouver un zéro absolu ; le niveau « Excellent » de OKR-4 ne pourra donc pas être démontré ainsi. À vérifier pendant l'essai.
 
 ### AD-6 — Le backend détient l'état
@@ -144,13 +144,14 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 - **Prevents:** un spectrogramme redessiné par React à chaque ligne.
 - **Rule:** shadcn/ui, validé par le sponsor, fournit les commandes. Un canvas dessine la courbe et le spectrogramme hors du cycle de rendu de React. Le frontend applique la palette.
 
-### AD-11 — FFT limitée à l'affichage
+### AD-11 — FFT limitée à l'affichage (temporaire, Pi 3)
 
 - **Binds:** E01, E02, E03
 - **Prevents:** un Pi 3 saturé par des FFT que l'écran ne montre pas.
-- **Rule:** Le backend calcule 8 FFT par ligne affichée, soit 160 par seconde au lieu d'environ 1 170 pour traiter tout le signal. La détection de saturation, le compte des pertes et l'enregistrement portent toujours sur tous les échantillons. [ASSUMPTION]
+- **Rule:** Le backend calcule `SDRLAB_FFTS_PER_LINE` FFT par ligne affichée. Le défaut est 8, soit 160 FFT par seconde, au lieu d'environ 1 170 pour traiter tout le signal. Aucun code ne suppose la valeur 8. La détection de saturation, le compte des pertes et l'enregistrement portent toujours sur tous les échantillons.
 - **Why:** Le premier test sur le Pi 3 utilise 70 % d'un cœur en traitant tout le signal, sans web ni enregistrement.
 - **Limite :** un signal plus court qu'une ligne (50 ms) peut ne pas apparaître.
+- **À lever :** au changement de matériel, prévu par le sponsor. Refaire l'essai sur la nouvelle machine, puis régler la valeur pour couvrir tout le signal : environ 59 FFT par ligne à 2,4 Méch/s et 20 lignes par seconde.
 
 ## Consistency conventions
 
@@ -160,15 +161,14 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 | Gain | dB, champ `gain_db` |
 | Niveau | dBFS ; 0 dBFS correspond à un signal sinusoïdal complexe à pleine échelle |
 | Échantillons bruts | Format de la source conservé pour l'enregistrement (`cu8` pour la RTL-SDR) ; conversion en flottant pour le calcul |
-| Ligne de spectre | 2 048 points, fréquences croissantes, un octet par point : `dBFS = -octet / 2` [ASSUMPTION] |
-| Cadence d'affichage | 20 lignes par seconde, soit environ 41 Ko/s [ASSUMPTION] |
+| Ligne de spectre | 2 048 points, fréquences croissantes, un octet par point : `dBFS = -octet / 2` |
+| Cadence d'affichage | 20 lignes par seconde, soit environ 41 Ko/s |
 | Temps | UTC, ISO 8601 |
 | Erreurs HTTP | `code` stable en anglais et `message` affichable |
 | Configuration | Variables d'environnement `SDRLAB_*`, lues uniquement par `bootstrap` |
 | Journal | JSON sur la sortie standard : démarrage, coupures d'affichage, pertes, erreurs de la source |
 
 ## Stack
-<!-- open -->
 
 Versions relevées le 2026-12-25 sur PyPI, npm, endoflife.date et Debian.
 
@@ -232,14 +232,25 @@ deploy/
 | Seuil de l'alerte de saturation | E01, puis E02 sur la SDR | Conception, puis essai sur le Pi |
 | Limites de fréquence et valeurs de gain | E02 | Quand le modèle de clé est relevé (OQ-3) |
 | Fréquence de contrôle de l'espace disque | E03 | Conception de l'epic |
+| Retour à une FFT sur tout le signal (AD-11) | E02 | Remplacement du Pi 3 |
 | Débit, gains par étage et pilote de la HackRF Pro | Aucun pour l'instant | Achat de la HackRF Pro |
 | Transport audio vers le navigateur | E04 | Lancement de E04 |
 | Décodeur externe pour ADS-B ou LRPT, et son accès à la SDR | E05, E06 | Lancement de chaque epic |
 
 ## Open questions
-<!-- open -->
 
 | Question | Qui répond | Pour |
 |---|---|---|
-| Le Pi 3 reçoit-il pendant une heure sans dépasser 1 % de pertes ? Une minute : 0 % | Test d'une heure | E02 |
+| Le Pi 3 reçoit-il pendant une heure sans dépasser 1 % de pertes ? Une minute : 0 % | Test d'une heure, non bloquant pour E01 | E02 |
 | Le Pi 3 alimente-t-il à la fois la clé et le disque externe ? | Essai avec le disque branché | E03 |
+
+## Hypothèses
+
+Le sponsor n'a pas confirmé ces choix un par un. Aucun ne bloque E01.
+
+| Sujet | Hypothèse |
+|---|---|
+| Files (AD-4) | Lignes de spectre anciennes jetées ; retard d'enregistrement compté comme perte |
+| Mesures (AD-5) | Saturation lue sur le signal brut ; pertes estimées avec l'horloge |
+| Ligne de spectre | 2 048 points, un octet par point |
+| Cadence | 20 lignes par seconde |

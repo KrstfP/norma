@@ -44,13 +44,12 @@ Fond sombre et interface neutre : la couleur est réservée au spectrogramme et 
 
 Maquette interactive : [key-spectre.html](mockups/key-spectre.html). Elle compare les quatre palettes ; [EXPERIENCE.md](EXPERIENCE.md) prévaut en cas d'écart.
 
-Le sponsor a validé le sélecteur de palette et shadcn/ui, sous réserve de l'avis de l'architecte.
+Le sponsor a validé le sélecteur de palette et shadcn/ui ; l'architecte a confirmé ce choix ([architecture](../arch-sdr-lab/arch-spine-sdr-lab.md), AD-10).
 
 ## Open questions
 
 | Question | Qui tranche | Quand |
 |---|---|---|
-| shadcn/ui convient-il à l'architecture (OQ-1) ? Le sponsor l'a validé côté UX | L'architecte | Avant la première interface construite |
 | Limites de fréquence et valeurs de gain de la clé (OQ-3) | Le sponsor | Avant l'essai sur le Pi |
 
 Hypothèses restantes, dont le fond sombre et l'interface neutre : non bloquantes, à revoir sur le premier écran construit. Liste : [Hypothèses](EXPERIENCE.md#hypothèses).

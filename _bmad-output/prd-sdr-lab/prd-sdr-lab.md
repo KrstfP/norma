@@ -2,7 +2,7 @@
 title: "SDR Lab"
 template: prd
 label: "Initiative PRD"
-version: 1.7.0
+version: 1.8.0
 status: final
 created: "2026-12-25"
 updated: "2026-12-25"
@@ -174,7 +174,7 @@ CAP-1. Le sponsor règle les paramètres de FFT depuis l'interface. Vérificatio
 
 | ID | Question | Qui tranche | Quand |
 |---|---|---|---|
-| OQ-1 | **Design system :** shadcn/ui ou IBM Carbon ? | Le sponsor, sur proposition de l'UX et de l'architecture | Avant la première interface construite |
+| OQ-1 | **Design system :** fermée, shadcn/ui retenu ([architecture](../arch-sdr-lab/arch-spine-sdr-lab.md), AD-10) | Le sponsor, avec l'accord de l'UX et de l'architecture | Tranché le 2026-12-25 |
 | OQ-2 | **Cadre légal** de l'écoute aéronautique | Le sponsor | Avant E04 |
 | OQ-3 | **Modèle de clé et antennes** exacts | Le sponsor | Avant l'essai sur le Pi, pendant E01 |
 | OQ-4 | **Satellites actifs** en LRPT | E06 | Au lancement de E06 |

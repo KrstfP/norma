@@ -7,7 +7,7 @@ updated: "2026-12-25"
 
 # Onglet Spectre : expérience
 
-Ce contrat couvre E01 et E02 du [PRD](../prd-sdr-lab/prd-sdr-lab.md). Il prévaut sur la maquette en cas d'écart. Composants : shadcn/ui, sous réserve de l'avis de l'architecte.
+Ce contrat couvre E01 et E02 du [PRD](../prd-sdr-lab/prd-sdr-lab.md). Il prévaut sur la maquette en cas d'écart. Composants : shadcn/ui ([architecture](../arch-sdr-lab/arch-spine-sdr-lab.md), AD-10).
 
 ## Écran
 
