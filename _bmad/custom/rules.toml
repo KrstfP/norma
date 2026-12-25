@@ -2,7 +2,7 @@
 
 [[rules]]
 id = "language"
-match = "bmad*"
+match = ["bmad*", "sdrlab-*"]
 
 [rules.agent]
 persistent_facts = [

@@ -1,0 +1,11 @@
+[skill]
+bmod = "bmod-sdrlab"
+source = "github:KrstfP/norma/.claude/skills"
+recommended_skills = [{ skill = "bmad-customize", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
+
+[skill.help]
+persona = "Otto, DevOps Engineer"
+phase = "implement"
+when = "Create or fix Docker images, GitHub Actions CI, Raspberry Pi deployment, and the development and operations guides"
+not_when = "Product code (bmad-agent-dev), acceptance tests (sdrlab-agent-qa-dev), stack or topology decisions (bmad-agent-architect)"
+writes = "Dockerfiles, Compose files, .github/workflows/, deploy/, docs/"

@@ -1,0 +1,28 @@
+[module]
+role = "SDR Lab project roles missing from BMad: test implementation and execution (Tess), images, CI and deployment (Otto)."
+not_for = "Test strategy (bmad-tea), product code and unit tests (bmad-agent-dev), architecture decisions (bmad-agent-architect)."
+rules = [
+  "Murat (bmad-tea) decides what to test, Tess (sdrlab-agent-qa-dev) writes and runs it, Amelia (bmad-agent-dev) writes product code and unit tests.",
+  "Run Tess in a session separate from the one that wrote the product code.",
+  "Dockerfiles, Compose files, GitHub Actions workflows and deploy/ go to Otto (sdrlab-agent-devops), even when a story includes them.",
+]
+
+[[routes]]
+kind = "intent"
+when = "Write acceptance tests for a story, run them, verify a fix or produce a test report"
+recommend = "sdrlab-agent-qa-dev"
+alt = ["bmad-tea"]
+why = "Tess implements and runs tests; Murat owns strategy, traceability and the quality opinion."
+
+[[routes]]
+kind = "intent"
+when = "Create or repair a Docker image, the CI, or the deployment on the Raspberry Pi"
+recommend = "sdrlab-agent-devops"
+alt = ["bmad-agent-dev"]
+why = "Otto owns build and deployment files; Amelia fixes product code that breaks the build."
+
+[[slots]]
+module = "tea"
+when = "Test levels, coverage targets, tolerances or reference data are undecided"
+recommend = "bmad-tea"
+why = "The test architect sets them before Tess writes tests."
