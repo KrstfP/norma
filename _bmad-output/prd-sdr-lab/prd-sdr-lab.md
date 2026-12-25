@@ -2,7 +2,7 @@
 title: "SDR Lab"
 template: prd
 label: "Initiative PRD"
-version: 1.5.0
+version: 1.6.0
 status: final
 created: "2026-12-25"
 updated: "2026-12-25"
@@ -10,6 +10,7 @@ sources:
   - ../brief-sdr-lab/brief-sdr-lab.md
   - ../cadrage/cadrage-sponsor.md
   - ../cadrage/decisions-sponsor.md
+  - ../ux-spectre/EXPERIENCE.md
 ---
 
 # SDR Lab
@@ -60,7 +61,7 @@ Le sponsor, ingénieur logiciel et futur radioamateur, veut comprendre ce qui se
 ## Scope and non-goals
 
 - **Périmètre du PRD :** tout SDR Lab. Le POC est l'onglet Spectre ; Écoute, Avions et Satellites météo viennent après. Détail : [brief](../brief-sdr-lab/brief-sdr-lab.md).
-- **Ajouts au POC par rapport au brief :** échelle en dBFS, fréquence et niveau sous le curseur, gain de la SDR affiché et réglable, alerte de saturation, échantillons perdus, courbe de spectre au-dessus du spectrogramme.
+- **Ajouts au POC par rapport au brief :** échelle en dBFS, fréquence et niveau sous le curseur, gain de la SDR affiché et réglable, alerte de saturation, échantillons perdus, courbe de spectre au-dessus du spectrogramme, choix de la palette du spectrogramme.
 - **Enregistrement :** IQ au format SigMF. Aucun usage des enregistrements n'est défini pour l'instant ; le sponsor verra plus tard.
 - **Plus tard :** mesure du SNR ; réglage de la FFT depuis l'interface (E07).
 - **Exclu :** toute émission ; balayage plus large que la bande de la SDR ; SDR branchée en USB sur le Mac ; exposition de l'interface sur Internet.
@@ -107,7 +108,7 @@ flowchart TD
   G --> F
 ```
 
-E01 apporte le spectrogramme. E02 apporte l'état de la SDR, ses erreurs et le changement de bande.
+E01 apporte le spectrogramme, ainsi que le changement de bande et de gain sur la source simulée. E02 apporte l'état de la SDR, ses erreurs et ces mêmes réglages sur la SDR.
 
 ## Capabilities Matrix
 
@@ -126,10 +127,14 @@ E01 apporte le spectrogramme. E02 apporte l'état de la SDR, ses erreurs et le c
 
 ### E01: Spectre sans matériel
 
-CAP-1. Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée ou un fichier IQ choisi au lancement. Vérification : un signal simulé apparaît à la bonne fréquence. Fait avancer OKR-3. Ne dépend d'aucun epic.
+CAP-1. Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée ou un fichier IQ choisi au lancement. Sur la source simulée, il change de bande et de gain. Vérification : un signal simulé apparaît à la bonne fréquence, y compris après un changement de bande ; un gain trop haut déclenche l'alerte de saturation. Fait avancer OKR-3. Ne dépend d'aucun epic.
 
 Saved for this epic:
 - Échelle en dBFS ; fréquence et niveau sous le curseur.
+- Choix de la palette du spectrogramme.
+- Source simulée : fréquence et gain réglables, saturation reproduite avec son alerte.
+- Fichier IQ : fréquence et gain désactivés ; lecture en boucle.
+- Écran, états et textes : [spec UX de l'onglet Spectre](../ux-spectre/EXPERIENCE.md).
 
 ### E02: Spectre en direct
 
@@ -138,7 +143,7 @@ CAP-1, CAP-2. Sur le Pi 5, le sponsor observe la bande reçue par la SDR, change
 Saved for this epic:
 - Bande par défaut affichée dès l'ouverture ; changement dans les limites de la SDR.
 - « SDR not found » si elle est absente, sinon le vrai message d'erreur.
-- Alerte de saturation ; échantillons perdus.
+- Alerte de saturation sur le signal de la SDR ; échantillons perdus.
 
 ### E03: Enregistrement SigMF
 

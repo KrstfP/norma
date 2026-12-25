@@ -51,7 +51,6 @@ Le sponsor a validé le sélecteur de palette et shadcn/ui, sous réserve de l'a
 | Question | Qui tranche | Quand |
 |---|---|---|
 | shadcn/ui convient-il à l'architecture (OQ-1) ? Le sponsor l'a validé côté UX | L'architecte | Avant la première interface construite |
-| Ajouter au PRD (E01) le sélecteur de palette, et la fréquence et le gain réglables sur la source simulée | Le PM | Avant le découpage de E01 |
 | Limites de fréquence et valeurs de gain de la clé (OQ-3) | Le sponsor | Avant l'essai sur le Pi |
 
 Hypothèses restantes, dont le fond sombre et l'interface neutre : non bloquantes, à revoir sur le premier écran construit. Liste : [Hypothèses](EXPERIENCE.md#hypothèses).
