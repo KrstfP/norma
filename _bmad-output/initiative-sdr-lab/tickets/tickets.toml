@@ -1,0 +1,61 @@
+[[epic]]
+id = 1
+slug = "epic-spectre-sans-materiel"
+title = "Spectre sans matériel"
+description = "Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée ou un fichier IQ, sans SDR."
+covers = ["CAP-1"]
+okrs = ["OKR-3", "OKR-4"]
+
+[[epic]]
+id = 2
+slug = "epic-spectre-en-direct"
+title = "Spectre en direct"
+description = "Sur le Pi 3, le sponsor observe la bande reçue par la SDR, change de bande et de gain, et voit l'état de la SDR."
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4"]
+after = [{ epic = 1, needs = "le port de source IQ, l'écran Spectre et le verdict de l'essai sur le Pi 3" }]
+
+[[epic]]
+id = 3
+slug = "epic-enregistrement-sigmf"
+title = "Enregistrement SigMF"
+description = "Le sponsor démarre et arrête un enregistrement IQ avec REC, et l'application sait le relire."
+covers = ["CAP-3"]
+okrs = ["OKR-4"]
+after = [{ epic = 2, needs = "la réception depuis la SDR" }]
+
+[[epic]]
+id = 4
+slug = "epic-ecoute-aeronautique"
+title = "Écoute aéronautique"
+description = "Le sponsor écoute avions et tour de contrôle à partir de fréquences mémorisées."
+covers = ["CAP-4"]
+okrs = ["OKR-2"]
+after = [{ epic = 2, needs = "la réception depuis la SDR" }]
+
+[[epic]]
+id = 5
+slug = "epic-avions"
+title = "Avions"
+description = "Le sponsor voit la position des avions captés par la SDR."
+covers = ["CAP-5"]
+okrs = ["OKR-2"]
+after = [{ epic = 2, needs = "la réception depuis la SDR" }]
+
+[[epic]]
+id = 6
+slug = "epic-satellites-meteo"
+title = "Satellites météo"
+description = "Le sponsor sait quand passe un satellite et sur quelle fréquence, puis récupère ses images."
+covers = ["CAP-6"]
+okrs = ["OKR-2"]
+after = [{ epic = 2, needs = "la réception depuis la SDR" }]
+
+[[epic]]
+id = 7
+slug = "epic-reglages-fft"
+title = "Réglages de la FFT"
+description = "Le sponsor règle les paramètres de FFT depuis l'interface."
+covers = ["CAP-1"]
+okrs = ["OKR-2"]
+after = [{ epic = 2, needs = "le spectre en direct" }]
