@@ -20,7 +20,7 @@ COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
 # ---- Python : deps communes SDR/RF (à ajuster) ----
 RUN pip install --no-cache-dir \
     numpy scipy matplotlib \
-    pyusb
+    pyusb uv
 
 # ---- BMAD ----
 # BMAD s'installe DANS un projet (pas en global) :

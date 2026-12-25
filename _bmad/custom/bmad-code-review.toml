@@ -1,0 +1,5 @@
+# The reviewer reports findings and never edits the code under review.
+# medium/high reviews run on a different model than the main session.
+[workflow]
+fixes = "handoff"
+review_model = "sonnet"

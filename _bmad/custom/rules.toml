@@ -1,0 +1,17 @@
+# Team rules shared by every BMad skill of the project.
+
+[[rules]]
+id = "language"
+match = "bmad*"
+
+[rules.agent]
+persistent_facts = [
+  "Converse with the sponsor and write project documentation in French.",
+  "Write code, technical identifiers, variable names and code comments in English.",
+]
+
+[rules.workflow]
+persistent_facts = [
+  "Converse with the sponsor and write project documentation in French.",
+  "Write code, technical identifiers, variable names and code comments in English.",
+]
