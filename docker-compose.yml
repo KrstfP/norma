@@ -1,0 +1,23 @@
+services:
+  claude-rf:
+    build: .
+    container_name: claude-rf
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    environment:
+      - SHELL=/bin/bash
+    volumes:
+      # Session Claude Code (login, settings, projets mémorisés)
+      - ~/.claude:/root/.claude
+      # Config git pour éviter que Claude Code se plaigne
+      - ~/.gitconfig:/root/.gitconfig:ro
+      # Ton projet
+      - .:/workspace
+      # DooD : builds Docker depuis le conteneur
+      - /var/run/docker.sock:/var/run/docker.sock
+      # USB direct (décommente si ta SDR est attachée à la VM Docker Desktop)
+      # - /dev/bus/usb:/dev/bus/usb
+    # devices pour SDR attachée à la VM :
+    # devices:
+    #   - /dev/bus/usb:/dev/bus/usb
