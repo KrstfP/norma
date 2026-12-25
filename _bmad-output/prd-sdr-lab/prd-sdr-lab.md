@@ -2,7 +2,7 @@
 title: "SDR Lab"
 template: prd
 label: "Initiative PRD"
-version: 1.6.0
+version: 1.7.0
 status: final
 created: "2026-12-25"
 updated: "2026-12-25"
@@ -31,7 +31,7 @@ sources:
 
 Ce PRD s'adresse au sponsor et aux agents qui construisent SDR Lab. Il s'appuie sur le [brief](../brief-sdr-lab/brief-sdr-lab.md), le [cadrage](../cadrage/cadrage-sponsor.md) et les [décisions du sponsor](../cadrage/decisions-sponsor.md).
 
-Le sponsor, ingénieur logiciel et futur radioamateur, veut comprendre ce qui se passe entre l'antenne et l'écran en construisant son propre outil. SDR Lab est une application web personnelle, servie par un Raspberry Pi 5 auquel la SDR est branchée. Il en est le seul utilisateur.
+Le sponsor, ingénieur logiciel et futur radioamateur, veut comprendre ce qui se passe entre l'antenne et l'écran en construisant son propre outil. SDR Lab est une application web personnelle, servie par un Raspberry Pi 3 auquel la SDR est branchée. Il en est le seul utilisateur.
 
 ## OKRs
 
@@ -46,14 +46,14 @@ Le sponsor, ingénieur logiciel et futur radioamateur, veut comprendre ce qui se
 
 | ID | Mesure | Passable | Good | Excellent | Comment on mesure | Epics |
 |---|---|---|---|---|---|---|
-| OKR-3 | **Affichage sans interruption** | 1 h (brief) | 4 h | 24 h | Journal de l'application sur le Pi 5 | E01, E02 |
+| OKR-3 | **Affichage sans interruption** | 1 h (brief) | 4 h | 24 h | Journal de l'application sur le Pi 3 | E01, E02 |
 | OKR-4 | **Échantillons perdus sur 1 h** | 1 % | 0,1 % | 0 | Compteur de l'application | E02, E03 |
 
 **Réussite du POC :** les sept [critères du brief](../brief-sdr-lab/brief-sdr-lab.md#success-criteria) restent valables. Les mesures ci-dessus les complètent.
 
 **Critères d'arrêt du POC**
 
-- **Technique :** le Pi 5 ne tient pas une heure d'affichage continu, même avec une largeur de bande réduite à environ 1 MHz. Le sponsor arrête ou fait revoir l'architecture.
+- **Technique :** le Pi 3 ne tient pas une heure d'affichage continu, même avec une largeur de bande réduite à environ 1 MHz. Le sponsor arrête ou fait revoir l'architecture.
 - **Intérêt :** après cinq sessions d'observation, le sponsor n'a rien appris de nouveau sur le gain ni sur les signaux. Il n'enchaîne pas sur les autres onglets.
 
 **Contre-mesure de OKR-2 :** nombre de signaux du carnet qui disparaissent quand on baisse le gain, donc probablement créés par la saturation.
@@ -123,7 +123,7 @@ E01 apporte le spectrogramme, ainsi que le changement de bande et de gain sur la
 
 ## Epic map
 
-**POC : E01 à E03.** Commencer par E01 : son spectrogramme ne demande aucune SDR et valide la chaîne complète jusqu'au navigateur. En parallèle, un essai de performance avec la SDR branchée au Pi 5 vérifie que le Pi suit le débit, sans attendre E02.
+**POC : E01 à E03.** Commencer par E01 : son spectrogramme ne demande aucune SDR et valide la chaîne complète jusqu'au navigateur. En parallèle, un essai de performance avec la SDR branchée au Pi 3 vérifie que le Pi suit le débit, sans attendre E02.
 
 ### E01: Spectre sans matériel
 
@@ -138,7 +138,7 @@ Saved for this epic:
 
 ### E02: Spectre en direct
 
-CAP-1, CAP-2. Sur le Pi 5, le sponsor observe la bande reçue par la SDR, change de bande et de gain, et voit l'état de la SDR. Vérification : une station FM connue apparaît à la bonne fréquence. Fait avancer OKR-1 à OKR-4. Dépend de E01.
+CAP-1, CAP-2. Sur le Pi 3, le sponsor observe la bande reçue par la SDR, change de bande et de gain, et voit l'état de la SDR. Vérification : une station FM connue apparaît à la bonne fréquence. Fait avancer OKR-1 à OKR-4. Dépend de E01.
 
 Saved for this epic:
 - Bande par défaut affichée dès l'ouverture ; changement dans les limites de la SDR.
@@ -182,5 +182,5 @@ CAP-1. Le sponsor règle les paramètres de FFT depuis l'interface. Vérificatio
 
 | Risque | Réponse |
 |---|---|
-| Le Pi 5 ne suit pas le débit de la SDR | Essai de performance sur le Pi dès E01 ; critère d'arrêt technique |
+| Le Pi 3 ne suit pas le débit de la SDR | Essai de performance sur le Pi dès E01 ; critère d'arrêt technique |
 | L'antenne limite les signaux captés | Relever les antennes (OQ-3) et noter les essais dans le carnet |

@@ -2,7 +2,7 @@
 title: "SDR Lab"
 template: brief
 label: "Product Brief"
-version: 1.4.0
+version: 1.5.0
 status: final
 created: "2026-12-25"
 updated: "2026-12-25"
@@ -17,7 +17,7 @@ sources:
 
 SDR Lab est une application web personnelle pour découvrir la radio. Le sponsor, ingénieur logiciel et futur radioamateur, la construit lui-même pour comprendre ce qui se passe entre l'antenne et l'écran. Des logiciels comparables existent ; l'intérêt est de construire le sien.
 
-Le POC tient en une phrase : ouvrir son navigateur, choisir une fréquence centrale et voir en continu le spectrogramme de l'activité radio, sur toute la largeur de bande de la SDR. Un bouton REC enregistre les échantillons IQ bruts. Le POC tourne sur un Raspberry Pi 5 auquel la SDR est branchée.
+Le POC tient en une phrase : ouvrir son navigateur, choisir une fréquence centrale et voir en continu le spectrogramme de l'activité radio, sur toute la largeur de bande de la SDR. Un bouton REC enregistre les échantillons IQ bruts. Le POC tourne sur un Raspberry Pi 3 auquel la SDR est branchée.
 
 Viendront ensuite l'écoute aéronautique, les positions d'avions et les images de satellites météo, chacun dans son onglet.
 
@@ -27,7 +27,7 @@ Le sponsor veut devenir radioamateur et apprendre la radio en construisant lui-m
 
 ## Solution
 
-Une application web personnelle, servie par un Raspberry Pi 5 auquel la SDR est branchée. Elle s'organise en onglets, un par usage :
+Une application web personnelle, servie par un Raspberry Pi 3 auquel la SDR est branchée. Elle s'organise en onglets, un par usage :
 
 | Onglet | Ce qu'il permet |
 |---|---|
@@ -46,7 +46,7 @@ Un seul utilisateur : le sponsor, ingénieur logiciel expérimenté et futur rad
 
 ## Success criteria
 
-Le POC est réussi si, sur le Raspberry Pi 5 avec la SDR branchée :
+Le POC est réussi si, sur le Raspberry Pi 3 avec la SDR branchée :
 
 1. l'interface s'affiche dans le navigateur ;
 2. l'utilisateur choisit la fréquence centrale depuis l'interface ;
@@ -74,7 +74,7 @@ Souhaité, sans conditionner la réussite : pendant l'enregistrement, la taille 
 
 **Exclu :** toute émission radio ; le balayage d'une plage plus large que la bande de la SDR ; la SDR branchée en USB sur le Mac.
 
-**Matériel disponible :** Raspberry Pi 5 (8 Go de RAM), clé Nooelec RTL-SDR v5, disque externe de 1 To dont environ 500 Go libres.
+**Matériel disponible :** Raspberry Pi 3 (1 Go de RAM), clé Nooelec RTL-SDR v5, disque externe de 1 To dont environ 500 Go libres.
 
 ## Vision
 
