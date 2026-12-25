@@ -14,8 +14,3 @@ services:
       - ~/.gitconfig:/root/.gitconfig:ro
       # Ton projet
       - .:/workspace
-      # USB direct (décommente si ta SDR est attachée à la VM Docker Desktop)
-      # - /dev/bus/usb:/dev/bus/usb
-    # devices pour SDR attachée à la VM :
-    # devices:
-    #   - /dev/bus/usb:/dev/bus/usb
