@@ -201,6 +201,13 @@ export async function readScreen(page: Page, element: Locator): Promise<Bitmap> 
   };
 }
 
+/** Share of the rows of an element, from 0 to 1, that the user sees white at one CSS pixel column. */
+export async function whiteShare(page: Page, element: Locator, column: number): Promise<number> {
+  const seen = await readScreen(page, element);
+  const rows = Array.from({ length: seen.height }, (_, y) => seen.at(column, y));
+  return rows.filter((color) => colorDistance(color, [255, 255, 255]) <= 2).length / rows.length;
+}
+
 /** Largest difference between two colours on one channel, from 0 to 255. */
 export const colorDistance = (a: Color, b: Color): number =>
   Math.max(...a.map((value, channel) => Math.abs(value - b[channel])));
@@ -250,6 +257,7 @@ export async function freePort(): Promise<number> {
 export class Backend {
   private process?: ChildProcess;
   private errors = "";
+  private output = "";
 
   constructor(
     readonly port: number,
@@ -267,10 +275,11 @@ export class Backend {
         SDRLAB_ALLOWED_HOSTS: [this.port, this.browserPort].map((p) => `localhost:${p}`).join(","),
         SDRLAB_STATIC_DIR: repositoryPath("frontend/dist"),
       },
-      stdio: ["ignore", "ignore", "pipe"],
+      stdio: ["ignore", "pipe", "pipe"],
     });
     this.process = child;
     child.on("error", (error) => (this.errors += error.message));
+    child.stdout!.on("data", (chunk) => (this.output += chunk));
     child.stderr!.on("data", (chunk) => (this.errors += chunk));
     const deadline = Date.now() + 15_000;
     let ready = false;
@@ -279,6 +288,15 @@ export class Backend {
       if (!ready) await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect(ready, `SDR Lab did not start: ${this.errors.slice(-2000)}`).toBe(true);
+  }
+
+  /** Names of the events written so far to the standard output, oldest first. */
+  journalEvents(): string[] {
+    const complete = this.output.slice(0, this.output.lastIndexOf("\n") + 1);
+    return complete
+      .split("\n")
+      .filter((line) => line.startsWith("{"))
+      .map((line) => JSON.parse(line).event);
   }
 
   /** Stop as `docker stop` does: SIGTERM, then SIGKILL after 10 s. */
