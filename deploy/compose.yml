@@ -1,0 +1,15 @@
+# Runs the SDR Lab image with the simulated source, without any SDR.
+name: sdrlab
+services:
+  sdrlab:
+    image: sdrlab:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      SDRLAB_SOURCE: simulated
+      # Values typed in the browser address bar, separated by commas.
+      SDRLAB_ALLOWED_HOSTS: ${SDRLAB_ALLOWED_HOSTS:-localhost:8000,127.0.0.1:8000}
+    restart: unless-stopped

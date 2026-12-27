@@ -1,0 +1,266 @@
+// Black-box tools for the browser acceptance tests.
+// Everything here follows _bmad-output/arch-sdr-lab/contrat-interface.md, never the product code.
+
+import { expect, type Locator, type Page, test, type WebSocketRoute } from "@playwright/test";
+import { type ChildProcess, spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createServer, type Server, type Socket, connect } from "node:net";
+import path from "node:path";
+
+export const POINTS = 2048;
+export const LOST_MESSAGE = "Connexion au Raspberry Pi perdue. Nouvelle tentative…";
+
+export const curve = (page: Page) => page.getByLabel("Courbe de spectre");
+export const spectrogram = (page: Page) => page.getByLabel("Spectrogramme");
+
+const repositoryPath = (...parts: string[]) =>
+  path.resolve(test.info().project.testDir, "../../..", ...parts);
+
+// ---- Interface alone, with a mocked backend ----
+
+// A plain-HTTP name, like the Raspberry Pi on the local network: the browser does not treat it
+// as a secure context, unlike localhost.
+const SCREEN_ORIGIN = "http://sdrlab.test";
+
+/** Open the built interface without any backend. */
+export async function openInterface(page: Page): Promise<void> {
+  const dist = repositoryPath("frontend/dist");
+  await page.route(`${SCREEN_ORIGIN}/**`, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const file = path.join(dist, pathname === "/" ? "index.html" : pathname);
+    if (existsSync(file)) await route.fulfill({ path: file });
+    else await route.fulfill({ status: 404 });
+  });
+  await page.goto(SCREEN_ORIGIN);
+}
+
+export interface ReceiverState {
+  centerFrequencyHz: number;
+  gainDb: number;
+}
+
+/** A backend that sends its state every second, and only the lines a test chooses. */
+export class MockBackend {
+  private lineNumber = 0;
+  private socket?: WebSocketRoute;
+
+  private constructor(private readonly state: ReceiverState) {}
+
+  static async start(
+    page: Page,
+    state: ReceiverState = { centerFrequencyHz: 100_000_000, gainDb: 28 },
+  ): Promise<MockBackend> {
+    const backend = new MockBackend(state);
+    await page.routeWebSocket(/\/ws\?/, (socket) => {
+      backend.socket = socket;
+      backend.sendState();
+    });
+    const heartbeat = setInterval(() => backend.sendState(), 1000);
+    page.once("close", () => clearInterval(heartbeat));
+    await openInterface(page);
+    await expect.poll(() => backend.socket !== undefined, "the page opens /ws").toBe(true);
+    return backend;
+  }
+
+  private sendState(): void {
+    this.socket?.send(
+      JSON.stringify({
+        type: "state",
+        source: { kind: "simulated", error: null },
+        center_frequency_hz: this.state.centerFrequencyHz,
+        sample_rate_hz: 2_400_000,
+        gain_db: this.state.gainDb,
+      }),
+    );
+  }
+
+  /** Send one line whose level in dBFS at each point is given by `levelAt`. */
+  sendLine(levelAt: (point: number) => number): void {
+    const line = Buffer.alloc(32 + POINTS);
+    line.writeUInt8(1, 0);
+    line.writeUInt8(1, 1);
+    line.writeUInt16LE(POINTS, 2);
+    line.writeUInt32LE(this.lineNumber++, 4);
+    line.writeDoubleLE(Date.now(), 8);
+    line.writeDoubleLE(this.state.centerFrequencyHz, 16);
+    line.writeUInt32LE(2_400_000, 24);
+    line.writeFloatLE(this.state.gainDb, 28);
+    for (let point = 0; point < POINTS; point++) line.writeUInt8(-2 * levelAt(point), 32 + point);
+    this.socket!.send(line);
+  }
+}
+
+// ---- What the screen shows ----
+
+export type Color = [number, number, number];
+
+export interface Bitmap {
+  width: number;
+  height: number;
+  at(x: number, y: number): Color;
+}
+
+/** Read the pixels of a canvas, or only its first `rows` rows. */
+export async function readCanvas(canvas: Locator, rows?: number): Promise<Bitmap> {
+  const { width, height, pixels } = await canvas.evaluate((element, rows) => {
+    const source = element as HTMLCanvasElement;
+    const height = Math.min(rows ?? source.height, source.height);
+    const copy = new OffscreenCanvas(source.width, source.height).getContext("2d")!;
+    copy.drawImage(source, 0, 0);
+    const { data } = copy.getImageData(0, 0, source.width, height);
+    let bytes = "";
+    for (let i = 0; i < data.length; i += 8192)
+      bytes += String.fromCharCode(...data.subarray(i, i + 8192));
+    return { width: source.width, height, pixels: btoa(bytes) };
+  }, rows);
+  const data = Buffer.from(pixels, "base64");
+  return {
+    width,
+    height,
+    at: (x, y) => {
+      const i = 4 * (y * width + x);
+      return [data[i], data[i + 1], data[i + 2]];
+    },
+  };
+}
+
+/** Largest difference between two colours on one channel, from 0 to 255. */
+export const colorDistance = (a: Color, b: Color): number =>
+  Math.max(...a.map((value, channel) => Math.abs(value - b[channel])));
+
+export const brightness = (color: Color): number => color[0] + color[1] + color[2];
+
+export interface VisibleText {
+  text: string;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** Return every piece of text drawn by the page, with its place on the screen. */
+export function visibleTexts(page: Page): Promise<VisibleText[]> {
+  return page.evaluate(() => {
+    const found = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent!.trim();
+      const visible = walker.currentNode.parentElement!.checkVisibility({
+        opacityProperty: true,
+        visibilityProperty: true,
+      });
+      if (!text || !visible) continue;
+      const range = document.createRange();
+      range.selectNodeContents(walker.currentNode);
+      const { left, right, top, bottom, width } = range.getBoundingClientRect();
+      if (width > 0) found.push({ text, left, right, top, bottom });
+    }
+    return found;
+  });
+}
+
+// ---- Whole application ----
+
+export async function freePort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as { port: number };
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
+
+/** The real backend, serving the built interface. */
+export class Backend {
+  private process?: ChildProcess;
+  private errors = "";
+
+  constructor(
+    readonly port: number,
+    private readonly browserPort = port,
+  ) {}
+
+  /** Start, and return once the page can be reached. */
+  async start(): Promise<void> {
+    const python = repositoryPath("backend/.venv/bin/python");
+    const child = spawn(python, ["-m", "sdrlab"], {
+      cwd: repositoryPath(),
+      env: {
+        ...process.env,
+        SDRLAB_PORT: String(this.port),
+        SDRLAB_ALLOWED_HOSTS: [this.port, this.browserPort].map((p) => `localhost:${p}`).join(","),
+        SDRLAB_STATIC_DIR: repositoryPath("frontend/dist"),
+      },
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    this.process = child;
+    child.on("error", (error) => (this.errors += error.message));
+    child.stderr!.on("data", (chunk) => (this.errors += chunk));
+    const deadline = Date.now() + 15_000;
+    let ready = false;
+    while (!ready && Date.now() < deadline && child.exitCode === null && child.pid) {
+      ready = await fetch(`http://localhost:${this.port}/`).then((r) => r.ok, () => false);
+      if (!ready) await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    expect(ready, `SDR Lab did not start: ${this.errors.slice(-2000)}`).toBe(true);
+  }
+
+  /** Stop as `docker stop` does: SIGTERM, then SIGKILL after 10 s. */
+  async stop(): Promise<void> {
+    const child = this.process;
+    if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return;
+    const exited = new Promise((resolve) => child.once("exit", resolve));
+    child.kill("SIGTERM");
+    const timer = setTimeout(() => child.kill("SIGKILL"), 10_000);
+    await exited;
+    clearTimeout(timer);
+  }
+}
+
+/** A TCP relay that can stop forwarding without closing anything, like a Wi-Fi link that drops. */
+export class Relay {
+  private readonly sockets = new Set<Socket>();
+  private readonly server: Server;
+  private frozen = false;
+
+  constructor(
+    readonly port: number,
+    targetPort: number,
+  ) {
+    this.server = createServer((client) => {
+      const target = connect(targetPort, "127.0.0.1");
+      for (const [from, to] of [
+        [client, target],
+        [target, client],
+      ]) {
+        this.sockets.add(from);
+        if (this.frozen) from.pause();
+        from.on("data", (chunk) => to.write(chunk));
+        from.on("error", () => to.destroy());
+        // While frozen, the other side cannot learn that this one has closed.
+        from.on("close", () => {
+          this.sockets.delete(from);
+          if (!this.frozen) to.destroy();
+        });
+      }
+    });
+  }
+
+  async start(): Promise<void> {
+    await new Promise<void>((resolve) => this.server.listen(this.port, "127.0.0.1", resolve));
+  }
+
+  freeze(): void {
+    this.frozen = true;
+    for (const socket of this.sockets) socket.pause();
+  }
+
+  thaw(): void {
+    this.frozen = false;
+    for (const socket of this.sockets) socket.resume();
+  }
+
+  stop(): void {
+    for (const socket of this.sockets) socket.destroy();
+    this.server.close();
+  }
+}

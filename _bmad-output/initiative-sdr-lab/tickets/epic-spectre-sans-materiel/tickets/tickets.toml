@@ -1,0 +1,81 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Un signal simulé s'affiche à la bonne fréquence"
+description = "Le sponsor ouvre son navigateur et voit défiler la courbe et le spectrogramme d'un signal simulé, à la bonne fréquence. L'affichage reprend seul après une coupure ; le sponsor lance l'image sur son Mac pour la vérification finale."
+verify = "Lancer le conteneur sans SDR : le signal simulé apparaît à sa fréquence. Arrêter puis relancer le backend : le message de coupure s'affiche, puis le spectre revient."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10"]
+okrs = ["OKR-3", "OKR-4"]
+invariants = ["INV-4", "INV-7"]
+context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
+after = []
+hitl = true
+risk = "medium"
+references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#écran", "design — _bmad-output/ux-spectre/EXPERIENCE.md#couleur", "design — _bmad-output/ux-spectre/EXPERIENCE.md#états", "design — _bmad-output/ux-spectre/mockups/key-spectre.html", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-1 à AD-8, AD-10, AD-11)"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Changer de bande et de gain jusqu'à la saturation"
+description = "Sur la source simulée, le sponsor change de bande et de gain. Un gain trop haut fait apparaître de faux signaux et l'alerte de saturation."
+verify = "Changer de bande : le signal reste à sa fréquence. Monter le gain : l'alerte et de faux signaux apparaissent ; le baisser les fait disparaître."
+covers = ["E01-REQ-11", "E01-REQ-12", "E01-REQ-13", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17"]
+okrs = []
+invariants = ["INV-4"]
+context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#interactions", "design — _bmad-output/ux-spectre/EXPERIENCE.md#états", "design — _bmad-output/ux-spectre/EXPERIENCE.md#parcours", "design — _bmad-output/ux-spectre/mockups/key-spectre.html", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-3, AD-5, AD-6, AD-7)"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Observer un fichier IQ"
+description = "Le sponsor choisit un fichier SigMF au lancement et observe son spectre en boucle, sans réglage de bande ni de gain."
+verify = "Lancer avec un fichier contenant un signal connu : il apparaît à sa fréquence et revient en boucle. Lancer avec un fichier abîmé : la cause s'affiche."
+covers = ["E01-REQ-18", "E01-REQ-19", "E01-REQ-20", "E01-REQ-21"]
+okrs = []
+invariants = ["INV-4"]
+context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
+after = [2]
+hitl = false
+risk = "low"
+references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#interactions", "design — _bmad-output/ux-spectre/EXPERIENCE.md#états", "design — _bmad-output/ux-spectre/mockups/key-spectre.html", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-3, AD-6)"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Lire un signal et choisir sa palette"
+description = "Le sponsor lit la fréquence et le niveau d'un signal sous son curseur, et choisit la palette qui le montre le mieux."
+verify = "Survoler le signal simulé : fréquence et niveau sont corrects. Changer de palette : l'historique est recoloré et le choix reste après rechargement."
+covers = ["E01-REQ-22", "E01-REQ-23", "E01-REQ-24", "E01-REQ-25"]
+okrs = []
+invariants = ["INV-4"]
+context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
+after = [3]
+hitl = false
+risk = "low"
+references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#interactions", "design — _bmad-output/ux-spectre/EXPERIENCE.md#couleur", "design — _bmad-output/ux-spectre/mockups/key-spectre.html", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-10)"]
+refine = true
+
+[[entry]]
+id = 5
+type = "spike"
+title = "Le Pi 3 tient-il une heure avec la SDR et un navigateur ?"
+description = "Un essai d'une heure dit si le Pi 3 suit le débit de la SDR avec un navigateur connecté, grâce à une source RTL-SDR jetable. Le sponsor relève le modèle de la clé, la branche au Pi et lance l'essai."
+verify = "Le rapport d'essai donne pertes, coupures, processeur, mémoire et effet d'une clé débranchée, puis conclut : continuer, réduire la bande ou arrêter."
+covers = ["E01-REQ-26", "E01-REQ-27"]
+okrs = ["OKR-3", "OKR-4"]
+invariants = []
+context = ["_bmad-output/prd-sdr-lab/prd-sdr-lab.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "deploy/pi-check/README.md", "deploy/pi-check/check.py"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["prd — _bmad-output/prd-sdr-lab/prd-sdr-lab.md#okrs", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-3, AD-4, AD-5, AD-11)", "essai existant — deploy/pi-check/README.md"]
+refine = true

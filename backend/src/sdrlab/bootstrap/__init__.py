@@ -1,0 +1,84 @@
+"""Read the configuration, choose the source and assemble the application."""
+
+import asyncio
+import os
+import signal
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
+from dataclasses import dataclass
+from pathlib import Path
+
+from fastapi import FastAPI
+
+from ..adapters.inbound.web import Displays, create_web_app
+from ..adapters.outbound.journal import JsonJournal
+from ..adapters.outbound.simulated import SimulatedSource
+from ..core.domain import SpectrumLine
+from ..core.ports import IqSource
+from ..core.usecases.follow_displays import DisplayFollower
+from ..core.usecases.observe_spectrum import SpectrumObserver
+
+
+@dataclass(frozen=True)
+class Settings:
+    source: str = "simulated"
+    bind_address: str = "0.0.0.0"
+    port: int = 8000
+    allowed_hosts: frozenset[str] = frozenset({"localhost:8000", "127.0.0.1:8000"})
+    ffts_per_line: int = 8
+    static_dir: Path = Path("frontend/dist")
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        def read(name: str, default: object) -> str:
+            return os.environ.get(f"SDRLAB_{name}", str(default))
+
+        hosts = read("ALLOWED_HOSTS", ",".join(sorted(cls.allowed_hosts))).split(",")
+        return cls(
+            source=read("SOURCE", cls.source),
+            bind_address=read("BIND_ADDRESS", cls.bind_address),
+            port=int(read("PORT", cls.port)),
+            allowed_hosts=frozenset(host.strip().lower() for host in hosts if host.strip()),
+            ffts_per_line=int(read("FFTS_PER_LINE", cls.ffts_per_line)),
+            static_dir=Path(read("STATIC_DIR", cls.static_dir)),
+        )
+
+
+def _create_source(name: str) -> IqSource:
+    if name == "simulated":
+        return SimulatedSource()
+    raise ValueError(f"unknown SDRLAB_SOURCE: {name}")
+
+
+def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
+    """Assemble the application, on `source` when given (AD-14)."""
+    source = source or _create_source(settings.source)
+    journal = JsonJournal()
+    displays = Displays(source.kind, DisplayFollower(journal))
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        loop = asyncio.get_running_loop()
+
+        def publish(line: SpectrumLine) -> None:
+            with suppress(RuntimeError):  # the loop closes before the last line at shutdown
+                loop.call_soon_threadsafe(displays.publish, line)
+
+        def stop_process() -> None:
+            # Without samples nothing works: stop, and let the container restart (AD-1).
+            app.state.failed = True
+            os.kill(os.getpid(), signal.SIGTERM)
+
+        observer = SpectrumObserver(source, journal, settings.ffts_per_line, publish, stop_process)
+        journal.write("app_started", source=source.kind)
+        observer.start()
+        watching = asyncio.create_task(displays.watch())
+        try:
+            yield
+        finally:
+            watching.cancel()
+            await asyncio.to_thread(observer.stop)
+
+    app = create_web_app(displays, settings.allowed_hosts, settings.static_dir, lifespan)
+    app.state.failed = False
+    return app

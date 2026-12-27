@@ -1,0 +1,7 @@
+lines in 10 s: 200
+100.6 MHz: offset +0 to +0 Hz, level -40.0 to -40.0 dBFS (expected -40)
+99.7 MHz: offset +0 to +0 Hz, level -60.0 to -60.0 dBFS (expected -60)
+highest level beyond 10 kHz of a carrier: -86.5 dBFS
+active browser: 700 lines in 35 s, longest gap 71 ms
+blocked browser back: oldest line after the first 10: 31 ms
+samples_lost entries: 0

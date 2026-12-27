@@ -1,0 +1,143 @@
+---
+title: "Contrat d'interface de SDR Lab"
+status: final
+created: "2026-12-25"
+updated: "2026-12-25"
+---
+
+# Contrat d'interface de SDR Lab
+
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre la story 1 de E01. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+
+## Configuration
+
+`bootstrap` lit ces variables d'environnement.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `SDRLAB_SOURCE` | `simulated` | Source active |
+| `SDRLAB_BIND_ADDRESS` | `0.0.0.0` | Adresse d'écoute |
+| `SDRLAB_PORT` | `8000` | Port d'écoute |
+| `SDRLAB_ALLOWED_HOSTS` | `localhost:8000,127.0.0.1:8000` | Valeurs acceptées dans `Host`. Les origines acceptées sont ces valeurs précédées de `http://`. |
+| `SDRLAB_FFTS_PER_LINE` | `8` | FFT par ligne (AD-11) |
+| `SDRLAB_STATIC_DIR` | `frontend/dist` | Dossier de l'interface construite, servi par `GET /` ; `/app/static` dans l'image |
+
+Sur le Pi, `SDRLAB_ALLOWED_HOSTS` contient le nom ou l'adresse que le sponsor tape dans son navigateur.
+
+## HTTP
+
+| Requête | Réponse |
+|---|---|
+| `GET /` | La page de l'interface |
+| `Host` inconnu | 403, `{"code": "host_not_allowed", "message": "…"}` |
+| `Origin` présent et inconnu | 403, `{"code": "origin_not_allowed", "message": "…"}` |
+| `Origin` absent | Acceptée |
+
+## WebSocket
+
+Adresse : `/ws?page={page}&attempt={attempt}`. `page` est un identifiant tiré au hasard au chargement de la page. `attempt` vaut 0 à la première connexion réussie, puis augmente à chaque reconnexion.
+
+Un `Host` inconnu, un `Origin` inconnu ou un `Origin` absent donnent un refus 403 avant l'ouverture.
+
+### Ligne de spectre (binaire, backend vers navigateur)
+
+2 080 octets, petit-boutiste.
+
+| Position | Type | Champ |
+|---|---|---|
+| 0 | uint8 | Version du format : 1 |
+| 1 | uint8 | Type de message : 1 |
+| 2 | uint16 | Nombre de points : 2 048 |
+| 4 | uint32 | `line_number`, croissant de 1 en 1 depuis le démarrage du backend |
+| 8 | float64 | Heure UTC du dernier échantillon de la ligne, en ms depuis 1970 |
+| 16 | float64 | `center_frequency_hz`, valeur entière |
+| 24 | uint32 | `sample_rate_hz` |
+| 28 | float32 | `gain_db` |
+| 32 | uint8 × 2 048 | Niveaux : `dBFS = -octet / 2` |
+
+- Fréquence du point `k`, à partir de 0 : `center_frequency_hz + (k - 1024) × sample_rate_hz / 2048`.
+- Un saut de `line_number` signale des lignes jetées pour ce navigateur.
+
+### État (JSON, backend vers navigateur)
+
+Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois par seconde.
+
+```json
+{"type": "state", "source": {"kind": "simulated", "error": null},
+ "center_frequency_hz": 100000000, "sample_rate_hz": 2400000, "gain_db": 28.0}
+```
+
+### Confirmation (JSON, navigateur vers backend)
+
+Le navigateur l'envoie dès la réception de chaque ligne. Elle vaut pour toutes les lignes précédentes.
+
+```json
+{"type": "ack", "line_number": 1234}
+```
+
+### Délais
+
+| Règle | Valeur |
+|---|---|
+| Lignes non confirmées, au plus | 10, soit 0,5 s |
+| Coupure notée au journal | Aucune nouvelle confirmation depuis plus de 1 s |
+| Liaison déclarée perdue par le navigateur | Aucun message depuis 3 s, ou connexion fermée |
+| Essai de reconnexion | Toutes les secondes, abandonné après 2 s |
+| Délai de réponse au ping WebSocket d'Uvicorn | 60 s, au lieu de 20 s, pour garder un navigateur bloqué 30 s |
+
+Après un blocage, le navigateur lit d'abord les 10 anciennes lignes au plus déjà parties. Les suivantes datent de moins d'une seconde.
+
+## Journal
+
+Un objet JSON par ligne sur la sortie standard, avec `time` (UTC, ISO 8601, suffixe `Z`) et `event`.
+
+| `event` | Autres champs | Quand |
+|---|---|---|
+| `app_started` | `source` | Démarrage |
+| `display_opened` | `page` | Première ligne confirmée, `attempt` à 0 |
+| `display_interrupted` | `page`, `since` | Coupure ; `since` est l'heure de la dernière confirmation |
+| `display_resumed` | `page` | Première confirmation après une coupure, ou après une reconnexion (`attempt` supérieur à 0) |
+| `display_closed` | `page` | Le navigateur ferme la page (code WebSocket 1001 ou 1000) |
+| `samples_lost` | `count`, `stage` (`source` ou `queue`) | Pertes, regroupées au plus une fois par seconde |
+
+Une connexion rompue sans code de fermeture donne `display_interrupted`, jamais `display_closed`.
+
+## Source IQ et assemblage
+
+```python
+# sdrlab.core.domain
+@dataclass(frozen=True)
+class IqBlock:
+    samples: np.ndarray        # interleaved I, Q in the native sample format
+    sample_format: str         # "cu8", "ci16_le" or "cf32_le" (SigMF names)
+    center_frequency_hz: int
+    sample_rate_hz: int
+    gain_db: float
+    lost_samples: int          # samples lost just before this block
+
+# sdrlab.core.ports
+class IqSource(Protocol):
+    kind: str                            # "simulated" in story 1
+    def open(self) -> None: ...
+    def read_block(self) -> IqBlock: ... # blocks until ready, called from the acquisition thread
+    def close(self) -> None: ...
+
+# sdrlab.bootstrap
+def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: ...
+```
+
+- `Settings.from_env()` lit la configuration. Sans `source`, `create_app` crée celle que nomme `SDRLAB_SOURCE`.
+- La source livre ses blocs au rythme réel.
+- Pleine échelle : 127,5 autour de 127,5 en `cu8` ; 32 768 en `ci16_le` ; 1,0 en `cf32_le`.
+- Les limites et les réglages d'une source (AD-3) s'ajoutent avec la story 2.
+
+## Écran
+
+- La courbe et le spectrogramme sont deux `canvas` nommés « Courbe de spectre » et « Spectrogramme » (`aria-label`).
+- Dans le `canvas` du spectrogramme, un point du spectre occupe un pixel de large et une ligne un pixel de haut. Le CSS l'étire à la taille de l'écran.
+- L'axe affiche ses fréquences en MHz sous forme de texte HTML, entre les deux `canvas`.
+- La légende affiche ses bornes et l'unité (`-100`, `-10`, `dBFS`) sous forme de texte HTML, au-dessus de la courbe.
+- Chaque onglet a le rôle `tab`.
+- La fréquence centrale est un champ de texte dont le nom accessible contient « Fréquence », en MHz avec trois décimales.
+- Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain » ; sa valeur s'affiche en dB avec une décimale.
+- Les textes affichés viennent de la [spec UX](../ux-spectre/EXPERIENCE.md#états).

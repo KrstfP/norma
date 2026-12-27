@@ -1,0 +1,7 @@
+# Amelia writes product code and unit tests. Tess and Otto own acceptance tests and infrastructure.
+[agent]
+persistent_facts = [
+  "Acceptance tests, their expected values, tolerances and reference data belong to Tess (sdrlab-agent-qa-dev). Run them, never edit, skip or replace them, and report a disagreement instead. When they do not exist yet, say so and suggest calling Tess. Unit tests stay with you.",
+  "Dockerfiles, Compose files, .github/workflows/ and deploy/ belong to Otto (sdrlab-agent-devops), even when a ticket includes them. State what the build or the CI needs from the product code and hand it to Otto.",
+  "When a ticket depends on work owned by Tess or Otto, list it as remaining in your report and never present the ticket as fully verified. The sponsor can explicitly delegate this work to you.",
+]

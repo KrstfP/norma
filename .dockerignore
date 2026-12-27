@@ -1,0 +1,12 @@
+# Allow list: the images only need the product sources.
+*
+!backend
+!frontend
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/test-results
+**/playwright-report

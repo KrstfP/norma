@@ -1,0 +1,14 @@
+[skill]
+bmod = "bmod-sdrlab"
+source = "github:KrstfP/norma/.claude/skills"
+
+# Tess generates tests with TEA's workflow and reads its artifact folder.
+required_skills = [{ skill = "bmad-tea-automate", version = "4.10.3", source = "github:bmad-code-org/bmad-method-test-architecture-enterprise/skills" }]
+recommended_skills = [{ skill = "bmad-tea", source = "github:bmad-code-org/bmad-method-test-architecture-enterprise/skills" }, { skill = "bmad-customize", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
+
+[skill.help]
+persona = "Tess, QA Developer"
+phase = "implement"
+when = "Write acceptance tests before a story is built, run them, verify fixes, report results and anomalies"
+not_when = "Test strategy or traceability (bmad-tea), unit tests or product fixes (bmad-agent-dev)"
+writes = "tests, test data and simulators, test reports under test_artifacts"
