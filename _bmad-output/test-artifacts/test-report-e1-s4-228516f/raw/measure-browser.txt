@@ -1,0 +1,17 @@
+curve, pixel 0: 98.801 MHz · -91 dBFS
+curve, pixel 480: 99.701 MHz · -60 dBFS
+curve, pixel 960: 100.601 MHz · -40 dBFS
+curve, pixel 1279: 101.199 MHz · -93 dBFS
+spectrogram, pixel 0: 98.801 MHz · -92 dBFS
+spectrogram, pixel 480: 99.701 MHz · -60 dBFS
+spectrogram, pixel 960: 100.601 MHz · -40 dBFS
+spectrogram, pixel 1279: 101.199 MHz · -92 dBFS
+Viridis: last of 600 rows from 237,105,37,255 to 53,183,121,255 in 8 ms; reading 100.601 MHz · -40 dBFS
+Classique SDR: last of 600 rows from 53,183,121,255 to 255,191,0,255 in 6 ms; reading 100.601 MHz · -40 dBFS
+Gris: last of 600 rows from 255,191,0,255 to 170,170,170,255 in 6 ms; reading 100.601 MHz · -40 dBFS
+Inferno: last of 600 rows from 170,170,170,255 to 237,105,37,255 in 6 ms; reading 100.601 MHz · -40 dBFS
+gain 40 dB, still mouse, bottom of the spectrogram: 100.601 MHz · -28 dBFS
+display_interrupted before the outage: false
+backend stopped: reading visible false, palette disabled true
+backend restarted, still mouse: 100.601 MHz · -40 dBFS
+reloaded: palette Viridis

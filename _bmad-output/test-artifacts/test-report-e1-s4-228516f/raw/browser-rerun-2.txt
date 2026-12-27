@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ✓   1 tests/acceptance/receiver.e2e.ts:57:3 › 1.2-COMP-001 [P1] E01-REQ-11 typing 100,3 then Enter changes the band (477ms)
+  ✓   2 tests/acceptance/receiver.e2e.ts:57:3 › 1.2-COMP-001 [P1] E01-REQ-11 typing 100.3 then Enter changes the band (364ms)
+  ✓   3 tests/acceptance/receiver.e2e.ts:70:1 › 1.2-COMP-002 [P1] E01-REQ-11 a text that is not a number restores the frequency (530ms)
+  ✓   4 tests/acceptance/receiver.e2e.ts:87:3 › 1.2-COMP-003 [P1] E01-REQ-12 the picture follows the mouse on the curve (3.2s)
+  ✓   5 tests/acceptance/receiver.e2e.ts:87:3 › 1.2-COMP-003 [P1] E01-REQ-12 the picture follows the mouse on the spectrogram (2.6s)
+  ✓   6 tests/acceptance/receiver.e2e.ts:131:1 › 1.2-COMP-004 [P1] E01-REQ-13 the history keeps its frequencies when the band changes (349ms)
+  ✓   7 tests/acceptance/receiver.e2e.ts:172:1 › 1.2-COMP-005 [P1] E01-REQ-14 an out-of-range frequency is explained until the next change (2.1s)
+  ✓   8 tests/acceptance/receiver.e2e.ts:195:1 › 1.2-COMP-010 [P1] E01-REQ-14 an old refusal does not come back with its band (230ms)
+  ✓   9 tests/acceptance/receiver.e2e.ts:212:1 › 1.2-COMP-011 [P1] E01-REQ-14 a refusal shows even right after an accepted change (1.1s)
+  ✓  10 tests/acceptance/receiver.e2e.ts:234:1 › 1.2-COMP-006 [P1] E01-REQ-15 the gain takes the values of the source and shows the active one (598ms)
+  ✓  11 tests/acceptance/receiver.e2e.ts:249:1 › 1.2-COMP-007 [P1] E01-REQ-17 the saturation alert follows the state (166ms)
+  ✓  12 tests/acceptance/receiver.e2e.ts:269:1 › 1.2-COMP-008 [P1] E01-REQ-05 the controls are disabled before the first connection (523ms)
+  ✓  13 tests/acceptance/receiver.e2e.ts:285:1 › 1.2-COMP-009 [P1] E01-REQ-06 the controls are disabled while the link is lost (551ms)
+  ✓  14 tests/acceptance/receiver.e2e.ts:309:1 › 1.2-E2E-001 [P1] E01-REQ-11 to 17 the whole journey, up to saturation and back (4.1s)
+  ✓  15 tests/acceptance/receiver.e2e.ts:347:1 › 1.2-E2E-002 [P1] AD-6 a second page follows the settings of the first (1.9s)
+  ✓  16 tests/acceptance/receiver.e2e.ts:369:1 › 1.2-E2E-003 [P1] story limits: the display goes on while the gain keeps moving (6.0s)
+
+  16 passed (25.6s)

@@ -1,0 +1,23 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 tests/acceptance/palette.e2e.ts:100:3 › 1.4-COMP-008 [P1] E01-REQ-23 Inferno is the default with nothing stored (434ms)
+  ✓   2 tests/acceptance/palette.e2e.ts:100:3 › 1.4-COMP-008 [P1] E01-REQ-23 Inferno is the default with jet stored (436ms)
+  ✓   3 tests/acceptance/palette.e2e.ts:122:1 › 1.4-COMP-009 [P1] E01-REQ-24 each palette colours the legend and the whole history (5.2s)
+  ✓   4 tests/acceptance/palette.e2e.ts:175:1 › 1.4-COMP-010 [P1] E01-REQ-25 Viridis is still active after a reload (326ms)
+  ✓   5 tests/acceptance/palette.e2e.ts:195:1 › 1.4-COMP-011 [P1] E01-REQ-05 the palette is disabled before the first connection (256ms)
+  ✓   6 tests/acceptance/palette.e2e.ts:203:1 › 1.4-COMP-012 [P1] E01-REQ-06 the palette is disabled while the link is lost (156ms)
+  ✓   7 tests/acceptance/palette.e2e.ts:213:1 › 1.4-E2E-003 [P1] E01-REQ-24 the palette changes neither the frequency nor the level (1.7s)
+  ✓   8 tests/acceptance/palette.e2e.ts:239:1 › 1.4-E2E-004 [P1] story limits: reading and colouring never interrupt the display (13.4s)
+  ✓   9 tests/acceptance/reading.e2e.ts:56:3 › 1.4-E2E-001 [P1] E01-REQ-22 the carriers are read on the curve (4.1s)
+  ✓  10 tests/acceptance/reading.e2e.ts:56:3 › 1.4-E2E-001 [P1] E01-REQ-22 the carriers are read on the spectrogram (3.1s)
+  ✓  11 tests/acceptance/reading.e2e.ts:89:1 › 1.4-E2E-002 [P1] E01-REQ-22 the level follows the gain while the mouse stays still (2.4s)
+  ✓  12 tests/acceptance/reading.e2e.ts:117:1 › 1.4-COMP-001 [P1] E01-REQ-22 an old line under the mouse does not change the level (2.9s)
+  ✓  13 tests/acceptance/reading.e2e.ts:139:1 › 1.4-COMP-002 [P1] E01-REQ-22 a pixel shows the highest of its points (729ms)
+  ✓  14 tests/acceptance/reading.e2e.ts:155:1 › 1.4-COMP-003 [P1] E01-REQ-22 the text stays whole from the first to the last pixel (399ms)
+  ✓  15 tests/acceptance/reading.e2e.ts:189:1 › 1.4-COMP-004 [P1] E01-REQ-22 the black border has no level until the new band arrives (303ms)
+  ✓  16 tests/acceptance/reading.e2e.ts:223:1 › 1.4-COMP-005 [P1] E01-REQ-22 the line and the text leave with the mouse (965ms)
+  ✓  17 tests/acceptance/reading.e2e.ts:239:1 › 1.4-COMP-006 [P1] E01-REQ-22 nothing is read while the link is lost (571ms)
+  ✓  18 tests/acceptance/reading.e2e.ts:258:1 › 1.4-COMP-007 [P1] E01-REQ-22 nothing is read before the first connection (280ms)
+
+  18 passed (38.3s)
