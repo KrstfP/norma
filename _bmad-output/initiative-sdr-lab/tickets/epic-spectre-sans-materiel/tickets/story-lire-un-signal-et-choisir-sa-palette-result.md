@@ -1,7 +1,7 @@
 ---
 title: "Lire un signal et choisir sa palette"
 ticket: 4
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "867500885a03aac4ee776876be023793b788d9e1"
@@ -9,7 +9,7 @@ baseline_revision: "867500885a03aac4ee776876be023793b788d9e1"
 
 # Résultat de la story 4
 
-Le sponsor lit la fréquence et le niveau sous sa souris, et choisit une palette que son navigateur garde. Le code est construit. **La story n'est pas encore validée :** Tess doit écrire les tests d'acceptation.
+Le sponsor lit la fréquence et le niveau sous sa souris, et choisit une palette que son navigateur garde. **Story terminée le 2026-12-27 :** tous ses critères sont vérifiés sur la source simulée dans la validation de Tess ([rapport](../../../../test-artifacts/test-report-e1-s4-228516f/test-report-e1-s4-228516f.md)). Le sponsor a fait le contrôle visuel, accepte la story et a fusionné la pull request n° 4. L'anomalie A1 du rapport reste sans cause connue : un arrêt de l'affichage de 626 ms, vu une fois et non reproduit. Murat n'a pas rendu d'avis qualité. Le reste de ce document décrit l'état avant cette validation.
 
 ## Correction du ticket
 
