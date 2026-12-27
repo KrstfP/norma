@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import uuid
+from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -136,13 +137,15 @@ class SdrLab:
         self,
         path: str = "/",
         *,
+        method: str = "GET",
+        body: bytes | None = None,
         host: str | None = None,
         origin: str | None = None,
         websocket: bool = False,
     ) -> tuple[int, bytes]:
-        """Send one GET with exactly these headers. Return the status and the body."""
+        """Send one request with exactly these headers. Return the status and the body."""
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        connection.putrequest("GET", path, skip_host=True, skip_accept_encoding=True)
+        connection.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
         connection.putheader("Host", host or self.host)
         if origin is not None:
             connection.putheader("Origin", origin)
@@ -151,13 +154,23 @@ class SdrLab:
             connection.putheader("Upgrade", "websocket")
             connection.putheader("Sec-WebSocket-Version", "13")
             connection.putheader("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
-        connection.endheaders()
+        if body is not None:
+            connection.putheader("Content-Type", "application/json")
+            connection.putheader("Content-Length", str(len(body)))
+        connection.endheaders(body)
         try:
             response = connection.getresponse()
             # An opened WebSocket has no HTTP body to read: its status already tells the outcome.
             return response.status, b"" if response.status == 101 else response.read()
         finally:
             connection.close()
+
+    def tune(self, body: dict | bytes, **headers: str) -> tuple[int, dict]:
+        """Send one receiver command, as the page does. Return the status and the JSON answer."""
+        headers = {"origin": f"http://{self.host}"} | headers
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        status, answer = self.request("/api/receiver", method="PATCH", body=data, **headers)
+        return status, json.loads(answer)
 
     def journal(self, event: str | None = None, page: str | None = None) -> list[dict]:
         """Return the journal entries. Every stdout line must be a JSON object."""
@@ -174,6 +187,7 @@ class Display:
 
     def __init__(self, app: SdrLab, *, host: str | None = None) -> None:
         self.page = uuid.uuid4().hex
+        self.state: dict = {}  # last state received
         host = host or app.host
         self._connection = connect(
             f"ws://{host}/ws?page={self.page}&attempt=0",
@@ -204,9 +218,20 @@ class Display:
                 line = parse_line(message)
                 self._socket.send(json.dumps({"type": "ack", "line_number": line.number}))
                 lines.append(line)
+            else:
+                self.state = json.loads(message)
             if time.monotonic() >= deadline:
                 break
         return lines
+
+    def wait(self, reached: Callable[["Display", Line], bool], *, seconds: float) -> Line:
+        """Read until a line, with the state known at that moment, satisfies `reached`."""
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            for line in self.read(seconds=max(0, deadline - time.monotonic()), count=1):
+                if reached(self, line):
+                    return line
+        raise AssertionError(f"not reached within {seconds} s; last state: {self.state}")
 
     def close_page(self) -> None:
         """Close the way a browser does when its page is closed."""

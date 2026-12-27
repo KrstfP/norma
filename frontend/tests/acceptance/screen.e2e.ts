@@ -155,7 +155,7 @@ test("1.1-COMP-005 [P2] story limits: Spectre is the only tab", async ({ page })
   await expect(page.getByRole("tab")).toHaveText(["Spectre"]);
 });
 
-test("1.1-COMP-006 [P2] story limits: frequency and gain are shown but disabled", async ({
+test("1.1-COMP-006 [P2] frequency and gain show the state of the backend, and REC is absent", async ({
   page,
 }) => {
   // Values other than the defaults: the screen must show the state sent by the backend (AD-6).
@@ -164,8 +164,6 @@ test("1.1-COMP-006 [P2] story limits: frequency and gain are shown but disabled"
 
   const frequency = page.getByRole("textbox", { name: /fréquence/i });
   await expect(frequency).toHaveValue(/^433[.,]920?$/);
-  await expect(frequency).toBeDisabled();
-  await expect(page.getByRole("slider", { name: /gain/i })).toBeDisabled();
   await expect(page.getByText(/19[.,]7\s*dB(?!FS)/)).toBeVisible();
   await expect(page.getByRole("button", { name: /REC/, disabled: false })).toHaveCount(0);
 });
