@@ -27,8 +27,7 @@ async function screenX(page: Page, fraction: number): Promise<number> {
   return box.x + fraction * box.width;
 }
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-COMP-001 [P1] E01-REQ-01 the newest line is at the top", async ({ page }) => {
+test("1.1-COMP-001 [P1] E01-REQ-01 the newest line is at the top", async ({ page }) => {
   const backend = await MockBackend.start(page);
   const [older, newer] = [320, 1700];
   for (const center of [older, newer]) {
@@ -44,8 +43,7 @@ test.skip("1.1-COMP-001 [P1] E01-REQ-01 the newest line is at the top", async ({
   await expect.poll(brightPlaces).toEqual([[newer], [older]]);
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-COMP-002 [P1] E01-REQ-02 the axis and the carriers share the right frequencies", async ({
+test("1.1-COMP-002 [P1] E01-REQ-02 the axis and the carriers share the right frequencies", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page);
@@ -108,8 +106,7 @@ test.skip("1.1-COMP-002 [P1] E01-REQ-02 the axis and the carriers share the righ
   }
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-COMP-003 [P1] E01-REQ-03 levels are drawn in Inferno on a fixed scale", async ({
+test("1.1-COMP-003 [P1] E01-REQ-03 levels are drawn in Inferno on a fixed scale", async ({
   page,
 }) => {
   // Reference colours: Matplotlib "inferno" at 0, 0.5 and 1.
@@ -139,8 +136,7 @@ test.skip("1.1-COMP-003 [P1] E01-REQ-03 levels are drawn in Inferno on a fixed s
   expect(banner).toMatch(/[-−]\s?100\b.*[-−]\s?10\b.*dBFS/);
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until it succeeds", async ({
+test("1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until it succeeds", async ({
   page,
 }) => {
   // Nothing answers at this address: each attempt fails.
@@ -154,14 +150,12 @@ test.skip("1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until 
   await expect(page.getByText(LOST_MESSAGE)).toBeHidden();
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-COMP-005 [P2] story limits: Spectre is the only tab", async ({ page }) => {
+test("1.1-COMP-005 [P2] story limits: Spectre is the only tab", async ({ page }) => {
   await MockBackend.start(page);
   await expect(page.getByRole("tab")).toHaveText(["Spectre"]);
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-COMP-006 [P2] story limits: frequency and gain are shown but disabled", async ({
+test("1.1-COMP-006 [P2] story limits: frequency and gain are shown but disabled", async ({
   page,
 }) => {
   // Values other than the defaults: the screen must show the state sent by the backend (AD-6).

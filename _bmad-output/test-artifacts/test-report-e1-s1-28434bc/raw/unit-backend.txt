@@ -1,0 +1,53 @@
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 39 files, 65 dependencies.
+-----------------------------------
+
+The core depends on no adapter and no framework (AD-2) KEPT
+
+Contracts: 1 kept, 0 broken.
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collected 36 items
+
+tests/unit/test_architecture.py .                                        [  2%]
+tests/unit/test_follow_displays.py ........                              [ 25%]
+tests/unit/test_main.py .                                                [ 27%]
+tests/unit/test_observe_spectrum.py ...                                  [ 36%]
+tests/unit/test_spectrum.py .............                                [ 72%]
+tests/unit/test_web.py ..........                                        [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.11-final-0 _______________
+
+Name                                           Stmts   Miss  Cover
+------------------------------------------------------------------
+src/sdrlab/core/__init__.py                        0      0   100%
+src/sdrlab/core/domain/__init__.py                 3      0   100%
+src/sdrlab/core/domain/iq.py                      18      0   100%
+src/sdrlab/core/domain/spectrum.py                78      0   100%
+src/sdrlab/core/ports/__init__.py                  7      0   100%
+src/sdrlab/core/usecases/__init__.py               0      0   100%
+src/sdrlab/core/usecases/follow_displays.py       41      0   100%
+src/sdrlab/core/usecases/observe_spectrum.py      79      3    96%
+------------------------------------------------------------------
+TOTAL                                            226      3    99%
+Required test coverage of 80% reached. Total coverage: 98.67%
+============================== 36 passed in 2.45s ==============================

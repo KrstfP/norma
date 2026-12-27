@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /workspace/backend/.venv/bin/python
+rootdir: /workspace/backend
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 17 items
+
+tests/acceptance/test_journal.py::test_1_1_api_014_an_interruption_is_recorded_while_it_lasts PASSED [  5%]
+tests/acceptance/test_journal.py::test_1_1_api_015_the_resumption_is_recorded PASSED [ 11%]
+tests/acceptance/test_journal.py::test_1_1_api_016_closing_the_page_is_not_an_interruption PASSED [ 17%]
+tests/acceptance/test_journal.py::test_1_1_api_017_lost_samples_are_counted PASSED [ 23%]
+tests/acceptance/test_origin.py::test_1_1_api_004_http_with_unknown_host_is_refused PASSED [ 29%]
+tests/acceptance/test_origin.py::test_1_1_api_005_http_with_unknown_origin_is_refused PASSED [ 35%]
+tests/acceptance/test_origin.py::test_1_1_api_006_websocket_with_unknown_host_is_refused PASSED [ 41%]
+tests/acceptance/test_origin.py::test_1_1_api_007_websocket_with_unknown_origin_is_refused PASSED [ 47%]
+tests/acceptance/test_origin.py::test_1_1_api_008_configured_host_and_origin_are_accepted PASSED [ 52%]
+tests/acceptance/test_origin.py::test_1_1_api_009_http_without_origin_is_accepted PASSED [ 58%]
+tests/acceptance/test_origin.py::test_1_1_api_010_websocket_without_origin_is_refused PASSED [ 64%]
+tests/acceptance/test_slow_browser.py::test_1_1_api_011_no_sample_is_lost PASSED [ 70%]
+tests/acceptance/test_slow_browser.py::test_1_1_api_012_the_other_browser_sees_no_gap PASSED [ 76%]
+tests/acceptance/test_slow_browser.py::test_1_1_api_013_the_blocked_browser_returns_to_live_lines PASSED [ 82%]
+tests/acceptance/test_spectrum.py::test_1_1_api_001_carriers_are_at_their_frequency_and_level PASSED [ 88%]
+tests/acceptance/test_spectrum.py::test_1_1_api_002_nothing_else_rises_above_minus_80_dbfs PASSED [ 94%]
+tests/acceptance/test_spectrum.py::test_1_1_api_003_200_lines_arrive_in_10_seconds PASSED [100%]
+
+- generated xml file: /workspace/_bmad-output/test-artifacts/test-report-e1-s1-28434bc/raw/api.xml -
+======================== 17 passed in 80.59s (0:01:20) =========================
+exit 0

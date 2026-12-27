@@ -26,8 +26,6 @@ def receive_200_lines() -> list[Line]:
     return lines
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_001_carriers_are_at_their_frequency_and_level() -> None:
     """[P1] E01-REQ-02, E01-REQ-03"""
     for line in receive_200_lines():
@@ -38,8 +36,6 @@ def test_1_1_api_001_carriers_are_at_their_frequency_and_level() -> None:
             assert line.levels_dbfs[peak] == pytest.approx(level_dbfs, abs=2)
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_002_nothing_else_rises_above_minus_80_dbfs() -> None:
     """[P1] E01-REQ-02, E01-REQ-03"""
     elsewhere = np.ones(POINTS, bool)
@@ -50,8 +46,6 @@ def test_1_1_api_002_nothing_else_rises_above_minus_80_dbfs() -> None:
         assert line.levels_dbfs[elsewhere].max() <= -80
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_003_200_lines_arrive_in_10_seconds() -> None:
     """[P1] E01-REQ-01"""
     with SdrLab() as app, Display(app) as display:

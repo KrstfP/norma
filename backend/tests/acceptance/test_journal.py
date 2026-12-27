@@ -54,8 +54,6 @@ def suspended_then_closed_run() -> Run:
         )
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_014_an_interruption_is_recorded_while_it_lasts() -> None:
     """[P1] E01-REQ-09"""
     run = suspended_then_closed_run()
@@ -65,8 +63,6 @@ def test_1_1_api_014_an_interruption_is_recorded_while_it_lasts() -> None:
     assert since_s + 0.95 <= written_s <= run.resume_s
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_015_the_resumption_is_recorded() -> None:
     """[P1] E01-REQ-09"""
     run = suspended_then_closed_run()
@@ -74,8 +70,6 @@ def test_1_1_api_015_the_resumption_is_recorded() -> None:
     assert written_s == pytest.approx(run.first_line_s, abs=0.5)
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_016_closing_the_page_is_not_an_interruption() -> None:
     """[P1] E01-REQ-09"""
     run = suspended_then_closed_run()
@@ -89,8 +83,6 @@ def test_1_1_api_016_closing_the_page_is_not_an_interruption() -> None:
     assert [entry["event"] for entry in run.cut_events] == ["display_opened", "display_interrupted"]
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_017_lost_samples_are_counted() -> None:
     """[P1] E01-REQ-10"""
     with SdrLab(test_source=True) as app:

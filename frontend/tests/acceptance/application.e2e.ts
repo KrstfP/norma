@@ -61,8 +61,7 @@ async function checkOutage(
   expect(await page.evaluate(() => "sameDocument" in window), "the page was not reloaded").toBe(true);
 }
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-E2E-001 [P1] E01-REQ-01 E01-REQ-04 the simulated signal shows without any setting", async ({
+test("1.1-E2E-001 [P1] E01-REQ-01 E01-REQ-04 the simulated signal shows without any setting", async ({
   page,
 }) => {
   const backend = new Backend(await freePort());
@@ -95,8 +94,7 @@ test.skip("1.1-E2E-001 [P1] E01-REQ-01 E01-REQ-04 the simulated signal shows wit
   }
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-E2E-002 [P1] E01-REQ-06 the display comes back after the backend restarts", async ({
+test("1.1-E2E-002 [P1] E01-REQ-06 the display comes back after the backend restarts", async ({
   page,
 }) => {
   const backend = new Backend(await freePort());
@@ -113,8 +111,7 @@ test.skip("1.1-E2E-002 [P1] E01-REQ-06 the display comes back after the backend 
   }
 });
 
-// Red scaffold: awaiting the implementation of story 1.
-test.skip("1.1-E2E-003 [P1] E01-REQ-06 the display comes back after a silent link failure", async ({
+test("1.1-E2E-003 [P1] E01-REQ-06 the display comes back after a silent link failure", async ({
   page,
 }) => {
   const relayPort = await freePort();

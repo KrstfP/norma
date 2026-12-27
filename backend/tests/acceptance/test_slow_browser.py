@@ -42,8 +42,6 @@ def blocked_browser_run() -> Run:
         return Run(active_lines.result(), before, after, app.journal(), active.page)
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_011_no_sample_is_lost() -> None:
     """[P1] E01-REQ-07"""
     events = [entry["event"] for entry in blocked_browser_run().journal]
@@ -51,8 +49,6 @@ def test_1_1_api_011_no_sample_is_lost() -> None:
     assert "samples_lost" not in events
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_012_the_other_browser_sees_no_gap() -> None:
     """[P1] E01-REQ-07"""
     run = blocked_browser_run()
@@ -63,8 +59,6 @@ def test_1_1_api_012_the_other_browser_sees_no_gap() -> None:
     assert run.active_page not in interrupted
 
 
-# Red scaffold: awaiting the implementation of story 1.
-@pytest.mark.skip(reason="red: story 1 is not implemented yet")
 def test_1_1_api_013_the_blocked_browser_returns_to_live_lines() -> None:
     """[P1] E01-REQ-07"""
     run = blocked_browser_run()
