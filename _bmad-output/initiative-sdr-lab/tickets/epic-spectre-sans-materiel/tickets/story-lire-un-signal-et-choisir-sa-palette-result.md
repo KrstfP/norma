@@ -11,9 +11,9 @@ baseline_revision: "867500885a03aac4ee776876be023793b788d9e1"
 
 Le sponsor lit la fréquence et le niveau sous sa souris, et choisit une palette que son navigateur garde. Le code est construit. **La story n'est pas encore validée :** Tess doit écrire les tests d'acceptation.
 
-## À corriger dans le ticket
+## Correction du ticket
 
-Le cas « Glissement d'un quart, puis souris sur le bord noir : “– dBFS” **avant le relâchement** » est impossible à jouer. L'image suit la souris : tant que le bouton est enfoncé, la souris reste sur la fréquence saisie, jamais sur le bord noir. Le bord noir passe sous la souris seulement **après** le relâchement, avant que la nouvelle bande arrive. L'exigence est respectée à ce moment-là. Le ticket n'a pas été modifié.
+Le cas « Glissement d'un quart, puis souris sur le bord noir » demandait « – dBFS » **avant le relâchement**, ce qui est impossible à jouer. L'image suit la souris : tant que le bouton est enfoncé, la souris reste sur la fréquence saisie, jamais sur le bord noir. Le bord noir passe sous la souris seulement **après** le relâchement, avant que la nouvelle bande arrive. L'exigence est respectée à ce moment-là. Le sponsor a approuvé la correction du ticket le 2026-12-27 : « après le relâchement, avant l'arrivée de la nouvelle bande ».
 
 ## Choix faits pendant le code
 
