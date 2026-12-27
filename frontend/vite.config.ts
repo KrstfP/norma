@@ -9,6 +9,11 @@ export default defineConfig({
   server: {
     proxy: {
       // The backend only accepts its own address as Host and Origin (AD-8).
+      "/api": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+        headers: { origin: "http://localhost:8000" },
+      },
       "/ws": {
         target: "ws://localhost:8000",
         ws: true,

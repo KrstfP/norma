@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 from dataclasses import replace
 
-from ..domain import IqBlock, LineBuilder, SpectrumLine
+from ..domain import IqBlock, LineBuilder, SaturationMeter, SpectrumLine
 from ..ports import IqSource, Journal
 
 QUEUE_BLOCKS = 32  # 0.9 s of samples at 2.4 MS/s
@@ -17,7 +17,8 @@ class SpectrumObserver:
     """Acquire samples in one thread and compute lines in another (AD-1, AD-4).
 
     Acquisition never waits: when the computation is late, whole blocks are dropped and counted.
-    `publish` is called from the computation thread, `on_failure` from the thread that failed.
+    `publish` gets each line, and whether the signal saturates. It is called from the computation
+    thread, `on_failure` from the thread that failed.
     """
 
     def __init__(
@@ -25,11 +26,12 @@ class SpectrumObserver:
         source: IqSource,
         journal: Journal,
         ffts_per_line: int,
-        publish: Callable[[SpectrumLine], None],
+        publish: Callable[[SpectrumLine, bool], None],
         on_failure: Callable[[], None],
     ) -> None:
         self._source = source
         self._builder = LineBuilder(ffts_per_line)
+        self._saturation = SaturationMeter()
         self._publish = publish
         self._on_failure = on_failure
         self._losses = _LossReport(journal)
@@ -88,8 +90,9 @@ class SpectrumObserver:
                 block, end_time_s = self._blocks.get(timeout=0.5)
             except queue.Empty:
                 continue
+            saturated = self._saturation.add(block)
             for line in self._builder.add(block, end_time_s):
-                self._publish(line)
+                self._publish(line, saturated)
 
 
 class _LossReport:

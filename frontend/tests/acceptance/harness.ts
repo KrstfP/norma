@@ -70,6 +70,10 @@ export class MockBackend {
       backend.socket = socket;
       backend.sendState();
     });
+    const heartbeat = setInterval(() => backend.sendState(), 1000);
+    page.once("close", () => clearInterval(heartbeat));
+    await openInterface(page);
+    // Playwright asks the latest route first: this one must come after those of the page.
     await page.route("**/api/receiver", async (route) => {
       expect(route.request().method()).toBe("PATCH");
       const command: Command = route.request().postDataJSON();
@@ -87,9 +91,6 @@ export class MockBackend {
             },
           }));
     });
-    const heartbeat = setInterval(() => backend.sendState(), 1000);
-    page.once("close", () => clearInterval(heartbeat));
-    await openInterface(page);
     await expect.poll(() => backend.socket !== undefined, "the page opens /ws").toBe(true);
     return backend;
   }

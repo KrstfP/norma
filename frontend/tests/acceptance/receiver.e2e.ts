@@ -119,7 +119,8 @@ for (const [name, picture] of pictures) {
     expect(Number.isInteger(sent)).toBe(true);
 
     backend.setState({ centerFrequencyHz: sent! });
-    backend.sendLine(carrierLine(100_000_000, sent!));
+    // Enough lines to cover the row that is read.
+    for (let i = 0; i < 20; i++) backend.sendLine(carrierLine(100_000_000, sent!));
     await expect.poll(() => axisCenterMhz(page)).toBeCloseTo(99.4, 1);
     await expect.poll(() => at(0.75)).toBeGreaterThan(400);
     expect(await at(0.1), "the new band is known on the newest line").toBeGreaterThan(100);
@@ -189,6 +190,45 @@ test("1.2-COMP-005 [P1] E01-REQ-14 an out-of-range frequency is explained until 
   backend.setState({ centerFrequencyHz: 24_000_000 });
   await expect(message).toBeHidden();
   await expect(frequencyField(page)).toHaveValue(/^24[.,]000$/);
+});
+
+test("1.2-COMP-010 [P1] E01-REQ-14 an old refusal does not come back with its band", async ({
+  page,
+}) => {
+  const backend = await MockBackend.start(page);
+  const message = page.getByText(OUT_OF_RANGE);
+  backend.refusal = OUT_OF_RANGE;
+  await frequencyField(page).fill("5");
+  await frequencyField(page).press("Enter");
+  await expect(message).toBeVisible();
+  // Another page changes the band, then comes back.
+  backend.setState({ centerFrequencyHz: 101_000_000 });
+  await expect(message).toBeHidden();
+  backend.setState({ centerFrequencyHz: 100_000_000 });
+  await expect(frequencyField(page)).toHaveValue(/^100[.,]000$/);
+  await expect(message).toBeHidden();
+});
+
+test("1.2-COMP-011 [P1] E01-REQ-14 a refusal shows even right after an accepted change", async ({
+  page,
+}) => {
+  const backend = await MockBackend.start(page);
+  await page.route("**/api/receiver", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300)); // a slow network
+    const { center_frequency_hz: asked } = route.request().postDataJSON();
+    if (asked < 24_000_000) backend.refusal = OUT_OF_RANGE;
+    await route.fallback();
+  });
+  for (const text of ["101", "5"]) {
+    await frequencyField(page).fill(text);
+    await frequencyField(page).press("Enter");
+  }
+  await expect.poll(() => backend.commands.length).toBe(2);
+  // The source follows the first command after the second one was refused.
+  await expect(page.getByText(OUT_OF_RANGE)).toBeVisible();
+  backend.setState({ centerFrequencyHz: 101_000_000 });
+  await expect(frequencyField(page)).toHaveValue(/^101[.,]000$/);
+  await expect(page.getByText(OUT_OF_RANGE)).toBeVisible();
 });
 
 test("1.2-COMP-006 [P1] E01-REQ-15 the gain takes the values of the source and shows the active one", async ({
@@ -321,6 +361,42 @@ test("1.2-E2E-002 [P1] AD-6 a second page follows the settings of the first", as
     await gainSlider(page).press("ArrowRight");
     await expect(frequencyField(other)).toHaveValue(/^99[.,]500$/);
     await expect(activeGain(other, "30.0")).toBeVisible();
+  } finally {
+    await backend.stop();
+  }
+});
+
+test("1.2-E2E-003 [P1] story limits: the display goes on while the gain keeps moving", async ({
+  page,
+}) => {
+  const backend = new Backend(await freePort());
+  try {
+    await backend.start();
+    const lineTimes: number[] = [];
+    page.on("websocket", (socket) =>
+      socket.on("framereceived", ({ payload }) => {
+        if (typeof payload !== "string") lineTimes.push(performance.now());
+      }),
+    );
+    await page.goto(`http://localhost:${backend.port}/`);
+    await expect(gainSlider(page)).toBeEnabled();
+    await expect.poll(() => lineTimes.length).toBeGreaterThan(10);
+
+    const track = (await page.locator('[data-slot="slider"]').boundingBox())!;
+    const y = track.y + track.height / 2;
+    await page.mouse.move(track.x + 10, y);
+    await page.mouse.down();
+    const start = performance.now();
+    for (let i = 0; performance.now() - start < 3000; i++) {
+      await page.mouse.move(track.x + 10 + 60 * (1 + Math.sin(i / 5)), y);
+      await page.waitForTimeout(15);
+    }
+    await page.mouse.up();
+    const during = lineTimes.filter((time) => time >= start && time <= start + 3000);
+    // Each setting may cost one line or two, never the flow: 60 lines without any gesture.
+    expect(during.length).toBeGreaterThanOrEqual(30);
+    const gaps = during.slice(1).map((time, i) => time - during[i]);
+    expect(Math.max(...gaps)).toBeLessThan(500);
   } finally {
     await backend.stop();
   }

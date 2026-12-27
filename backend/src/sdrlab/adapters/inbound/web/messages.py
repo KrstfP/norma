@@ -2,10 +2,11 @@
 
 import json
 import struct
+from dataclasses import asdict
 
 import numpy as np
 
-from ....core.domain import SpectrumLine
+from ....core.domain import ReceiverLimits, SpectrumLine
 
 _HEADER = struct.Struct("<BBHIddIf")
 _FORMAT_VERSION = 1
@@ -27,7 +28,9 @@ def encode_line(line: SpectrumLine) -> bytes:
     return header + levels.tobytes()
 
 
-def encode_state(source_kind: str, line: SpectrumLine) -> str:
+def encode_state(
+    source_kind: str, limits: ReceiverLimits, line: SpectrumLine, saturated: bool
+) -> str:
     return json.dumps(
         {
             "type": "state",
@@ -35,6 +38,8 @@ def encode_state(source_kind: str, line: SpectrumLine) -> str:
             "center_frequency_hz": line.center_frequency_hz,
             "sample_rate_hz": line.sample_rate_hz,
             "gain_db": line.gain_db,
+            "limits": asdict(limits),
+            "saturated": saturated,
         }
     )
 
