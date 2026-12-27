@@ -108,3 +108,4 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 - Decision: 2026-12-27 — le simulateur amplifie tout, puis écrête ; alerte à partir de 1 % d’échantillons bruts en butée (détail dans S2).
 - Decision: 2026-12-25 — découpage en 4 stories et 1 essai validé par le sponsor ; S1 à S4 se suivent, car elles touchent le même écran.
 - Decision: 2026-12-25 — l'essai sur le Pi suit S1, en parallèle des autres stories, avec une source RTL-SDR jetable ; l'adaptateur définitif reste dans E02.
+- Decision: 2026-12-27 — essai sur le Pi clos par le sponsor avec une portée réduite : une heure de `pi-check`, sans navigateur, à 1 % de pertes au plus. L'heure d'affichage avec un navigateur (OKR-3), la clé débranchée, le processeur et la mémoire (reste de E01-REQ-26) passent à E02.
