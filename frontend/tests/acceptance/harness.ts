@@ -37,10 +37,25 @@ export async function openInterface(page: Page): Promise<void> {
 export interface ReceiverState {
   centerFrequencyHz: number;
   gainDb: number;
+  saturated?: boolean;
 }
 
-/** A backend that sends its state every second, and only the lines a test chooses. */
+// Uneven steps, like a real receiver: the interface must read them, not assume them (AD-3).
+export const GAINS_DB = [0, 9, 19.7, 28, 33.8, 49.6];
+
+/** Body of a receiver command. */
+export interface Command {
+  center_frequency_hz?: number;
+  gain_db?: number;
+}
+
+/** A backend that sends its state every second, and only the lines a test chooses.
+ *
+ * It accepts every command, but a test decides when the state changes. */
 export class MockBackend {
+  readonly commands: Command[] = [];
+  /** Message of the refusal given to the next commands, or null to accept them. */
+  refusal: string | null = null;
   private lineNumber = 0;
   private socket?: WebSocketRoute;
 
@@ -58,8 +73,38 @@ export class MockBackend {
     const heartbeat = setInterval(() => backend.sendState(), 1000);
     page.once("close", () => clearInterval(heartbeat));
     await openInterface(page);
+    // Playwright asks the latest route first: this one must come after those of the page.
+    await page.route("**/api/receiver", async (route) => {
+      expect(route.request().method()).toBe("PATCH");
+      const command: Command = route.request().postDataJSON();
+      backend.commands.push(command);
+      await (backend.refusal
+        ? route.fulfill({
+            status: 422,
+            json: { code: "frequency_out_of_range", message: backend.refusal },
+          })
+        : route.fulfill({
+            json: {
+              center_frequency_hz: backend.state.centerFrequencyHz,
+              gain_db: backend.state.gainDb,
+              ...command,
+            },
+          }));
+    });
     await expect.poll(() => backend.socket !== undefined, "the page opens /ws").toBe(true);
     return backend;
+  }
+
+  /** Change the active settings, as the real backend does once the source follows. */
+  setState(change: Partial<ReceiverState>): void {
+    Object.assign(this.state, change);
+    this.sendState();
+  }
+
+  /** Drop the connection. The page then tries to connect again. */
+  async cutLink(page: Page): Promise<void> {
+    await page.routeWebSocket(/\/ws\?/, (socket) => socket.close());
+    await this.socket!.close();
   }
 
   private sendState(): void {
@@ -70,6 +115,12 @@ export class MockBackend {
         center_frequency_hz: this.state.centerFrequencyHz,
         sample_rate_hz: 2_400_000,
         gain_db: this.state.gainDb,
+        limits: {
+          min_center_frequency_hz: 24_000_000,
+          max_center_frequency_hz: 1_766_000_000,
+          gains_db: GAINS_DB,
+        },
+        saturated: this.state.saturated ?? false,
       }),
     );
   }
@@ -113,6 +164,32 @@ export async function readCanvas(canvas: Locator, rows?: number): Promise<Bitmap
       bytes += String.fromCharCode(...data.subarray(i, i + 8192));
     return { width: source.width, height, pixels: btoa(bytes) };
   }, rows);
+  const data = Buffer.from(pixels, "base64");
+  return {
+    width,
+    height,
+    at: (x, y) => {
+      const i = 4 * (y * width + x);
+      return [data[i], data[i + 1], data[i + 2]];
+    },
+  };
+}
+
+/** Read what the user sees at the place of an element, in CSS pixels. */
+export async function readScreen(page: Page, element: Locator): Promise<Bitmap> {
+  const clip = (await element.boundingBox())!;
+  const png = (await page.screenshot({ clip, scale: "css" })).toString("base64");
+  const { width, height, pixels } = await page.evaluate(async (png) => {
+    const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const context = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    let text = "";
+    for (let i = 0; i < data.length; i += 8192)
+      text += String.fromCharCode(...data.subarray(i, i + 8192));
+    return { width: image.width, height: image.height, pixels: btoa(text) };
+  }, png);
   const data = Buffer.from(pixels, "base64");
   return {
     width,

@@ -6,7 +6,7 @@ from contextlib import suppress
 
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from ....core.domain import SpectrumLine
+from ....core.domain import ReceiverLimits, SpectrumLine
 from ....core.usecases.follow_displays import DisplayFollower
 from .messages import decode_ack, encode_line, encode_state
 
@@ -47,14 +47,15 @@ class _Display:
 class Displays:
     """All methods run in the event loop."""
 
-    def __init__(self, source_kind: str, follower: DisplayFollower) -> None:
+    def __init__(self, source_kind: str, limits: ReceiverLimits, follower: DisplayFollower) -> None:
         self._source_kind = source_kind
+        self._limits = limits
         self._follower = follower
         self._connected: set[_Display] = set()
         self._state: str | None = None
 
-    def publish(self, line: SpectrumLine) -> None:
-        state = encode_state(self._source_kind, line)
+    def publish(self, line: SpectrumLine, saturated: bool) -> None:
+        state = encode_state(self._source_kind, self._limits, line, saturated)
         if state != self._state:
             self._state = state
             self._request_states()

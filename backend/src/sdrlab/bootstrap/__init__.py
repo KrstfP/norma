@@ -17,6 +17,7 @@ from ..core.domain import SpectrumLine
 from ..core.ports import IqSource
 from ..core.usecases.follow_displays import DisplayFollower
 from ..core.usecases.observe_spectrum import SpectrumObserver
+from ..core.usecases.tune_receiver import ReceiverTuner
 
 
 @dataclass(frozen=True)
@@ -54,15 +55,15 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
     """Assemble the application, on `source` when given (AD-14)."""
     source = source or _create_source(settings.source)
     journal = JsonJournal()
-    displays = Displays(source.kind, DisplayFollower(journal))
+    displays = Displays(source.kind, source.limits, DisplayFollower(journal))
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         loop = asyncio.get_running_loop()
 
-        def publish(line: SpectrumLine) -> None:
+        def publish(line: SpectrumLine, saturated: bool) -> None:
             with suppress(RuntimeError):  # the loop closes before the last line at shutdown
-                loop.call_soon_threadsafe(displays.publish, line)
+                loop.call_soon_threadsafe(displays.publish, line, saturated)
 
         def stop_process() -> None:
             # Without samples nothing works: stop, and let the container restart (AD-1).
@@ -79,6 +80,13 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
             watching.cancel()
             await asyncio.to_thread(observer.stop)
 
-    app = create_web_app(displays, settings.allowed_hosts, settings.static_dir, lifespan)
+    app = create_web_app(
+        displays,
+        ReceiverTuner(source),
+        source.limits,
+        settings.allowed_hosts,
+        settings.static_dir,
+        lifespan,
+    )
     app.state.failed = False
     return app

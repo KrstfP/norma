@@ -186,6 +186,26 @@ Estimation, sans mesure à l'appui.
 3. **Tess** écrit les tests d'acceptation.
 4. **Amelia** code, puis **Tess** valide dans une session séparée.
 
+## Story 2 : bande, gain et saturation
+
+**Statut :** Proposed, 2026-12-27. Tests écrits avant le code, dans la même conversation que lui, à la demande du sponsor. Tess doit donc valider dans une session séparée.
+
+Risque principal : **un réglage affiché qui n'est pas celui de la source** (AD-6), ou un historique mal aligné. Le sponsor lirait alors une fausse fréquence.
+
+| Exigence | Tests |
+|---|---|
+| E01-REQ-11, saisie | `1.2-API-001`, `1.2-COMP-001`, `1.2-COMP-002`, `1.2-E2E-001` |
+| E01-REQ-12, glissement | `1.2-COMP-003`, sur la courbe et le spectrogramme |
+| E01-REQ-13, historique et bande sans porteuse | `1.2-API-002`, `1.2-COMP-004`, `1.2-E2E-001` |
+| E01-REQ-14, limites | `1.2-API-003`, `1.2-COMP-005`, `1.2-COMP-010`, `1.2-COMP-011`, `1.2-E2E-001` |
+| E01-REQ-15, gain | `1.2-API-004`, `1.2-API-005`, `1.2-COMP-006`, `1.2-E2E-001` |
+| E01-REQ-16, 17, saturation | `1.2-API-006` à `008`, `1.2-COMP-007`, `1.2-E2E-001` |
+| E01-REQ-05, 06, commandes désactivées | `1.2-COMP-008`, `1.2-COMP-009` |
+| E01-REQ-08, commande d'une origine inconnue | `1.2-API-009` |
+| Journal, AD-3, AD-6 | `1.2-API-010`, `1.2-API-011`, `1.2-E2E-002`, `1.2-E2E-003` |
+
+Tous sont en P1. `1.1-COMP-006` ne vérifie plus que les commandes sont désactivées, puisque cette story les active.
+
 ## Documents liés
 
 - [Epic E01](../../initiative-sdr-lab/tickets/epic-spectre-sans-materiel/epic-spectre-sans-materiel.md)

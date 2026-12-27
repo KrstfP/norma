@@ -2,12 +2,12 @@
 title: "Contrat d'interface de SDR Lab"
 status: final
 created: "2026-12-25"
-updated: "2026-12-25"
+updated: "2026-12-27"
 ---
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre la story 1 de E01. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1 et 2 de E01. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -32,6 +32,26 @@ Sur le Pi, `SDRLAB_ALLOWED_HOSTS` contient le nom ou l'adresse que le sponsor ta
 | `Host` inconnu | 403, `{"code": "host_not_allowed", "message": "…"}` |
 | `Origin` présent et inconnu | 403, `{"code": "origin_not_allowed", "message": "…"}` |
 | `Origin` absent | Acceptée |
+
+### Réglage du récepteur
+
+`PATCH /api/receiver`, corps JSON avec un champ ou les deux. Les autres champs sont refusés.
+
+```json
+{"center_frequency_hz": 100300000, "gain_db": 40.0}
+```
+
+| Cas | Réponse |
+|---|---|
+| Accepté | 200, avec les deux réglages demandés à la source : `{"center_frequency_hz": …, "gain_db": …}` |
+| Fréquence hors des limites de la source | 422, `frequency_out_of_range`, message « Hors limites : la SDR couvre `{min}` à `{max}` MHz. » |
+| Gain absent de la liste de la source | 422, `gain_not_supported` |
+| Corps illisible, vide, champ inconnu ou mauvais type | 422, `invalid_command` |
+
+- `center_frequency_hz` est un entier JSON ; `gain_db` est un nombre JSON.
+- Un refus ne change aucun réglage, même si l'autre champ est valable.
+- La réponse dit que la demande est acceptée. Seul l'état dit ce qui est actif (AD-6).
+- Les bornes du message sont en MHz, sans zéro inutile : `24`, `1766`.
 
 ## WebSocket
 
@@ -64,8 +84,15 @@ Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois pa
 
 ```json
 {"type": "state", "source": {"kind": "simulated", "error": null},
- "center_frequency_hz": 100000000, "sample_rate_hz": 2400000, "gain_db": 28.0}
+ "center_frequency_hz": 100000000, "sample_rate_hz": 2400000, "gain_db": 28.0,
+ "limits": {"min_center_frequency_hz": 24000000, "max_center_frequency_hz": 1766000000,
+            "gains_db": [0.0, 2.0, 4.0]},
+ "saturated": false}
 ```
+
+- `limits` vient de la source. `gains_db` est croissant et ses pas peuvent être inégaux.
+- `saturated` est vrai quand au moins 1 % des échantillons bruts reçus depuis une seconde sont en butée, sur I ou sur Q. La mesure repart de zéro à chaque réglage.
+- Butée : 0 et 255 en `cu8` ; -32 768 et 32 767 en `ci16_le` ; ±1,0 et au-delà en `cf32_le`.
 
 ### Confirmation (JSON, navigateur vers backend)
 
@@ -115,10 +142,24 @@ class IqBlock:
     gain_db: float
     lost_samples: int          # samples lost just before this block
 
+@dataclass(frozen=True)
+class ReceiverSettings:
+    center_frequency_hz: int
+    gain_db: float
+
+@dataclass(frozen=True)
+class ReceiverLimits:
+    min_center_frequency_hz: int
+    max_center_frequency_hz: int
+    gains_db: tuple[float, ...]          # ascending
+
 # sdrlab.core.ports
 class IqSource(Protocol):
     kind: str                            # "simulated" in story 1
+    limits: ReceiverLimits
+    settings: ReceiverSettings           # last settings asked for
     def open(self) -> None: ...
+    def apply(self, settings: ReceiverSettings) -> None: ...  # within the limits; from any thread
     def read_block(self) -> IqBlock: ... # blocks until ready, called from the acquisition thread
     def close(self) -> None: ...
 
@@ -129,7 +170,7 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 - `Settings.from_env()` lit la configuration. Sans `source`, `create_app` crée celle que nomme `SDRLAB_SOURCE`.
 - La source livre ses blocs au rythme réel.
 - Pleine échelle : 127,5 autour de 127,5 en `cu8` ; 32 768 en `ci16_le` ; 1,0 en `cf32_le`.
-- Les limites et les réglages d'une source (AD-3) s'ajoutent avec la story 2.
+- Après `apply`, les blocs suivants portent les nouveaux réglages. Un bloc ne mélange jamais deux réglages.
 
 ## Écran
 
@@ -139,5 +180,8 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 - La légende affiche ses bornes et l'unité (`-100`, `-10`, `dBFS`) sous forme de texte HTML, au-dessus de la courbe.
 - Chaque onglet a le rôle `tab`.
 - La fréquence centrale est un champ de texte dont le nom accessible contient « Fréquence », en MHz avec trois décimales.
-- Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain » ; sa valeur s'affiche en dB avec une décimale.
+- Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain ». Le gain actif s'affiche en dB avec une décimale. Une flèche du clavier passe à la valeur acceptée voisine.
+- La fréquence, le gain et le glissement sont actifs seulement quand la liaison est établie.
+- L'interface affiche tel quel le `message` d'un refus `frequency_out_of_range`.
+- Dans le `canvas` du spectrogramme, une fréquence inconnue est un pixel noir (0, 0, 0) ou transparent. Toutes les lignes sont placées selon la bande de la ligne la plus récente.
 - Les textes affichés viennent de la [spec UX](../ux-spectre/EXPERIENCE.md#états).

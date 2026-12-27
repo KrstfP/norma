@@ -20,7 +20,10 @@ for (let level = 0; level < 256; level++) {
 export function drawSpectrogramLine(canvas: HTMLCanvasElement, { levels }: SpectrumLine): void {
   if (canvas.width !== levels.length) canvas.width = levels.length; // also clears it
   const context = canvas.getContext("2d")!;
+  // Replace instead of blending: what is unknown must stay unknown.
+  context.globalCompositeOperation = "copy";
   context.drawImage(canvas, 0, 1);
+  context.globalCompositeOperation = "source-over";
   const row = context.createImageData(levels.length, 1);
   levels.forEach((level, point) => {
     row.data.set(COLOR_OF_LEVEL.subarray(4 * level, 4 * level + 4), 4 * point);
@@ -28,8 +31,36 @@ export function drawSpectrogramLine(canvas: HTMLCanvasElement, { levels }: Spect
   context.putImageData(row, 0, 0);
 }
 
-/** Redraw the curve at the resolution of the screen. */
-export function drawCurve(canvas: HTMLCanvasElement, { levels }: SpectrumLine): void {
+/**
+ * Redraw every line, newest first, on the band of the newest one: each signal keeps its frequency.
+ * What a line does not know stays transparent, over a black background.
+ */
+export function drawHistory(canvas: HTMLCanvasElement, lines: SpectrumLine[]): void {
+  const [newest] = lines;
+  const points = newest.levels.length;
+  if (canvas.width !== points) canvas.width = points;
+  const context = canvas.getContext("2d")!;
+  const image = context.createImageData(points, canvas.height);
+  const colors = new Uint32Array(image.data.buffer);
+  const palette = new Uint32Array(COLOR_OF_LEVEL.buffer);
+  lines.forEach((line, row) => {
+    if (line.sampleRateHz !== newest.sampleRateHz || line.levels.length !== points) return;
+    const shiftHz = line.centerFrequencyHz - newest.centerFrequencyHz;
+    const shift = Math.round((shiftHz * points) / newest.sampleRateHz);
+    const end = Math.min(points, points + shift);
+    for (let x = Math.max(0, shift); x < end; x++) {
+      colors[row * points + x] = palette[line.levels[x - shift]];
+    }
+  });
+  context.putImageData(image, 0, 0);
+}
+
+/** Redraw the curve at the resolution of the screen, moved right by `shift` times its width. */
+export function drawCurve(
+  canvas: HTMLCanvasElement,
+  { levels }: SpectrumLine,
+  shift: number,
+): void {
   const { clientWidth: width, clientHeight: height } = canvas;
   const scale = window.devicePixelRatio;
   const [pixelWidth, pixelHeight] = [Math.round(width * scale), Math.round(height * scale)];
@@ -56,7 +87,7 @@ export function drawCurve(canvas: HTMLCanvasElement, { levels }: SpectrumLine): 
   context.strokeStyle = "#e5e5e5";
   context.beginPath();
   levels.forEach((level, point) => {
-    context.lineTo(((point + 0.5) / levels.length) * width, y(-level / 2));
+    context.lineTo(((point + 0.5) / levels.length + shift) * width, y(-level / 2));
   });
   context.stroke();
 }

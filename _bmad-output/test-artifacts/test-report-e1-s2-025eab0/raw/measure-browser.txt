@@ -1,0 +1,26 @@
+OK   REQ-11 carriers in place on a new line, band 100.3 47 ms (limit 1000)
+OK   REQ-13 old line: carriers in place, 256 black points on the right {"ok":true,"n":256,"first":1792,"last":2047}
+OK   REQ-12 drag of the Spectrogramme by a quarter: field near 99.7, new line in place 90 ms (limit 1000)
+OK   REQ-12 drag of the Courbe de spectre by a quarter: field near 99.1, new line in place 111 ms (limit 1000)
+OK   REQ-13 band 200 MHz: old lines all black 174 ms (limit 1000)
+OK   REQ-13 band 200 MHz: no carrier on the new line max brightness 127
+OK   REQ-14 23,999 refused with the message 181 ms (limit 1000)
+OK   REQ-14 23,999: field back to 200.000 
+OK   REQ-14 the message stays after a gain change 
+OK   REQ-14 24 accepted, message removed 26 ms (limit 1000)
+OK   REQ-14 24 active 
+OK   REQ-14 drag below 24 MHz refused with the message 181 ms (limit 1000)
+OK   REQ-14 drag refused: band and picture back 
+OK   REQ-14 1766,001 refused with the message 179 ms (limit 1000)
+OK   REQ-14 1766,001: field back to 200.000 
+OK   REQ-14 1766 accepted, message removed 24 ms (limit 1000)
+OK   REQ-14 1766 active 
+OK   REQ-15 40.0 dB shown 281 ms (limit 1000)
+OK   REQ-17 64 dB: no alert 
+OK   REQ-17 72 dB: alert 285 ms (limit 2000)
+OK   REQ-16 72 dB: false signal at 99.1 MHz brighter than its surroundings {"f":493,"side":346}
+OK   REQ-17 28 dB: alert removed 179 ms (limit 2000)
+OK   REQ-16 28 dB: false signal gone from new lines {"f":96,"side":99}
+OK   no error in the page 
+OK   journal: no interruption, no loss app_started,display_opened
+0 failure(s)

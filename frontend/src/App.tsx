@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/Banner";
-import { FrequencyAxis } from "@/components/FrequencyAxis";
+import { SignalView, type SignalViewHandle } from "@/components/SignalView";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { drawCurve, drawSpectrogramLine } from "@/signal/drawing";
+import { sendCommand } from "@/signal/commands";
 import { type LinkStatus, openLink } from "@/signal/link";
 import type { ReceiverState } from "@/signal/messages";
-
-const HISTORY_LINES = 600; // 30 seconds
+import { useSetting } from "@/signal/useSetting";
 
 const STATUS_MESSAGES: Record<LinkStatus, string | null> = {
   connecting: "Connexion au Raspberry Pi…",
@@ -17,8 +16,11 @@ const STATUS_MESSAGES: Record<LinkStatus, string | null> = {
 export function App() {
   const [status, setStatus] = useState<LinkStatus>("connecting");
   const [receiver, setReceiver] = useState<ReceiverState | null>(null);
-  const curve = useRef<HTMLCanvasElement>(null);
-  const spectrogram = useRef<HTMLCanvasElement>(null);
+  const [refusal, setRefusal] = useState<{ message: string; acceptedHz: number | null } | null>(null);
+  const [shownHz, setShownHz] = useState<number | undefined>();
+  const acceptedHz = useRef<number | null>(null);
+  const view = useRef<SignalViewHandle>(null);
+  const live = status === "live";
 
   useEffect(
     () =>
@@ -26,12 +28,30 @@ export function App() {
         onStatus: setStatus,
         onState: setReceiver,
         // The signal is drawn outside of React (AD-10).
-        onLine: (line) => {
-          drawCurve(curve.current!, line);
-          drawSpectrogramLine(spectrogram.current!, line);
-        },
+        onLine: (line) => view.current!.addLine(line),
       }),
     [],
+  );
+
+  const centerHz = receiver?.center_frequency_hz;
+  if (centerHz !== shownHz) {
+    setShownHz(centerHz);
+    // A refusal is explained until the next change of band, even from another page. The receiver
+    // may still be on its way to a band accepted before the refusal: that one does not count.
+    if (refusal && centerHz !== refusal.acceptedHz) setRefusal(null);
+  }
+  const frequency = useSetting(centerHz, async (hz) => {
+    const answer = await sendCommand({ center_frequency_hz: hz });
+    if (answer.accepted) {
+      acceptedHz.current = hz;
+      setRefusal(null);
+    } else if (answer.code === "frequency_out_of_range" && answer.message)
+      setRefusal({ message: answer.message, acceptedHz: acceptedHz.current });
+    return answer.accepted;
+  });
+  const gain = useSetting(
+    receiver?.gain_db,
+    async (db) => (await sendCommand({ gain_db: db })).accepted,
   );
 
   const message = STATUS_MESSAGES[status];
@@ -41,22 +61,31 @@ export function App() {
         <TabsTrigger value="spectrum">Spectre</TabsTrigger>
       </TabsList>
       <TabsContent value="spectrum" className="flex min-h-0 flex-col border-t">
-        <Banner receiver={receiver} live={status === "live"} />
+        <Banner
+          receiver={receiver}
+          live={live}
+          wantedFrequencyHz={frequency.wanted}
+          wantedGainDb={gain.wanted}
+          onFrequency={frequency.request}
+          onGain={gain.request}
+        />
+        {live && receiver?.saturated && (
+          <p role="alert" className="bg-red-900 px-3 py-1.5 text-sm text-red-50">
+            Saturation : baisse le gain. Certains signaux affichés peuvent être faux.
+          </p>
+        )}
+        {live && refusal && (
+          <p role="alert" className="bg-amber-900 px-3 py-1.5 text-sm text-amber-50">
+            {refusal.message}
+          </p>
+        )}
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <canvas
-            ref={curve}
-            role="img"
-            aria-label="Courbe de spectre"
-            className="h-0 min-h-0 w-full flex-[35]"
-          />
-          <FrequencyAxis receiver={receiver} />
-          <canvas
-            ref={spectrogram}
-            role="img"
-            aria-label="Spectrogramme"
-            width={2048}
-            height={HISTORY_LINES}
-            className="h-0 min-h-0 w-full flex-[65] bg-black"
+          <SignalView
+            ref={view}
+            receiver={receiver}
+            live={live}
+            wantedFrequencyHz={frequency.wanted}
+            onFrequency={frequency.request}
           />
           <div
             role="status"

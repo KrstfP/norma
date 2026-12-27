@@ -1,0 +1,13 @@
+
+> sdrlab-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  25 passed (25)
+   Start at  12:25:14
+   Duration  246ms (import 40%, transform 30%, tests 19%, worker 12%)
+

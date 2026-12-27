@@ -18,6 +18,13 @@ export interface ReceiverState {
   center_frequency_hz: number;
   sample_rate_hz: number;
   gain_db: number;
+  limits: {
+    min_center_frequency_hz: number;
+    max_center_frequency_hz: number;
+    /** Ascending, with uneven steps on a real receiver. */
+    gains_db: number[];
+  };
+  saturated: boolean;
 }
 
 /** Return the spectrum line in `message`, or null for a message of another kind. */

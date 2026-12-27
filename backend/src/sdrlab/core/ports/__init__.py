@@ -2,15 +2,21 @@
 
 from typing import Protocol
 
-from ..domain import IqBlock
+from ..domain import IqBlock, ReceiverLimits, ReceiverSettings
 
 
 class IqSource(Protocol):
     """A stream of IQ samples, delivered in real time."""
 
     kind: str
+    limits: ReceiverLimits
+    settings: ReceiverSettings  # last settings asked for
 
     def open(self) -> None: ...
+
+    def apply(self, settings: ReceiverSettings) -> None:
+        """Use these settings, within the limits, for the next blocks. Called from any thread."""
+        ...
 
     def read_block(self) -> IqBlock:
         """Block until the next samples are ready. Called from the acquisition thread."""
