@@ -1,3 +1,5 @@
+next_id = 6
+
 [[entry]]
 id = 1
 type = "story"
@@ -33,22 +35,6 @@ refine = true
 plan_checkpoint = true
 
 [[entry]]
-id = 3
-type = "story"
-title = "Observer un fichier IQ"
-description = "Le sponsor choisit un fichier SigMF au lancement et observe son spectre en boucle, sans réglage de bande ni de gain."
-verify = "Lancer avec un fichier contenant un signal connu : il apparaît à sa fréquence et revient en boucle. Lancer avec un fichier abîmé : la cause s'affiche."
-covers = ["E01-REQ-18", "E01-REQ-19", "E01-REQ-20", "E01-REQ-21"]
-okrs = []
-invariants = ["INV-4"]
-context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
-after = [2]
-hitl = false
-risk = "low"
-references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#interactions", "design — _bmad-output/ux-spectre/EXPERIENCE.md#états", "design — _bmad-output/ux-spectre/mockups/key-spectre.html", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-3, AD-6)"]
-refine = true
-
-[[entry]]
 id = 4
 type = "story"
 title = "Lire un signal et choisir sa palette"
@@ -58,7 +44,7 @@ covers = ["E01-REQ-22", "E01-REQ-23", "E01-REQ-24", "E01-REQ-25"]
 okrs = []
 invariants = ["INV-4"]
 context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
-after = [3]
+after = [2]
 hitl = false
 risk = "low"
 references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#interactions", "design — _bmad-output/ux-spectre/EXPERIENCE.md#couleur", "design — _bmad-output/ux-spectre/mockups/key-spectre.html", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-10)"]

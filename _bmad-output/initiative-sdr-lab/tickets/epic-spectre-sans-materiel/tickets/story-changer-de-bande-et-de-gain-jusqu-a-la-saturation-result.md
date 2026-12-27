@@ -1,7 +1,7 @@
 ---
 title: "Changer de bande et de gain jusqu'à la saturation"
 ticket: 2
-status: built
+status: done
 interactive: true
 review: "medium"
 review_model: "sonnet"
@@ -10,7 +10,7 @@ baseline_revision: "3b7f6a11455456b3f7c3acc216d4d25c880573c3"
 
 # Résultat de la story 2
 
-Le sponsor change de bande et de gain sur la source simulée, jusqu'à la saturation. **La story n'est pas validée :** il reste la validation de Tess dans une session séparée, la CI et le contrôle du sponsor.
+Le sponsor change de bande et de gain sur la source simulée, jusqu'à la saturation. **Story terminée le 2026-12-27 :** les 54 tests d'acceptation des stories 1 et 2 réussissent dans la validation de Tess, faite dans une session séparée ([rapport](../../../../test-artifacts/test-report-e1-s2-025eab0/test-report-e1-s2-025eab0.md)). Le sponsor confirme que l'image Docker marche sur son Mac, accepte la story et a fusionné la pull request n° 2. Murat n'a pas rendu d'avis qualité. Le reste de ce document décrit l'état avant cette validation.
 
 ## Choix faits pendant le code
 

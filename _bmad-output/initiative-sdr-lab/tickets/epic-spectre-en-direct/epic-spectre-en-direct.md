@@ -61,3 +61,4 @@ Sur le Pi 3, le sponsor observe la bande reçue par la SDR, change de bande et d
 ## Notes
 
 - Open question: limites de fréquence et valeurs de gain, quand le modèle de clé est relevé (OQ-3).
+- Decision: 2026-12-27 — l'essai de E01 n'a prouvé que la réception et la FFT pendant une heure, sans navigateur. E02 reprend l'heure d'affichage avec un navigateur, la clé débranchée, et le relevé du processeur et de la mémoire. À vérifier tôt : c'est le critère d'arrêt technique du projet.
