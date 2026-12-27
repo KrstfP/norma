@@ -8,6 +8,7 @@ invariants: ["INV-4", "INV-7"]
 sources: ["_bmad-output/prd-sdr-lab/prd-sdr-lab.md", "_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md"]
 companions: ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
 after: []
+status: in-progress
 refined: true
 risk: medium
 ---
@@ -104,6 +105,6 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 - Decision: 2026-12-25 — un fichier absent ou illisible affiche sa cause réelle, par analogie avec INV-5.
 - Decision: 2026-12-25 — E01 écrit les pertes dans le journal ; leur affichage reste dans E02, comme dans le PRD.
 - Open question: fenêtre et moyennage de la FFT ; à fixer dans le plan de S1.
-- Open question: modèle et seuil de saturation du simulateur ; à fixer dans le plan de S2.
+- Decision: 2026-12-27 — le simulateur amplifie tout, puis écrête ; alerte à partir de 1 % d’échantillons bruts en butée (détail dans S2).
 - Decision: 2026-12-25 — découpage en 4 stories et 1 essai validé par le sponsor ; S1 à S4 se suivent, car elles touchent le même écran.
 - Decision: 2026-12-25 — l'essai sur le Pi suit S1, en parallèle des autres stories, avec une source RTL-SDR jetable ; l'adaptateur définitif reste dans E02.

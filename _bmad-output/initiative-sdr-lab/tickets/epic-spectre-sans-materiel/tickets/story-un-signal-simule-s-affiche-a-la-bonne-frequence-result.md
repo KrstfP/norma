@@ -1,7 +1,7 @@
 ---
 title: "Un signal simulé s'affiche à la bonne fréquence"
 ticket: 1
-status: built
+status: done
 interactive: true
 review: "medium"
 review_model: "sonnet"
@@ -10,7 +10,7 @@ baseline_revision: "f8ab1de6789aa00e1c2595752a1194c74041bcd1"
 
 # Résultat de la story 1
 
-Le signal simulé s'affiche de bout en bout dans un navigateur. **La story n'est pas validée :** il reste la validation de Tess, la CI, l'image Docker et le contrôle visuel du sponsor.
+Le signal simulé s'affiche de bout en bout dans un navigateur. **Story terminée le 2026-12-27 :** les 26 tests d'acceptation de Tess réussissent ([rapport](../../../../test-artifacts/test-report-e1-s1-28434bc/test-report-e1-s1-28434bc.md)), la CI a réussi sur la pull request, image ARM64 comprise, et le sponsor confirme que l'application marche sur son Mac. Le reste de ce document décrit l'état avant cette validation.
 
 ## Choix faits pendant le code
 
