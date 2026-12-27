@@ -1,0 +1,8 @@
+
+> sdrlab-frontend@0.1.0 lint
+> oxlint --deny-warnings
+
+
+> sdrlab-frontend@0.1.0 typecheck
+> tsc -b
+

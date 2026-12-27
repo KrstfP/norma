@@ -1,0 +1,19 @@
+start: 99.7 MHz offset +0..+0 Hz, level -60.0..-60.0 dBFS
+start: 100.6 MHz offset +0..+0 Hz, level -40.0..-40.0 dBFS
+start: median noise -92.5 dBFS
+band to 100.3 MHz: first new line after 51 ms
+100.3 MHz: 99.7 MHz offset +0..+0 Hz, level -60.0..-60.0 dBFS
+100.3 MHz: 100.6 MHz offset +0..+0 Hz, level -40.0..-40.0 dBFS
+100.3 MHz: median noise -92.5 dBFS
+gain to 40 dB: active state after 56 ms
+40 dB: 99.7 MHz offset +0..+0 Hz, level -48.0..-48.0 dBFS
+40 dB: 100.6 MHz offset +0..+0 Hz, level -28.0..-28.0 dBFS
+40 dB: median noise -80.5 dBFS
+64 dB: saturated=False, highest within 20 points of 99.1 MHz -52.0 dBFS, median noise -56.5
+72 dB: alert and false signal after 45 ms, 99.1 MHz at -22.0..-22.0 dBFS
+back to 28 dB: both gone after 38 ms, highest near 99.1 MHz -88.0 dBFS
+journal: ['app_started', 'display_opened']
+0.5% of samples at the stops: saturated=False
+0.9% of samples at the stops: saturated=False
+1.1% of samples at the stops: saturated=True
+2.0% of samples at the stops: saturated=True

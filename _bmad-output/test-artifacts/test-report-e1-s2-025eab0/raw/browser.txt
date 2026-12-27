@@ -1,0 +1,44 @@
+
+> sdrlab-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 141 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.44 kB │ gzip:  0.29 kB
+dist/assets/index-Ch8PDuGN.css   23.37 kB │ gzip:  4.94 kB
+dist/assets/index-DT2zYRt6.js   301.86 kB │ gzip: 99.24 kB
+
+✓ built in 196ms
+
+Running 25 tests using 1 worker
+
+  ✓   1 tests/acceptance/application.e2e.ts:64:1 › 1.1-E2E-001 [P1] E01-REQ-01 E01-REQ-04 the simulated signal shows without any setting (3.2s)
+  ✓   2 tests/acceptance/application.e2e.ts:97:1 › 1.1-E2E-002 [P1] E01-REQ-06 the display comes back after the backend restarts (12.3s)
+  ✓   3 tests/acceptance/application.e2e.ts:114:1 › 1.1-E2E-003 [P1] E01-REQ-06 the display comes back after a silent link failure (11.1s)
+  ✓   4 tests/acceptance/receiver.e2e.ts:57:3 › 1.2-COMP-001 [P1] E01-REQ-11 typing 100,3 then Enter changes the band (164ms)
+  ✓   5 tests/acceptance/receiver.e2e.ts:57:3 › 1.2-COMP-001 [P1] E01-REQ-11 typing 100.3 then Enter changes the band (154ms)
+  ✓   6 tests/acceptance/receiver.e2e.ts:70:1 › 1.2-COMP-002 [P1] E01-REQ-11 a text that is not a number restores the frequency (220ms)
+  ✓   7 tests/acceptance/receiver.e2e.ts:87:3 › 1.2-COMP-003 [P1] E01-REQ-12 the picture follows the mouse on the curve (2.3s)
+  ✓   8 tests/acceptance/receiver.e2e.ts:87:3 › 1.2-COMP-003 [P1] E01-REQ-12 the picture follows the mouse on the spectrogram (2.2s)
+  ✓   9 tests/acceptance/receiver.e2e.ts:131:1 › 1.2-COMP-004 [P1] E01-REQ-13 the history keeps its frequencies when the band changes (224ms)
+  ✓  10 tests/acceptance/receiver.e2e.ts:172:1 › 1.2-COMP-005 [P1] E01-REQ-14 an out-of-range frequency is explained until the next change (1.7s)
+  ✓  11 tests/acceptance/receiver.e2e.ts:195:1 › 1.2-COMP-010 [P1] E01-REQ-14 an old refusal does not come back with its band (170ms)
+  ✓  12 tests/acceptance/receiver.e2e.ts:212:1 › 1.2-COMP-011 [P1] E01-REQ-14 a refusal shows even right after an accepted change (1.0s)
+  ✓  13 tests/acceptance/receiver.e2e.ts:234:1 › 1.2-COMP-006 [P1] E01-REQ-15 the gain takes the values of the source and shows the active one (505ms)
+  ✓  14 tests/acceptance/receiver.e2e.ts:249:1 › 1.2-COMP-007 [P1] E01-REQ-17 the saturation alert follows the state (130ms)
+  ✓  15 tests/acceptance/receiver.e2e.ts:269:1 › 1.2-COMP-008 [P1] E01-REQ-05 the controls are disabled before the first connection (483ms)
+  ✓  16 tests/acceptance/receiver.e2e.ts:285:1 › 1.2-COMP-009 [P1] E01-REQ-06 the controls are disabled while the link is lost (549ms)
+  ✓  17 tests/acceptance/receiver.e2e.ts:309:1 › 1.2-E2E-001 [P1] E01-REQ-11 to 17 the whole journey, up to saturation and back (3.9s)
+  ✓  18 tests/acceptance/receiver.e2e.ts:347:1 › 1.2-E2E-002 [P1] AD-6 a second page follows the settings of the first (1.0s)
+  ✓  19 tests/acceptance/receiver.e2e.ts:369:1 › 1.2-E2E-003 [P1] story limits: the display goes on while the gain keeps moving (4.8s)
+  ✓  20 tests/acceptance/screen.e2e.ts:30:1 › 1.1-COMP-001 [P1] E01-REQ-01 the newest line is at the top (128ms)
+  ✓  21 tests/acceptance/screen.e2e.ts:46:1 › 1.1-COMP-002 [P1] E01-REQ-02 the axis and the carriers share the right frequencies (384ms)
+  ✓  22 tests/acceptance/screen.e2e.ts:109:1 › 1.1-COMP-003 [P1] E01-REQ-03 levels are drawn in Inferno on a fixed scale (150ms)
+  ✓  23 tests/acceptance/screen.e2e.ts:139:1 › 1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until it succeeds (3.0s)
+  ✓  24 tests/acceptance/screen.e2e.ts:153:1 › 1.1-COMP-005 [P2] story limits: Spectre is the only tab (103ms)
+  ✓  25 tests/acceptance/screen.e2e.ts:158:1 › 1.1-COMP-006 [P2] frequency and gain show the state of the backend, and REC is absent (116ms)
+
+  25 passed (50.5s)
