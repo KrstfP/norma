@@ -2,10 +2,10 @@
 title: "SDR Lab"
 template: prd
 label: "Initiative PRD"
-version: 1.8.0
+version: 1.9.0
 status: final
 created: "2026-12-25"
-updated: "2026-12-25"
+updated: "2026-12-27"
 sources:
   - ../brief-sdr-lab/brief-sdr-lab.md
   - ../cadrage/cadrage-sponsor.md
@@ -127,13 +127,12 @@ E01 apporte le spectrogramme, ainsi que le changement de bande et de gain sur la
 
 ### E01: Spectre sans matériel
 
-CAP-1. Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée ou un fichier IQ choisi au lancement. Sur la source simulée, il change de bande et de gain. Vérification : un signal simulé apparaît à la bonne fréquence, y compris après un changement de bande ; un gain trop haut déclenche l'alerte de saturation. Fait avancer OKR-3. Ne dépend d'aucun epic.
+CAP-1. Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée. Il change de bande et de gain. Vérification : un signal simulé apparaît à la bonne fréquence, y compris après un changement de bande ; un gain trop haut déclenche l'alerte de saturation. Fait avancer OKR-3. Ne dépend d'aucun epic.
 
 Saved for this epic:
 - Échelle en dBFS ; fréquence et niveau sous le curseur.
 - Choix de la palette du spectrogramme.
 - Source simulée : fréquence et gain réglables, saturation reproduite avec son alerte.
-- Fichier IQ : fréquence et gain désactivés ; lecture en boucle.
 - Écran, états et textes : [spec UX de l'onglet Spectre](../ux-spectre/EXPERIENCE.md).
 
 ### E02: Spectre en direct
@@ -147,11 +146,12 @@ Saved for this epic:
 
 ### E03: Enregistrement SigMF
 
-CAP-3. Le sponsor démarre et arrête un enregistrement IQ avec REC. Vérification : l'application relit le fichier comme source au lancement. Fait avancer OKR-4. Dépend de E02.
+CAP-3. Le sponsor démarre et arrête un enregistrement IQ avec REC, puis l'observe en choisissant le fichier au lancement. Vérification : l'application relit le fichier comme source au lancement. Fait avancer OKR-4. Dépend de E02.
 
 Saved for this epic:
 - Gain noté dans l'enregistrement ; répertoire fixé par la configuration.
 - Si possible, taille du fichier affichée en temps réel.
+- Lecture d'un fichier IQ, reprise de E01 le 2026-12-27 : fréquence et gain désactivés ; lecture en boucle.
 - Pas d'écran de relecture.
 
 ### E04: Écoute aéronautique

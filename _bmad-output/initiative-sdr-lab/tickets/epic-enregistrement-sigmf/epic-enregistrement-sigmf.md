@@ -4,7 +4,7 @@ title: "Enregistrement SigMF"
 parent: "initiative-sdr-lab"
 covers: ["CAP-3"]
 okrs: ["OKR-4"]
-invariants: ["INV-1", "INV-6"]
+invariants: ["INV-1", "INV-4", "INV-6"]
 sources: ["_bmad-output/prd-sdr-lab/prd-sdr-lab.md"]
 companions: ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md"]
 after: []
@@ -31,7 +31,17 @@ Le sponsor démarre et arrête un enregistrement IQ avec REC, et l'application s
 ## Invariants
 
 - **INV-1 — Disque jamais saturé :** IF l'espace libre du disque d'enregistrement est inférieur ou égal à la réserve configurée (20 Go par défaut), THEN SDR Lab shall arrêter l'enregistrement en conservant un fichier SigMF lisible.
+- **INV-4 — Indépendance du matériel :** SDR Lab shall fonctionner avec une source simulée ou un fichier IQ pour toute fonction qui n'exige pas de SDR.
 - **INV-6 — Une bande par enregistrement :** IF le sponsor demande un changement de mode ou de bande pendant un enregistrement, THEN SDR Lab shall refuser ce changement.
+
+## Requirements
+
+Seule la lecture d'un fichier est écrite, reprise de E01. Les exigences de l'enregistrement viendront au découpage de l'epic.
+
+- **E03-REQ-01 — Lecture d'un fichier :** WHEN SDR Lab démarre avec un fichier SigMF, SDR Lab shall afficher le spectre du fichier à la fréquence décrite par ses métadonnées, avec « Fichier : `{file_name}` ».
+- **E03-REQ-02 — Boucle :** WHEN la lecture atteint la fin du fichier, SDR Lab shall la reprendre au début.
+- **E03-REQ-03 — Réglages du fichier :** WHILE la source est un fichier, SDR Lab shall désactiver la fréquence et le gain.
+- **E03-REQ-04 — Fichier illisible :** IF le fichier configuré est absent ou illisible, THEN SDR Lab shall afficher la cause réelle dans l'interface.
 
 ## Done when
 
@@ -43,8 +53,8 @@ Le sponsor démarre et arrête un enregistrement IQ avec REC, et l'application s
 ## Boundaries
 
 - Périmètre : gain noté dans l'enregistrement, répertoire fixé par la configuration, taille du fichier en temps réel si possible.
-- Non-goal: écran de relecture.
-- Touch point: lecture SigMF — réutilise la source fichier ; owner: E01.
+- Périmètre : lecture d'un fichier SigMF choisi au lancement, en boucle, sans réglage de bande ni de gain.
+- Non-goal: écran de relecture et choix du fichier depuis l'interface.
 
 ## References
 
@@ -56,3 +66,4 @@ Le sponsor démarre et arrête un enregistrement IQ avec REC, et l'application s
 ## Notes
 
 - Open question: le Pi 3 alimente-t-il à la fois la clé et le disque externe ? Essai avec le disque branché.
+- Decision: 2026-12-27 — E03 reprend de E01 la lecture d'un fichier IQ (story 1, encore en brouillon), à la demande du sponsor. Les stories de l'enregistrement restent à découper ; leur ordre avec la story 1 se décidera alors.

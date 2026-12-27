@@ -17,11 +17,11 @@ risk: medium
 
 ## Description
 
-Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée ou un fichier IQ, sans SDR. L'epic valide la chaîne complète, de la source IQ au navigateur, et vérifie en parallèle que le Pi 3 suit le débit de la SDR.
+Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée, sans SDR. L'epic valide la chaîne complète, de la source IQ au navigateur, et vérifie en parallèle que le Pi 3 suit le débit de la SDR.
 
 ## Outcome
 
-Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée ou un fichier IQ, sans SDR.
+Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, depuis une source simulée, sans SDR.
 
 ## OKRs
 
@@ -54,10 +54,6 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 - **E01-REQ-15 — Gain :** WHEN le sponsor déplace le curseur de gain, SDR Lab shall appliquer une valeur acceptée par la source et afficher le gain actif en dB.
 - **E01-REQ-16 — Saturation simulée :** IF le gain simulé amène le signal en butée, THEN le simulateur shall écrêter les échantillons et faire apparaître de faux signaux.
 - **E01-REQ-17 — Alerte :** WHILE le signal brut sature, SDR Lab shall afficher « Saturation : baisse le gain. Certains signaux affichés peuvent être faux. »
-- **E01-REQ-18 — Lecture d'un fichier :** WHEN SDR Lab démarre avec un fichier SigMF, SDR Lab shall afficher le spectre du fichier à la fréquence décrite par ses métadonnées, avec « Fichier : `{file_name}` ».
-- **E01-REQ-19 — Boucle :** WHEN la lecture atteint la fin du fichier, SDR Lab shall la reprendre au début.
-- **E01-REQ-20 — Réglages du fichier :** WHILE la source est un fichier, SDR Lab shall désactiver la fréquence et le gain.
-- **E01-REQ-21 — Fichier illisible :** IF le fichier configuré est absent ou illisible, THEN SDR Lab shall afficher la cause réelle dans l'interface.
 - **E01-REQ-22 — Curseur :** WHILE le sponsor survole la courbe ou le spectrogramme, SDR Lab shall afficher une ligne verticale, la fréquence et le niveau actuel sous le curseur.
 - **E01-REQ-23 — Palettes :** SDR Lab shall proposer les palettes Inferno, Viridis, Classique SDR et Gris, avec Inferno par défaut.
 - **E01-REQ-24 — Recoloration :** WHEN le sponsor choisit une palette, SDR Lab shall recolorer la légende et tout l'historique affiché sans changer les niveaux.
@@ -71,7 +67,6 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 |---|---|---|---|---|
 | **S1** | Un signal simulé s'affiche à la bonne fréquence | E01-REQ-01, E01-REQ-02, E01-REQ-03, E01-REQ-04, E01-REQ-05, E01-REQ-06, E01-REQ-07, E01-REQ-08, E01-REQ-09, E01-REQ-10 | INV-4, INV-7 | OKR-3, OKR-4 |
 | **S2** | Changer de bande et de gain jusqu'à la saturation | E01-REQ-11, E01-REQ-12, E01-REQ-13, E01-REQ-14, E01-REQ-15, E01-REQ-16, E01-REQ-17 | INV-4 | — |
-| **S3** | Observer un fichier IQ | E01-REQ-18, E01-REQ-19, E01-REQ-20, E01-REQ-21 | INV-4 | — |
 | **S4** | Lire un signal et choisir sa palette | E01-REQ-22, E01-REQ-23, E01-REQ-24, E01-REQ-25 | INV-4 | — |
 | **S5** | Essai d'une heure sur le Pi 3 | E01-REQ-26, E01-REQ-27 | — | OKR-3, OKR-4 |
 
@@ -79,8 +74,7 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 
 - Un signal simulé apparaît à la bonne fréquence, y compris après un changement de bande.
 - Un gain trop haut déclenche l'alerte de saturation ; baisser le gain la fait disparaître.
-- Un fichier SigMF choisi au lancement s'affiche et reprend en boucle.
-- Les stories S1 à S4 se vérifient en CI, sans SDR (INV-4).
+- Les stories S1, S2 et S4 se vérifient en CI, sans SDR (INV-4).
 - Le rapport de l'essai sur le Pi 3 conclut sur une heure d'affichage (OKR-3) et 1 % de pertes au plus (OKR-4).
 
 ## Boundaries
@@ -88,7 +82,7 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 - Non-goal: adaptateur RTL-SDR définitif, états de la SDR et affichage des échantillons perdus ; owner: epic-spectre-en-direct.
 - Non-goal: bouton REC, dont seule la place est réservée ; owner: epic-enregistrement-sigmf.
 - Non-goal: affichage sur téléphone ou tablette.
-- Non-goal: choix du fichier IQ depuis l'interface.
+- Non-goal: lecture d'un fichier IQ ; owner: epic-enregistrement-sigmf.
 
 ## References
 
@@ -109,3 +103,4 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 - Decision: 2026-12-25 — découpage en 4 stories et 1 essai validé par le sponsor ; S1 à S4 se suivent, car elles touchent le même écran.
 - Decision: 2026-12-25 — l'essai sur le Pi suit S1, en parallèle des autres stories, avec une source RTL-SDR jetable ; l'adaptateur définitif reste dans E02.
 - Decision: 2026-12-27 — essai sur le Pi clos par le sponsor avec une portée réduite : une heure de `pi-check`, sans navigateur, à 1 % de pertes au plus. L'heure d'affichage avec un navigateur (OKR-3), la clé débranchée, le processeur et la mémoire (reste de E01-REQ-26) passent à E02.
+- Decision: 2026-12-27 — la story 3, « Observer un fichier IQ », passe à E03 à la demande du sponsor : sans vrai enregistrement, elle n'apporte rien de plus que le simulateur. E01-REQ-18 à E01-REQ-21 deviennent E03-REQ-01 à E03-REQ-04 ; ces anciens numéros ne sont pas réutilisés. La story 4 n'en dépend pas et suit la story 2.
