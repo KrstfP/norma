@@ -7,7 +7,7 @@ updated: "2026-12-27"
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1 et 2 de E01. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -181,7 +181,25 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 - Chaque onglet a le rôle `tab`.
 - La fréquence centrale est un champ de texte dont le nom accessible contient « Fréquence », en MHz avec trois décimales.
 - Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain ». Le gain actif s'affiche en dB avec une décimale. Une flèche du clavier passe à la valeur acceptée voisine.
-- La fréquence, le gain et le glissement sont actifs seulement quand la liaison est établie.
+- La fréquence, le gain, la palette et le glissement sont actifs seulement quand la liaison est établie.
 - L'interface affiche tel quel le `message` d'un refus `frequency_out_of_range`.
 - Dans le `canvas` du spectrogramme, une fréquence inconnue est un pixel noir (0, 0, 0) ou transparent. Toutes les lignes sont placées selon la bande de la ligne la plus récente.
 - Les textes affichés viennent de la [spec UX](../ux-spectre/EXPERIENCE.md#états).
+
+### Palette
+
+- La palette est une liste déroulante HTML (`select`, rôle `combobox`) dont le nom accessible est « Palette ». Ses options sont, dans cet ordre : « Inferno », « Viridis », « Classique SDR », « Gris ».
+- Une palette compte 256 couleurs, réparties de -100 à -10 dBFS. Un niveau hors de l'échelle prend la couleur de la borne la plus proche.
+- Inferno et Viridis sont les tables de Matplotlib. Les deux autres sont interpolées entre des couleurs à intervalles égaux, de -100 à -10 dBFS :
+  - Classique SDR : `#000020`, `#0000a0`, `#00a0ff`, `#ffff00`, `#ff4000`, `#ffffff` ;
+  - Gris : `#000000`, `#ffffff`.
+- La barre de la légende est une image (rôle `img`) dont le nom accessible est « Échelle de couleurs ». Elle va de -100 dBFS à gauche à -10 dBFS à droite.
+- Le navigateur garde le choix dans `localStorage`, clé `sdrlab.palette` : `inferno`, `viridis`, `classic` ou `grey`. Toute autre valeur donne Inferno.
+
+### Lecture sous la souris
+
+- Le texte de lecture est un élément de rôle `group` dont le nom accessible est « Lecture ». Son contenu a la forme `100.600 MHz · -40 dBFS`, avec un point décimal comme le champ de fréquence.
+- Sans niveau connu, le contenu a la forme `100.600 MHz · – dBFS`, avec un tiret demi-cadratin.
+- La fréquence est celle du milieu du pixel CSS sous la souris. Le niveau est le plus haut des points que ce pixel couvre, même en partie.
+- La ligne verticale est blanche, large d'un pixel CSS, à la place du pixel sous la souris. Elle est décorative et n'a pas de nom accessible ; un test la vérifie sur les pixels de l'écran.
+- Hors survol, ou sans liaison établie, la ligne et le texte sont invisibles.

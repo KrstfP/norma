@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { sendCommand } from "@/signal/commands";
 import { type LinkStatus, openLink } from "@/signal/link";
 import type { ReceiverState } from "@/signal/messages";
+import { loadPalette, type Palette, savePalette } from "@/signal/palettes";
 import { useSetting } from "@/signal/useSetting";
 
 const STATUS_MESSAGES: Record<LinkStatus, string | null> = {
@@ -18,6 +19,7 @@ export function App() {
   const [receiver, setReceiver] = useState<ReceiverState | null>(null);
   const [refusal, setRefusal] = useState<{ message: string; acceptedHz: number | null } | null>(null);
   const [shownHz, setShownHz] = useState<number | undefined>();
+  const [palette, setPalette] = useState(loadPalette);
   const acceptedHz = useRef<number | null>(null);
   const view = useRef<SignalViewHandle>(null);
   const live = status === "live";
@@ -54,6 +56,11 @@ export function App() {
     async (db) => (await sendCommand({ gain_db: db })).accepted,
   );
 
+  const choosePalette = (chosen: Palette) => {
+    setPalette(chosen);
+    savePalette(chosen);
+  };
+
   const message = STATUS_MESSAGES[status];
   return (
     <Tabs defaultValue="spectrum" className="h-screen gap-0">
@@ -68,6 +75,8 @@ export function App() {
           wantedGainDb={gain.wanted}
           onFrequency={frequency.request}
           onGain={gain.request}
+          palette={palette}
+          onPalette={choosePalette}
         />
         {live && receiver?.saturated && (
           <p role="alert" className="bg-red-900 px-3 py-1.5 text-sm text-red-50">
@@ -84,14 +93,16 @@ export function App() {
             ref={view}
             receiver={receiver}
             live={live}
+            palette={palette}
             wantedFrequencyHz={frequency.wanted}
             onFrequency={frequency.request}
           />
+          {/* It lets the mouse through: the reading comes back with the link, even without a move. */}
           <div
             role="status"
             className={
               message
-                ? "absolute inset-0 grid place-content-center bg-background/80 text-xl"
+                ? "pointer-events-none absolute inset-0 grid place-content-center bg-background/80 text-xl"
                 : undefined
             }
           >
