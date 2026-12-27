@@ -1,19 +1,31 @@
-import { drawCurve, drawHistory, drawSpectrogramLine } from "./drawing";
+import { drawCurve, drawHistory, drawSpectrogramLine, levelColors } from "./drawing";
 import type { SpectrumLine } from "./messages";
+import type { Palette } from "./palettes";
+import { type Pointer, readSignal } from "./reading";
 
 const HISTORY_LINES = 600; // 30 seconds
 
-/** The curve and the spectrogram, drawn outside of React (AD-10). */
+/** The curve, the spectrogram and the reading under the mouse, drawn outside of React (AD-10). */
 export class SignalPlot {
   /** Newest first. */
   private history: SpectrumLine[] = [];
   private centerHz: number | null = null;
+  private pointer: Pointer | null = null;
+  private colorOfLevel: Uint32Array;
   private readonly curve: HTMLCanvasElement;
   private readonly spectrogram: HTMLCanvasElement;
+  private readonly reading: HTMLElement;
 
-  constructor(curve: HTMLCanvasElement, spectrogram: HTMLCanvasElement) {
+  constructor(
+    curve: HTMLCanvasElement,
+    spectrogram: HTMLCanvasElement,
+    reading: HTMLElement,
+    palette: Palette,
+  ) {
     this.curve = curve;
     this.spectrogram = spectrogram;
+    this.reading = reading;
+    this.colorOfLevel = levelColors(palette);
     spectrogram.height = HISTORY_LINES;
   }
 
@@ -25,15 +37,32 @@ export class SignalPlot {
       previous?.centerFrequencyHz === line.centerFrequencyHz &&
       previous.sampleRateHz === line.sampleRateHz &&
       previous.levels.length === line.levels.length;
-    if (sameBand) drawSpectrogramLine(this.spectrogram, line);
-    else drawHistory(this.spectrogram, this.history);
+    if (sameBand) drawSpectrogramLine(this.spectrogram, line, this.colorOfLevel);
+    else drawHistory(this.spectrogram, this.history, this.colorOfLevel);
     this.place();
+    this.read();
+  }
+
+  /** Colour every line again. The levels are kept, so nothing is lost. */
+  setPalette(palette: Palette): void {
+    this.colorOfLevel = levelColors(palette);
+    if (this.history.length) drawHistory(this.spectrogram, this.history, this.colorOfLevel);
+  }
+
+  /** Read the signal there from now on, or stop reading for null. */
+  pointAt(pointer: Pointer | null): void {
+    this.pointer = pointer;
+    this.read();
   }
 
   /** Show the picture as if the band were centred there, or on the newest line for null. */
   centerOn(frequencyHz: number | null): void {
     this.centerHz = frequencyHz;
     this.place();
+  }
+
+  private read(): void {
+    if (this.pointer) this.reading.textContent = readSignal(this.history[0], this.pointer);
   }
 
   private place(): void {

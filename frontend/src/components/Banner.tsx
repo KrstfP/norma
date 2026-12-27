@@ -1,8 +1,9 @@
 import { FrequencyField } from "@/components/FrequencyField";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Slider } from "@/components/ui/slider";
 import { COLOR_MAX_DBFS, COLOR_MIN_DBFS } from "@/signal/drawing";
-import { INFERNO_GRADIENT } from "@/signal/inferno";
 import type { ReceiverState } from "@/signal/messages";
+import { findPalette, type Palette, PALETTES } from "@/signal/palettes";
 
 const SOURCE_LABELS: Record<string, string> = {
   simulated: "Source simulée",
@@ -14,13 +15,16 @@ interface BannerProps {
   /** Values asked for, while the receiver does not follow yet. */
   wantedFrequencyHz: number | null;
   wantedGainDb: number | null;
+  palette: Palette;
   onFrequency(frequencyHz: number): void;
   onGain(gainDb: number): void;
+  onPalette(palette: Palette): void;
 }
 
-/** Receiver settings. The active gain is the one that the backend reports (AD-6). */
+/** Receiver settings and colours. The active gain is the one that the backend reports (AD-6). */
 export function Banner(props: BannerProps) {
-  const { receiver, live, wantedFrequencyHz, wantedGainDb, onFrequency, onGain } = props;
+  const { receiver, live, wantedFrequencyHz, wantedGainDb, palette } = props;
+  const { onFrequency, onGain, onPalette } = props;
   const gains = receiver?.limits.gains_db ?? [];
   const activeGain = receiver ? `${receiver.gain_db.toFixed(1)} dB` : "– dB";
   const gainDb = wantedGainDb ?? receiver?.gain_db;
@@ -45,9 +49,28 @@ export function Banner(props: BannerProps) {
         />
         <span className="w-16 tabular-nums">{activeGain}</span>
       </div>
-      <div className="ml-auto flex items-center gap-2 tabular-nums text-muted-foreground">
+      <label className="ml-auto flex items-center gap-2">
+        Palette
+        <NativeSelect
+          disabled={!live || !receiver}
+          value={palette.id}
+          onChange={(event) => onPalette(findPalette(event.target.value))}
+        >
+          {PALETTES.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </NativeSelect>
+      </label>
+      <div className="flex items-center gap-2 tabular-nums text-muted-foreground">
         <span>{COLOR_MIN_DBFS}</span>
-        <span className="h-2.5 w-32 rounded-xs" style={{ background: INFERNO_GRADIENT }} />
+        <span
+          role="img"
+          aria-label="Échelle de couleurs"
+          className="h-2.5 w-32"
+          style={{ background: palette.gradient }}
+        />
         <span>{COLOR_MAX_DBFS} dBFS</span>
       </div>
       {live && receiver && (

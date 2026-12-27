@@ -60,7 +60,7 @@ Source simulée au démarrage : 100 MHz, 28 dB, porteuses à 100,600 MHz (-40 dB
 | E01-REQ-22 | Souris immobile sur 100,600 MHz ; gain de 28 à 40 dB au clavier | Le niveau passe à -28 dBFS, à 2 dB près | Test dans un navigateur |
 | E01-REQ-22 | Souris immobile sur le bas du spectrogramme après ce changement de gain | Niveau actuel, pas celui de l'ancienne ligne survolée | Test dans un navigateur |
 | E01-REQ-22 | Premier puis dernier pixel du graphique | Texte entièrement visible ; 98,800 et 101,200 MHz, à 0,002 MHz près | Test dans un navigateur |
-| E01-REQ-22 | Glissement d'un quart de la largeur vers la droite, puis souris sur le bord noir | « – dBFS » avant le relâchement ; la bande change au relâchement | Test dans un navigateur |
+| E01-REQ-22 | Glissement d'un quart de la largeur vers la droite, puis souris sur le bord noir | « – dBFS » après le relâchement, avant l'arrivée de la nouvelle bande ; la bande change au relâchement | Test dans un navigateur |
 | E01-REQ-22 | Souris hors du graphique, puis liaison coupée pendant un survol | Ni ligne ni texte | Test dans un navigateur |
 | E01-REQ-23 | Premier lancement, puis valeur inconnue dans le stockage du navigateur | Inferno dans les deux cas ; quatre choix proposés | Test dans un navigateur |
 | E01-REQ-24 | Chaque palette, avec un historique qui couvre deux bandes | Couleurs attendues aux niveaux connus, sur la première et la dernière ligne ; légende assortie ; parties inconnues noires | Test sur les pixels et test unitaire des couleurs |
