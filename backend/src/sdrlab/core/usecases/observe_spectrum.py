@@ -6,11 +6,12 @@ import time
 from collections.abc import Callable
 from dataclasses import replace
 
-from ..domain import IqBlock, LineBuilder, SaturationMeter, SpectrumLine
-from ..ports import IqSource, Journal
+from ..domain import IqBlock, LineBuilder, SaturationMeter, SourceFailure, SpectrumLine
+from ..ports import IqSource, Journal, SourceAbsent
 
 QUEUE_BLOCKS = 32  # 0.9 s of samples at 2.4 MS/s
 LOSS_REPORT_INTERVAL_S = 1.0
+RETRY_INTERVAL_S = 1.0
 
 
 class SpectrumObserver:
@@ -18,7 +19,10 @@ class SpectrumObserver:
 
     Acquisition never waits: when the computation is late, whole blocks are dropped and counted.
     `publish` gets each line, whether the signal saturates, and the samples lost since the start.
-    It is called from the computation thread, `on_failure` from the thread that failed.
+
+    A source that fails is opened again until it works. `publish_failure` gets each new cause, and
+    the samples lost since the start: no older line is published after it. `on_crash` is called
+    for any other error, from the thread that met it.
     """
 
     def __init__(
@@ -27,15 +31,22 @@ class SpectrumObserver:
         journal: Journal,
         ffts_per_line: int,
         publish: Callable[[SpectrumLine, bool, int], None],
-        on_failure: Callable[[], None],
+        publish_failure: Callable[[SourceFailure, int], None],
+        on_crash: Callable[[], None],
     ) -> None:
+        self.failure: SourceFailure | None = None  # until the first samples that follow it
         self._source = source
+        self._journal = journal
         self._builder = LineBuilder(ffts_per_line)
         self._saturation = SaturationMeter()
         self._publish = publish
-        self._on_failure = on_failure
+        self._publish_failure = publish_failure
+        self._on_crash = on_crash
         self._losses = _LossReport(journal)
-        self._blocks: queue.Queue[tuple[IqBlock, float]] = queue.Queue(QUEUE_BLOCKS)
+        # Each block comes with the reception it belongs to: a failure starts a new one.
+        self._blocks: queue.Queue[tuple[int, IqBlock, float]] = queue.Queue(QUEUE_BLOCKS)
+        self._reception = 0
+        self._publishing = threading.Lock()
         self._stopping = threading.Event()
         self._threads = [
             threading.Thread(target=self._guard, args=(work,), name=work.__name__, daemon=True)
@@ -43,7 +54,7 @@ class SpectrumObserver:
         ]
 
     def start(self) -> None:
-        self._source.open()
+        self._opened = self._open()
         for thread in self._threads:
             thread.start()
 
@@ -59,12 +70,41 @@ class SpectrumObserver:
         except Exception:
             if self._stopping.is_set():
                 return  # closing the source may interrupt a read
-            self._on_failure()
+            self._on_crash()
             raise
+
+    def _open(self) -> bool:
+        try:
+            self._source.open()
+        except OSError as error:
+            self._fail(error)
+            return False
+        return True
+
+    def _fail(self, error: OSError) -> None:
+        """Announce the failure, once for as long as its cause stays the same."""
+        failure = SourceFailure(isinstance(error, SourceAbsent), str(error) or type(error).__name__)
+        if self._stopping.is_set() or failure == self.failure:
+            return
+        self._losses.report()
+        with self._publishing:
+            self._reception += 1
+            self.failure = failure
+            self._publish_failure(failure, self._losses.total)
+        event = "source_absent" if failure.absent else "source_failed"
+        self._journal.write(event, message=failure.message)
 
     def _acquire(self) -> None:
         try:
-            self._read_blocks()
+            while not self._stopping.is_set():
+                if self._opened or self._open():
+                    self._opened = False
+                    try:
+                        self._read_blocks()
+                    except OSError as error:
+                        self._fail(error)  # before closing, which may take time
+                    self._source.close()
+                self._stopping.wait(RETRY_INTERVAL_S)
         finally:
             self._losses.report()
 
@@ -73,11 +113,14 @@ class SpectrumObserver:
         while not self._stopping.is_set():
             block = self._source.read_block()
             end_time_s = time.time()
+            if self.failure:
+                self.failure = None
+                self._journal.write("source_available")
             self._losses.add("source", block.lost_samples)
             if dropped:
                 block = replace(block, lost_samples=block.lost_samples + dropped)
             try:
-                self._blocks.put_nowait((block, end_time_s))
+                self._blocks.put_nowait((self._reception, block, end_time_s))
                 dropped = 0
             except queue.Full:
                 self._losses.add("queue", block.sample_count)
@@ -85,14 +128,23 @@ class SpectrumObserver:
             self._losses.report_if_due(time.monotonic())
 
     def _compute(self) -> None:
+        current = self._reception
         while not self._stopping.is_set():
             try:
-                block, end_time_s = self._blocks.get(timeout=0.5)
+                reception, block, end_time_s = self._blocks.get(timeout=0.5)
             except queue.Empty:
                 continue
+            if reception != self._reception:
+                continue
+            if reception != current:
+                current = reception
+                self._saturation = SaturationMeter()
+                block = replace(block, restarted=True)
             saturated = self._saturation.add(block)
             for line in self._builder.add(block, end_time_s):
-                self._publish(line, saturated, self._losses.total)
+                with self._publishing:
+                    if reception == self._reception:
+                        self._publish(line, saturated, self._losses.total)
 
 
 class _LossReport:

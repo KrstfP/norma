@@ -6,7 +6,7 @@ from contextlib import suppress
 
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from ....core.domain import SpectrumLine
+from ....core.domain import SourceFailure, SpectrumLine
 from ....core.ports import IqSource
 from ....core.usecases.follow_displays import DisplayFollower
 from .messages import decode_ack, encode_line, encode_state
@@ -32,6 +32,12 @@ class _Display:
         self.lines.append(message)
         self.wake.set()
 
+    def forget_waiting(self) -> None:
+        """Drop the lines that have not left yet: the browser will never confirm them."""
+        for _ in range(len(self.lines)):
+            self.lines.pop()
+            self.unconfirmed.pop()
+
     def confirm(self, number: int) -> bool:
         """Return whether `number` confirms at least one new line."""
         confirmed = False
@@ -53,15 +59,31 @@ class Displays:
         self._follower = follower
         self._connected: set[_Display] = set()
         self._state: str | None = None
+        self._last_line: SpectrumLine | None = None
+        self._reception = 0  # goes up at each failure: the signal shown so far is over
 
     def publish(self, line: SpectrumLine, saturated: bool, lost_samples: int) -> None:
-        state = encode_state(self._source.kind, self._source.limits, line, saturated, lost_samples)
-        if state != self._state:
-            self._state = state
-            self._request_states()
+        self._last_line = line
+        self._set_state(None, saturated, lost_samples)
         message = encode_line(line)
         for display in self._connected:
             display.offer(line.number, message)
+
+    def publish_failure(self, failure: SourceFailure, lost_samples: int) -> None:
+        self._reception += 1
+        for display in self._connected:
+            display.forget_waiting()  # they would come after the state that ends their signal
+        self._set_state(failure, False, lost_samples)
+
+    def _set_state(self, failure: SourceFailure | None, saturated: bool, lost: int) -> None:
+        line = self._last_line
+        limits = self._source.limits if line else None
+        state = encode_state(
+            self._source.kind, failure, self._reception, limits, line, saturated, lost
+        )
+        if state != self._state:
+            self._state = state
+            self._request_states()
 
     async def watch(self) -> None:
         """Repeat the state and look for interruptions, until cancelled."""

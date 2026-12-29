@@ -4,7 +4,7 @@ import { SignalView, type SignalViewHandle } from "@/components/SignalView";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type ReceiverCommand, sendCommand } from "@/signal/commands";
 import { type LinkStatus, openLink } from "@/signal/link";
-import type { ReceiverState } from "@/signal/messages";
+import type { BackendState, SourceError } from "@/signal/messages";
 import { loadPalette, type Palette, savePalette } from "@/signal/palettes";
 import { useSetting } from "@/signal/useSetting";
 
@@ -14,24 +14,46 @@ const STATUS_MESSAGES: Record<LinkStatus, string | null> = {
   lost: "Connexion au Raspberry Pi perdue. Nouvelle tentative…",
 };
 
+/** Why there is no picture. The message of a receiver that does not work is shown as it is. */
+function SourceProblem({ error }: { error: SourceError }) {
+  if (error.code !== "absent") return <p>{error.message}</p>;
+  return (
+    <>
+      <p>SDR not found</p>
+      <p className="text-base text-muted-foreground">
+        Vérifie que la clé est branchée au Raspberry Pi.
+      </p>
+    </>
+  );
+}
+
 /** The other refusals come from a mistake of the interface: the user can do nothing about them. */
 const EXPLAINED_REFUSALS = new Set<string | undefined>(["frequency_out_of_range", "setting_refused"]);
 
 export function App() {
   const [status, setStatus] = useState<LinkStatus>("connecting");
-  const [receiver, setReceiver] = useState<ReceiverState | null>(null);
+  const [state, setState] = useState<BackendState | null>(null);
   const [refusal, setRefusal] = useState<{ message: string; acceptedHz: number | null } | null>(null);
   const [shownHz, setShownHz] = useState<number | undefined>();
   const [palette, setPalette] = useState(loadPalette);
   const acceptedHz = useRef<number | null>(null);
   const view = useRef<SignalViewHandle>(null);
-  const live = status === "live";
+  const reception = useRef<number>(undefined);
+  const error = state?.source.error ?? null;
+  const receiver = state?.limits ? state : null;
+  const linked = status === "live";
+  const live = linked && !error;
 
   useEffect(
     () =>
       openLink(window.location.host, {
         onStatus: setStatus,
-        onState: setReceiver,
+        onState: (received) => {
+          // The number alone is not enough: it starts again with the backend.
+          if (received.source.error || received.reception !== reception.current) view.current!.clear();
+          reception.current = received.reception;
+          setState(received);
+        },
         // The signal is drawn outside of React (AD-10).
         onLine: (line) => view.current!.addLine(line),
       }),
@@ -45,6 +67,8 @@ export function App() {
     // may still be on its way to a band accepted before the refusal: that one does not count.
     if (refusal && centerHz !== refusal.acceptedHz) setRefusal(null);
   }
+  // It is about settings that the receiver takes back on its return.
+  if (refusal && error) setRefusal(null);
   const send = async (command: ReceiverCommand) => {
     const answer = await sendCommand(command);
     if (answer.accepted) {
@@ -62,7 +86,7 @@ export function App() {
     savePalette(chosen);
   };
 
-  const message = STATUS_MESSAGES[status];
+  const message = STATUS_MESSAGES[status] ?? (error && <SourceProblem error={error} />);
   return (
     <Tabs defaultValue="spectrum" className="h-screen gap-0">
       <TabsList variant="line" className="m-2">
@@ -90,20 +114,22 @@ export function App() {
           </p>
         )}
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <SignalView
-            ref={view}
-            receiver={receiver}
-            live={live}
-            palette={palette}
-            wantedFrequencyHz={frequency.wanted}
-            onFrequency={frequency.request}
-          />
+          <div className={`flex min-h-0 flex-1 flex-col ${linked && error ? "invisible" : ""}`}>
+            <SignalView
+              ref={view}
+              receiver={receiver}
+              live={live}
+              palette={palette}
+              wantedFrequencyHz={frequency.wanted}
+              onFrequency={frequency.request}
+            />
+          </div>
           {/* It lets the mouse through: the reading comes back with the link, even without a move. */}
           <div
             role="status"
             className={
               message
-                ? "pointer-events-none absolute inset-0 grid place-content-center bg-background/80 text-xl"
+                ? "pointer-events-none absolute inset-0 grid place-content-center gap-2 bg-background/80 px-8 text-center text-xl"
                 : undefined
             }
           >

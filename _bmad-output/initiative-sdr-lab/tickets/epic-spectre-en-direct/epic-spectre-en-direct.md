@@ -73,13 +73,14 @@ Sur le Pi 3, le sponsor observe la bande reçue par la SDR, change de bande et d
 - **E02-REQ-23 — Reprise :** WHEN la SDR redevient disponible, SDR Lab shall reprendre l'affichage en moins de 10 s sans action du sponsor.
 - **E02-REQ-24 — Réglages repris :** WHEN l'affichage reprend après une absence ou une erreur de la SDR, SDR Lab shall appliquer la dernière fréquence et le dernier gain actifs.
 - **E02-REQ-25 — Journal :** WHEN la SDR devient absente, en erreur ou de nouveau disponible, SDR Lab shall écrire l'événement, sa cause et son heure UTC dans le journal.
+- **E02-REQ-26 — Spectrogramme vide :** WHEN l'affichage reprend après une absence ou une erreur de la SDR, SDR Lab shall repartir d'un spectrogramme vide.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 |---|---|---|---|---|
 | **S1** | Observer et régler la bande FM reçue par la SDR | E02-REQ-01 à E02-REQ-17 | INV-3, INV-4, INV-7 | OKR-1, OKR-2, OKR-3, OKR-4 |
-| **S2** | Comprendre pourquoi la SDR ne marche pas, et la voir revenir | E02-REQ-18 à E02-REQ-25 | INV-4, INV-5 | — |
+| **S2** | Comprendre pourquoi la SDR ne marche pas, et la voir revenir | E02-REQ-18 à E02-REQ-26 | INV-4, INV-5 | — |
 
 ## Done when
 
@@ -116,4 +117,6 @@ Sur le Pi 3, le sponsor observe la bande reçue par la SDR, change de bande et d
 - Decision: 2026-12-28 — SDR débranchée signalée en moins de 5 s, comme une liaison perdue ; reprise en moins de 10 s après le rebranchement.
 - Decision: 2026-12-28 — le temps passé sans SDR ne compte pas comme des échantillons perdus.
 - Decision: 2026-12-28 — avant la story 2, une SDR absente ou débranchée arrête l'application, que le conteneur relance ; c'est le comportement actuel.
+- Decision: 2026-12-29 — après le retour de la SDR, le spectrogramme repart vide.
+- Decision: 2026-12-29 — une SDR absente ou en erreur compte comme une coupure d'affichage dans le journal.
 - Assumption: le seuil de saturation de 1 % vient du simulateur ; la story 1 vérifie qu'il convient au signal de la SDR.

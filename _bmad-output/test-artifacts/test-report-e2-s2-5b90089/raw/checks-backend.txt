@@ -1,0 +1,45 @@
+........................................................................ [ 86%]
+...........                                                              [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.11-final-0 _______________
+
+Name                                           Stmts   Miss  Cover
+------------------------------------------------------------------
+src/sdrlab/core/__init__.py                        0      0   100%
+src/sdrlab/core/domain/__init__.py                 5      0   100%
+src/sdrlab/core/domain/iq.py                      19      0   100%
+src/sdrlab/core/domain/receiver.py                 7      0   100%
+src/sdrlab/core/domain/saturation.py              30      0   100%
+src/sdrlab/core/domain/spectrum.py                78      0   100%
+src/sdrlab/core/ports/__init__.py                 12      0   100%
+src/sdrlab/core/usecases/__init__.py               0      0   100%
+src/sdrlab/core/usecases/follow_displays.py       41      0   100%
+src/sdrlab/core/usecases/observe_spectrum.py     127      1    99%
+src/sdrlab/core/usecases/tune_receiver.py         28      0   100%
+------------------------------------------------------------------
+TOTAL                                            347      1    99%
+Required test coverage of 80% reached. Total coverage: 99.71%
+83 passed in 4.22s
+All checks passed!
+47 files already formatted
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 48 files, 102 dependencies.
+------------------------------------
+
+The core depends on no adapter and no framework (AD-2) KEPT
+
+Contracts: 1 kept, 0 broken.

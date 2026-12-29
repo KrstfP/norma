@@ -6,7 +6,7 @@ from dataclasses import asdict
 
 import numpy as np
 
-from ....core.domain import ReceiverLimits, SpectrumLine
+from ....core.domain import ReceiverLimits, SourceFailure, SpectrumLine
 
 _HEADER = struct.Struct("<BBHIddIf")
 _FORMAT_VERSION = 1
@@ -30,19 +30,27 @@ def encode_line(line: SpectrumLine) -> bytes:
 
 def encode_state(
     source_kind: str,
-    limits: ReceiverLimits,
-    line: SpectrumLine,
+    failure: SourceFailure | None,
+    reception: int,
+    limits: ReceiverLimits | None,
+    line: SpectrumLine | None,
     saturated: bool,
     lost_samples: int,
 ) -> str:
+    """`line` is the last one, and `limits` come with it: both are None before the first line."""
+    error = failure and {
+        "code": "absent" if failure.absent else "failed",
+        "message": failure.message,
+    }
     return json.dumps(
         {
             "type": "state",
-            "source": {"kind": source_kind, "error": None},
-            "center_frequency_hz": line.center_frequency_hz,
-            "sample_rate_hz": line.sample_rate_hz,
-            "gain_db": line.gain_db,
-            "limits": asdict(limits),
+            "source": {"kind": source_kind, "error": error},
+            "reception": reception,
+            "center_frequency_hz": line and line.center_frequency_hz,
+            "sample_rate_hz": line and line.sample_rate_hz,
+            "gain_db": line and line.gain_db,
+            "limits": limits and asdict(limits),
             "saturated": saturated,
             "lost_samples": lost_samples,
         }

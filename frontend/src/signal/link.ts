@@ -1,8 +1,8 @@
 import {
+  type BackendState,
   decodeLine,
   decodeState,
   encodeAck,
-  type ReceiverState,
   type SpectrumLine,
 } from "./messages";
 
@@ -15,7 +15,7 @@ export type LinkStatus = "connecting" | "live" | "lost";
 
 export interface LinkListener {
   onStatus(status: LinkStatus): void;
-  onState(state: ReceiverState): void;
+  onState(state: BackendState): void;
   onLine(line: SpectrumLine): void;
 }
 

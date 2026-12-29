@@ -270,6 +270,8 @@ export class Backend {
     readonly port: number,
     private readonly browserPort = port,
     private readonly testServer?: TestServer,
+    /** Command that the simulated driver runs before the application starts. */
+    private readonly firstCommand?: string,
   ) {}
 
   /** Start, and return once the page can be reached. */
@@ -286,6 +288,7 @@ export class Backend {
         SDRLAB_PORT: String(this.port),
         SDRLAB_ALLOWED_HOSTS: [this.port, this.browserPort].map((p) => `localhost:${p}`).join(","),
         SDRLAB_STATIC_DIR: repositoryPath("frontend/dist"),
+        ...(this.firstCommand && { TEST_DONGLE_COMMAND: this.firstCommand }),
       },
       stdio: ["pipe", "pipe", "pipe"],
     });
@@ -300,6 +303,11 @@ export class Backend {
       if (!ready) await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect(ready, `SDR Lab did not start: ${this.errors.slice(-2000)}`).toBe(true);
+  }
+
+  /** Whether the process of the last `start` still runs. */
+  get running(): boolean {
+    return this.process?.exitCode === null && this.process.signalCode === null;
   }
 
   /** Send one command to the test source or to the simulated driver. */

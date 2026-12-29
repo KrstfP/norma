@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, StrictFloat, StrictInt, model_valida
 from starlette.responses import JSONResponse
 
 from ....core.domain import ReceiverSettings
-from ....core.ports import IqSource, SettingRefused
+from ....core.ports import IqSource, SettingRefused, SourceUnavailable
 from ....core.usecases.tune_receiver import FrequencyOutOfRange, GainNotSupported, ReceiverTuner
 
 
@@ -24,8 +24,8 @@ class _Command(BaseModel):
         return self
 
 
-def _refusal(code: str, message: str) -> JSONResponse:
-    return JSONResponse({"code": code, "message": message}, status_code=422)
+def _refusal(code: str, message: str, status_code: int = 422) -> JSONResponse:
+    return JSONResponse({"code": code, "message": message}, status_code=status_code)
 
 
 def _mhz(frequency_hz: int) -> str:
@@ -55,6 +55,10 @@ def add_receiver_commands(app: FastAPI, tuner: ReceiverTuner, source: IqSource) 
     @app.exception_handler(SettingRefused)
     async def setting_refused(_request: Request, refusal: Exception) -> JSONResponse:
         return _refusal("setting_refused", str(refusal))
+
+    @app.exception_handler(SourceUnavailable)
+    async def source_unavailable(_request: Request, _error: Exception) -> JSONResponse:
+        return _refusal("source_unavailable", "La SDR n'est pas disponible.", 503)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_command(_request: Request, _error: Exception) -> JSONResponse:

@@ -16,3 +16,11 @@ class ReceiverLimits:
     min_center_frequency_hz: int
     max_center_frequency_hz: int
     gains_db: tuple[float, ...]  # ascending
+
+
+@dataclass(frozen=True)
+class SourceFailure:
+    """Why there is no signal."""
+
+    absent: bool  # no receiver at all, rather than one that does not work
+    message: str

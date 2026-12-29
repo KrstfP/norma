@@ -12,7 +12,7 @@ from sdrlab.adapters.outbound.rtlsdr import QUEUE_BLOCKS, SAMPLES_PER_BLOCK, Rtl
 from sdrlab.adapters.outbound.rtlsdr.clock import StreamClock
 from sdrlab.adapters.outbound.rtlsdr.dongle import RtlSdrDongle
 from sdrlab.core.domain import ReceiverLimits, ReceiverSettings
-from sdrlab.core.ports import SettingRefused
+from sdrlab.core.ports import SettingRefused, SourceAbsent, SourceUnavailable
 
 RATE = 2_400_000
 BLOCK_S = SAMPLES_PER_BLOCK / RATE
@@ -59,12 +59,23 @@ class Bench:
     def __init__(self) -> None:
         self.now_s = 1000.0
         self.dongle: FakeDongle | None = None
+        self.dongles: list[FakeDongle] = []
+        self.refusals: list[OSError | None] = []  # for the next openings
+        self.opening_failures: list[OSError | None] = []  # for the settings of the next dongle
+        self.limits = FakeDongle.limits
         self.source = RtlSdrSource(RATE, self._open, lambda: self.now_s)
         self.source.open()
         self.sent = 0
+        self.send()  # taken while the tuner settles
+        self.sent = 0
 
     def _open(self, sample_rate_hz: int) -> FakeDongle:
+        if self.refusals and (refusal := self.refusals.pop(0)):
+            raise refusal
         self.dongle = FakeDongle(sample_rate_hz)
+        self.dongle.limits = self.limits
+        self.dongle.failures, self.opening_failures = self.opening_failures, []
+        self.dongles.append(self.dongle)
         return self.dongle
 
     def send(self, blocks: int = 1, *, late: bool = False) -> None:
@@ -96,6 +107,15 @@ def test_it_starts_at_100_mhz_with_the_lowest_gain(bench) -> None:
         RATE,
     )
     assert (block.center_frequency_hz, block.gain_db, block.lost_samples) == (100_000_000, 0.0, 0)
+
+
+def test_the_samples_taken_while_the_tuner_settles_after_an_opening_are_dropped(bench) -> None:
+    for _ in range(2):
+        bench.source.close()
+        bench.source.open()
+        first = bench.sent
+        bench.send(3)
+        assert [int(block.samples[0]) for block in bench.received()] == [first + 1, first + 2]
 
 
 def test_only_the_changed_setting_is_sent(bench) -> None:
@@ -161,7 +181,7 @@ def test_asking_for_the_active_settings_drops_nothing(bench) -> None:
     bench.send()
     bench.source.apply(ReceiverSettings(100_000_000, 0.0))
     bench.send()
-    assert [block.restarted for block in bench.received()] == [False, False]
+    assert [block.restarted for block in bench.received()] == [True, False]
 
 
 def test_only_a_silent_dongle_is_a_failure(bench, monkeypatch) -> None:
@@ -179,8 +199,8 @@ def test_only_a_silent_dongle_is_a_failure(bench, monkeypatch) -> None:
     reader.join(timeout=5)
     assert found[0].center_frequency_hz == 100_000_800
     bench.received()
-    bench.now_s += 5.1
-    with pytest.raises(TimeoutError, match="nothing for 5 s"):
+    bench.now_s += 3.1
+    with pytest.raises(TimeoutError, match="nothing for 3 s"):
         bench.source.read_block()
 
 
@@ -202,6 +222,69 @@ def test_closing_ends_the_reading_then_closes_the_dongle(bench) -> None:
     bench.source.close()
     assert bench.dongle.closed
     assert not bench.source._reader.is_alive()
+
+
+def test_a_dongle_that_comes_back_takes_the_last_settings(bench) -> None:
+    bench.source.apply(ReceiverSettings(101_300_000, 1.4))
+    for _ in range(2):
+        bench.send(3)
+        bench.source.close()
+        bench.refusals = [SourceAbsent("SDR not found")]
+        with pytest.raises(SourceAbsent):
+            bench.source.open()
+        bench.now_s += 30
+        bench.source.open()
+        assert bench.dongle.calls == [("frequency", 101_300_000), ("gain", 1.4)]
+        bench.send(200)
+        blocks = bench.received()
+        # Neither the samples of the former dongle nor 30 s of losses.
+        assert int(blocks[0].samples[0]) == (bench.sent - 199) % 256
+        assert (blocks[0].center_frequency_hz, blocks[0].gain_db) == (101_300_000, 1.4)
+        assert bench.source._lost == (199 - QUEUE_BLOCKS) * SAMPLES_PER_BLOCK  # not read in time
+        bench.send()
+        bench.received()
+
+
+def test_another_dongle_takes_the_closest_settings(bench) -> None:
+    bench.source.apply(ReceiverSettings(1_700_000_000, 49.6))
+    bench.source.close()
+    bench.limits = ReceiverLimits(52_000_000, 1_100_000_000, (-1.0, 42.0))
+    bench.source.open()
+    assert bench.source.settings == ReceiverSettings(1_100_000_000, 42.0)
+
+
+def test_a_dongle_that_fails_while_it_is_set_up_is_released(bench) -> None:
+    bench.source.apply(ReceiverSettings(101_300_000, 1.4))
+    bench.source.close()
+    bench.opening_failures = [None, OSError("Pipe error")]
+    with pytest.raises(OSError, match="Pipe error"):
+        bench.source.open()
+    assert bench.dongle.closed
+    assert bench.source.settings == ReceiverSettings(101_300_000, 1.4)
+    bench.source.open()
+    assert bench.source.settings == ReceiverSettings(101_300_000, 1.4)
+
+
+def test_a_closed_source_refuses_a_setting(bench) -> None:
+    bench.source.close()
+    with pytest.raises(SourceUnavailable):
+        bench.source.apply(ReceiverSettings(101_300_000, 0.0))
+    assert bench.source.settings == ReceiverSettings(100_000_000, 0.0)
+
+
+def test_a_dongle_whose_reading_never_ends_is_not_opened_twice(bench, monkeypatch) -> None:
+    monkeypatch.setattr("sdrlab.adapters.outbound.rtlsdr._CLOSE_LIMIT_S", 0.01)
+    stuck = bench.dongle
+    monkeypatch.setattr(stuck, "cancel", lambda: None)
+    bench.source.close()
+    assert not stuck.closed
+    with pytest.raises(OSError, match="sent nothing"):
+        bench.source.open()
+    assert bench.dongles == [stuck]
+    monkeypatch.undo()
+    bench.source.open()
+    assert stuck.closed
+    assert bench.dongles == [stuck, bench.dongle]
 
 
 def play(arrivals: list[tuple[float, int]], rate: int = RATE) -> int:
@@ -245,6 +328,16 @@ class FakeLibrary:
     def __init__(self) -> None:
         self.frequency_hz = self.gain = 0
         self.result = 0
+        self.dongles = 1
+        self.open_result = 0
+        self.closed: list[object] = []
+
+    def rtlsdr_get_device_count(self) -> int:
+        return self.dongles
+
+    def rtlsdr_close(self, device) -> int:
+        self.closed.append(device)
+        return 0
 
     def rtlsdr_reset_buffer(self, _device) -> int:
         return 0
@@ -268,21 +361,33 @@ class FakeLibrary:
 def library(monkeypatch) -> FakeLibrary:
     """Stand in for pyrtlsdr, which cannot be imported without librtlsdr."""
 
+    class LibUSBError(OSError):
+        def __init__(self, code: int, message: str) -> None:
+            super().__init__(f"<{code}> {message}")
+
     class Device:
-        dev_p = object()
-        device_opened = True
         sample_rate = 0.0
         gain_values = (0, 9, 14, 496)
+
+        def open(self) -> None:
+            if library.open_result < 0:
+                raise LibUSBError(library.open_result, "Could not open SDR")
+            self.dev_p = "device"
+            if library.result < 0:
+                self.close()  # as pyrtlsdr does when a first setting fails
+                raise LibUSBError(library.result, "Could not set sample rate")
+
+        def read_bytes_async(self, on_samples, size: int) -> None:
+            on_samples(b"samples", self)
+            if library.result < 0:
+                self.close()
+                raise LibUSBError(library.result, "Could not read")
 
         def get_tuner_type(self) -> int:
             return 5
 
         def set_manual_gain_enabled(self, enabled: bool) -> None:
             assert enabled
-
-    class LibUSBError(OSError):
-        def __init__(self, code: int, message: str) -> None:
-            super().__init__(f"<{code}> {message}")
 
     library = FakeLibrary()
     package = SimpleNamespace(RtlSdr=Device, librtlsdr=library)
@@ -307,3 +412,41 @@ def test_a_refusal_of_the_library_keeps_the_dongle_open(library) -> None:
         dongle.set_center_frequency(101_000_000)
     library.result = 0
     assert dongle.set_center_frequency(100_000_000) == 100_000_000
+
+
+def test_no_dongle_is_told_apart_from_one_that_does_not_open(library) -> None:
+    library.open_result = -6
+    with pytest.raises(OSError, match=r"^<-6> Could not open SDR$"):
+        RtlSdrDongle(RATE)
+    assert library.closed == []  # nothing was opened
+    library.dongles = 0
+    with pytest.raises(SourceAbsent, match=r"^SDR not found$"):
+        RtlSdrDongle(RATE)
+
+
+def test_a_dongle_that_fails_after_its_opening_is_closed_once(library) -> None:
+    library.result = -1
+    with pytest.raises(OSError, match="<-1> Could not set sample rate"):
+        RtlSdrDongle(RATE)
+    assert library.closed == ["device"]
+
+
+@pytest.mark.parametrize("result", [0, -1])
+def test_the_reading_of_an_unplugged_dongle_ends_with_its_absence(library, result: int) -> None:
+    dongle, received = RtlSdrDongle(RATE), []
+    library.dongles, library.result = 0, result
+    with pytest.raises(SourceAbsent):
+        dongle.read(received.append, 1024)
+    assert received == [b"samples"]
+    # A setting may still be using it: only the source closes it.
+    assert library.closed == []
+    dongle.close()
+    dongle.close()
+    assert library.closed == ["device"]
+
+
+def test_a_failed_reading_keeps_its_message_while_the_dongle_is_there(library) -> None:
+    dongle = RtlSdrDongle(RATE)
+    library.result = -9
+    with pytest.raises(OSError, match="<-9> Could not read"):
+        dongle.read(lambda _: None, 1024)

@@ -43,6 +43,17 @@ export class SignalPlot {
     this.read();
   }
 
+  /** Forget every line: the next one starts a new picture. */
+  clear(): void {
+    this.history = [];
+    for (const canvas of [this.curve, this.spectrogram]) {
+      const context = canvas.getContext("2d")!;
+      context.resetTransform();
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    this.read();
+  }
+
   /** Colour every line again. The levels are kept, so nothing is lost. */
   setPalette(palette: Palette): void {
     this.colorOfLevel = levelColors(palette);

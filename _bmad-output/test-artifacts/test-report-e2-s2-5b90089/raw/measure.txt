@@ -1,0 +1,13 @@
+unplug: first cause {'code': 'absent', 'message': 'SDR not found'}
+  announced after (s, limit 5):  [0.01, 0.0, 0.01, 0.01, 0.0]
+  signal back after (s, limit 10): [0.83, 0.83, 0.82, 0.81, 0.82]
+unplug silently: first cause {'code': 'failed', 'message': 'the RTL-SDR sent nothing for 3 s'}
+  announced after (s, limit 5):  [3.02, 3.01, 3.0, 2.99, 2.99]
+  signal back after (s, limit 10): [0.81, 0.84, 0.81, 0.81, 0.83]
+fail some message: first cause {'code': 'failed', 'message': 'some message'}
+  announced after (s, limit 5):  [0.01, 0.01, 0.0, 0.01, 0.0]
+  signal back after (s, limit 10): [0.82, 0.82, 0.84, 0.82, 0.8]
+mute: first cause {'code': 'failed', 'message': 'the RTL-SDR sent nothing for 3 s'}
+  announced after (s, limit 5):  [3.02, 3.02, 2.99, 3.01, 3.01]
+  signal back after (s, limit 10): [3.87, 3.87, 3.91, 3.85, 3.87]
+plugged after the start: 1.03 s, 100000000 Hz, 0.0 dB
