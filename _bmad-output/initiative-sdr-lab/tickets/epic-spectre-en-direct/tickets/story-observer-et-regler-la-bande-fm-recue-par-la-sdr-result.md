@@ -1,0 +1,76 @@
+---
+title: "Observer et régler la bande FM reçue par la SDR"
+ticket: 1
+status: built
+interactive: true
+review: "medium"
+baseline_revision: "34a51829482b36906ce58801f61c5f79360d2445"
+---
+
+# Résultat de la story 2.1
+
+Le code produit est prêt : la source `rtlsdr`, le compteur de pertes et les refus de la SDR à l'écran. **Rien n'est vérifié sur une vraie clé.** Il reste le travail de Tess, d'Otto et du sponsor, listé plus bas.
+
+## Choix faits pendant le code
+
+- **pyrtlsdr :** ses fonctions de réglage ferment la clé quand un réglage échoue, ce qui contredit E02-REQ-14. L'adaptateur appelle donc les fonctions de librtlsdr que pyrtlsdr expose.
+- **Contrat :** complété avec la configuration, `lost_samples`, `setting_refused`, `restarted` et le pilote simulé ([contrat](../../../../arch-sdr-lab/contrat-interface.md)).
+- **Ruling :** une perte apparaît au plus 4 s après - un retard rattrapé en moins de 2 s ne doit pas compter - si ce choix est mauvais, le compteur semble en retard.
+- **Ruling :** un écart d'horloge de 100 ppm au plus n'est pas compté - les quartz de la clé et du Pi diffèrent - si ce choix est mauvais, jusqu'à 0,01 % de pertes reste invisible.
+- **Ruling :** 20 ms sont écartées après un réglage - le temps que le tuner se stabilise - si ce choix est mauvais, une ligne fausse apparaît après un réglage. À vérifier sur la clé.
+- **Ruling :** les limites de fréquence viennent du type de tuner - librtlsdr ne les donne pas - si ce choix est mauvais, une fréquence valable est refusée.
+- **Ruling :** les milliers du compteur sont séparés par une espace - un total d'une heure est long - si ce choix est mauvais, un texte à changer.
+- **Bandeau :** les espaces, le champ de fréquence et le curseur sont un peu plus étroits. Sans cela, le compteur passait à la ligne et décalait le graphique à 1 280 pixels de large.
+
+## Verification & AC Proof
+
+« Contrôle réel » : script Playwright jetable, sur le vrai backend, l'interface construite et un pilote simulé en temps réel, avec une porteuse à 100,3 MHz. Le code de l'adaptateur est dans `backend/src/sdrlab/adapters/outbound/rtlsdr/`.
+
+| ID | Implementation | Executed Test / Command | Observed Result |
+|---|---|---|---|
+| E02-REQ-01 | `__init__.py:55` | Contrôle réel | 100,000 MHz à l'ouverture ; sur le Pi `NOT VERIFIED` |
+| E02-REQ-02 | `__init__.py:133` | Contrôle réel, trois bandes | 100.300 ou 100.301 MHz ; station réelle `NOT VERIFIED` |
+| E02-REQ-03 | `frontend/src/components/Banner.tsx` | Contrôle réel | « SDR détectée » |
+| E02-REQ-04 | `__init__.py:55` | `test_rtlsdr.py`, contrôle réel | 0,0 dB appliqué et affiché |
+| E02-REQ-05 | `core/usecases/observe_spectrum.py`, `Banner.tsx` | Contrôle réel, page rechargée | Total gardé ; source de test 1 000 puis 500 `NOT VERIFIED` |
+| E02-REQ-06, pertes | `clock.py:11` | Contrôle réel, 1 % pendant 60 s, avant les corrections de la revue | 1 410 510 comptés pour 1 424 625 ; journal égal à l'écran |
+| E02-REQ-06, pertes, code final | `clock.py:11` | `test_rtlsdr.py` ; contrôle réel de 8 s | 187 194 comptés pour 189 950 |
+| E02-REQ-06, retard | `clock.py:11` | `test_rtlsdr.py`, contrôle réel, 0,35 s de retard | 0 perte |
+| E02-REQ-07 | – | Essai d'une heure sur le Pi | `NOT VERIFIED` |
+| E02-REQ-08 | `SDRLAB_SAMPLE_RATE_HZ` | Contrôle réel à 1 Méch/s, avant les corrections de la revue | L'application tourne ; essai sur le Pi `NOT VERIFIED` |
+| E02-REQ-09 | `__init__.py:66` | Contrôle réel, clavier et glissement | Bande changée, station à sa fréquence |
+| E02-REQ-10 | `adapters/inbound/web/receiver.py` | Contrôle réel, 23,999 MHz | Message avec 24 et 1766, ancienne fréquence gardée ; limite haute `NOT VERIFIED` |
+| E02-REQ-11 | `dongle.py:85` | `test_rtlsdr.py`, contrôle réel | Valeur voisine de la liste |
+| E02-REQ-12 | `dongle.py:78` | `test_rtlsdr.py` | Valeurs relues dans librtlsdr |
+| E02-REQ-13 | `__init__.py:90`, `core/domain/spectrum.py` | `test_rtlsdr.py`, `test_spectrum.py` | Anciens blocs écartés, 0 perte |
+| E02-REQ-14 | `__init__.py:95`, `frontend/src/App.tsx` | `test_rtlsdr.py`, contrôle réel, bande et gain | Message tel quel, ancien réglage gardé |
+| E02-REQ-15 | `core/domain/saturation.py`, inchangé | Contrôle réel, gain au plus haut puis au plus bas | Alerte affichée puis retirée ; 0,5 % et 2 % `NOT VERIFIED` |
+| E02-REQ-16 | – | Carnet du sponsor | `NOT VERIFIED` |
+| E02-REQ-17 | – | Carnet du sponsor | `NOT VERIFIED` |
+| OKR-1 | – | Carnet du sponsor | `NOT VERIFIED` |
+| OKR-2 | – | Carnet du sponsor | `NOT VERIFIED` |
+| OKR-3 | – | Essai d'une heure | `NOT VERIFIED` |
+| OKR-4 | – | Essai d'une heure | `NOT VERIFIED` |
+| INV-3 | `dongle.py` | Relecture | Fonctions de réception uniquement |
+| INV-4 | `dongle.py:46` | Toutes les suites, sans clé ni librtlsdr | Réussies ici ; CI `NOT VERIFIED` |
+| INV-7 | `adapters/inbound/web/origin.py`, inchangé | Tests d'acceptation existants | Réussis |
+
+Avec la vraie librtlsdr 2.0.2 et sans clé, l'application s'arrête avec `LIBUSB_ERROR_IO` et le code 3, comme prévu avant la story 2.
+
+Suites sur le code final, le 2026-12-29 : 66 tests unitaires et 29 tests d'acceptation du backend, 42 tests unitaires et 43 tests d'acceptation du frontend, Ruff, import-linter, oxlint, types et build sans erreur.
+
+## Review
+
+Revue indépendante en lecture seule, niveau medium, sur tous les fichiers changés. Trois défauts, tous confirmés et corrigés ; les corrections n'ont pas été relues par un second relecteur :
+
+- délai d'annonce des pertes faux dans le contrat (4 s, pas 2 s) ;
+- échantillons non contigus réunis dans une FFT après un réglage identique ou refusé ;
+- faux arrêt « sent nothing » sous un flux continu de commandes.
+
+Non vérifiable sans clé : la durée de 20 ms, et une fréquence que le tuner n'atteint pas sans le signaler.
+
+## Reste à faire
+
+- **Otto :** `librtlsdr0` dans l'image, accès USB du conteneur, `SDRLAB_SOURCE=rtlsdr` sur le Pi, README.
+- **Tess :** tests d'acceptation de la story ; ajouter `lost_samples` à l'état de `MockBackend`.
+- **Sponsor :** essai de 5 minutes, essai d'une heure, carnet, modèle de la clé.

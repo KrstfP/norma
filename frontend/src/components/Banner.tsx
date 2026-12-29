@@ -7,7 +7,10 @@ import { findPalette, type Palette, PALETTES } from "@/signal/palettes";
 
 const SOURCE_LABELS: Record<string, string> = {
   simulated: "Source simulée",
+  rtlsdr: "SDR détectée",
 };
+
+const COUNT = new Intl.NumberFormat("fr-FR");
 
 interface BannerProps {
   receiver: ReceiverState | null;
@@ -29,7 +32,7 @@ export function Banner(props: BannerProps) {
   const activeGain = receiver ? `${receiver.gain_db.toFixed(1)} dB` : "– dB";
   const gainDb = wantedGainDb ?? receiver?.gain_db;
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-3 py-2 text-sm">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 text-sm">
       <FrequencyField
         frequencyHz={wantedFrequencyHz ?? receiver?.center_frequency_hz}
         disabled={!live || !receiver}
@@ -39,7 +42,7 @@ export function Banner(props: BannerProps) {
         <span id="gain-label">Gain</span>
         {/* The slider moves over the list of gains, whose steps may be uneven. */}
         <Slider
-          className="w-36"
+          className="w-32"
           aria-labelledby="gain-label"
           aria-valuetext={activeGain}
           disabled={!live || !receiver}
@@ -74,9 +77,14 @@ export function Banner(props: BannerProps) {
         <span>{COLOR_MAX_DBFS} dBFS</span>
       </div>
       {live && receiver && (
-        <span className="text-muted-foreground">
-          {receiver.source.error ?? SOURCE_LABELS[receiver.source.kind] ?? receiver.source.kind}
-        </span>
+        <div className="flex gap-4 text-muted-foreground">
+          <span>
+            {receiver.source.error ?? SOURCE_LABELS[receiver.source.kind] ?? receiver.source.kind}
+          </span>
+          <span className="tabular-nums">
+            Échantillons perdus : {COUNT.format(receiver.lost_samples)}
+          </span>
+        </div>
       )}
     </div>
   );

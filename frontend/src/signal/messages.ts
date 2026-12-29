@@ -25,6 +25,8 @@ export interface ReceiverState {
     gains_db: number[];
   };
   saturated: boolean;
+  /** Total since the backend started. */
+  lost_samples: number;
 }
 
 /** Return the spectrum line in `message`, or null for a message of another kind. */

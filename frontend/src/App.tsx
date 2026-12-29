@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/Banner";
 import { SignalView, type SignalViewHandle } from "@/components/SignalView";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { sendCommand } from "@/signal/commands";
+import { type ReceiverCommand, sendCommand } from "@/signal/commands";
 import { type LinkStatus, openLink } from "@/signal/link";
 import type { ReceiverState } from "@/signal/messages";
 import { loadPalette, type Palette, savePalette } from "@/signal/palettes";
@@ -13,6 +13,9 @@ const STATUS_MESSAGES: Record<LinkStatus, string | null> = {
   live: null,
   lost: "Connexion au Raspberry Pi perdue. Nouvelle tentative…",
 };
+
+/** The other refusals come from a mistake of the interface: the user can do nothing about them. */
+const EXPLAINED_REFUSALS = new Set<string | undefined>(["frequency_out_of_range", "setting_refused"]);
 
 export function App() {
   const [status, setStatus] = useState<LinkStatus>("connecting");
@@ -38,23 +41,21 @@ export function App() {
   const centerHz = receiver?.center_frequency_hz;
   if (centerHz !== shownHz) {
     setShownHz(centerHz);
-    // A refusal is explained until the next change of band, even from another page. The receiver
+    // A refusal is explained until the next accepted setting or change of band, even from another page. The receiver
     // may still be on its way to a band accepted before the refusal: that one does not count.
     if (refusal && centerHz !== refusal.acceptedHz) setRefusal(null);
   }
-  const frequency = useSetting(centerHz, async (hz) => {
-    const answer = await sendCommand({ center_frequency_hz: hz });
+  const send = async (command: ReceiverCommand) => {
+    const answer = await sendCommand(command);
     if (answer.accepted) {
-      acceptedHz.current = hz;
+      acceptedHz.current = command.center_frequency_hz ?? acceptedHz.current;
       setRefusal(null);
-    } else if (answer.code === "frequency_out_of_range" && answer.message)
+    } else if (answer.message && EXPLAINED_REFUSALS.has(answer.code))
       setRefusal({ message: answer.message, acceptedHz: acceptedHz.current });
     return answer.accepted;
-  });
-  const gain = useSetting(
-    receiver?.gain_db,
-    async (db) => (await sendCommand({ gain_db: db })).accepted,
-  );
+  };
+  const frequency = useSetting(centerHz, (hz) => send({ center_frequency_hz: hz }));
+  const gain = useSetting(receiver?.gain_db, (db) => send({ gain_db: db }));
 
   const choosePalette = (chosen: Palette) => {
     setPalette(chosen);

@@ -24,7 +24,7 @@ export function FrequencyField({ frequencyHz, disabled, onRequest }: FrequencyFi
       <label className="flex items-center gap-2">
         Fréquence
         <Input
-          className="w-28 tabular-nums"
+          className="w-24 tabular-nums"
           inputMode="decimal"
           autoComplete="off"
           disabled={disabled}

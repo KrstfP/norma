@@ -5,7 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, StrictFloat, StrictInt, model_validator
 from starlette.responses import JSONResponse
 
-from ....core.domain import ReceiverLimits, ReceiverSettings
+from ....core.domain import ReceiverSettings
+from ....core.ports import IqSource, SettingRefused
 from ....core.usecases.tune_receiver import FrequencyOutOfRange, GainNotSupported, ReceiverTuner
 
 
@@ -31,7 +32,7 @@ def _mhz(frequency_hz: int) -> str:
     return f"{frequency_hz / 1e6:.6f}".rstrip("0").rstrip(".")
 
 
-def add_receiver_commands(app: FastAPI, tuner: ReceiverTuner, limits: ReceiverLimits) -> None:
+def add_receiver_commands(app: FastAPI, tuner: ReceiverTuner, source: IqSource) -> None:
     router = APIRouter(prefix="/api")
 
     # Not a coroutine: applying a setting may take time, and must not delay the display.
@@ -41,6 +42,7 @@ def add_receiver_commands(app: FastAPI, tuner: ReceiverTuner, limits: ReceiverLi
 
     @app.exception_handler(FrequencyOutOfRange)
     async def out_of_range(_request: Request, _error: Exception) -> JSONResponse:
+        limits = source.limits
         low, high = _mhz(limits.min_center_frequency_hz), _mhz(limits.max_center_frequency_hz)
         return _refusal(
             "frequency_out_of_range", f"Hors limites : la SDR couvre {low} à {high} MHz."
@@ -49,6 +51,10 @@ def add_receiver_commands(app: FastAPI, tuner: ReceiverTuner, limits: ReceiverLi
     @app.exception_handler(GainNotSupported)
     async def gain_not_supported(_request: Request, _error: Exception) -> JSONResponse:
         return _refusal("gain_not_supported", "La SDR n'accepte pas ce gain.")
+
+    @app.exception_handler(SettingRefused)
+    async def setting_refused(_request: Request, refusal: Exception) -> JSONResponse:
+        return _refusal("setting_refused", str(refusal))
 
     @app.exception_handler(RequestValidationError)
     async def invalid_command(_request: Request, _error: Exception) -> JSONResponse:
