@@ -1,7 +1,7 @@
 ---
 title: "Comprendre pourquoi la SDR ne marche pas, et la voir revenir"
 ticket: 2
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "de0254d0b8d040fbca8078cfeee053a3e68e37ad"
@@ -9,7 +9,7 @@ baseline_revision: "de0254d0b8d040fbca8078cfeee053a3e68e37ad"
 
 # Résultat de la story 2.2
 
-Le code produit est prêt : la cause s'affiche à la place du graphique, l'application reste ouverte et le signal revient seul avec les derniers réglages. Tout est vérifié avec un pilote simulé. Il reste les tests d'acceptation de Tess et la vérification du sponsor sur le Pi.
+Le code produit est prêt : la cause s'affiche à la place du graphique, l'application reste ouverte et le signal revient seul avec les derniers réglages. Tout est vérifié avec un pilote simulé. Le sponsor a accepté la story le 2026-12-29.
 
 ## Choix faits pendant le code
 
@@ -63,7 +63,7 @@ Non vérifiable sans clé :
 - si librtlsdr ne rend jamais la main après un silence, la clé n'est pas rouverte avant un redémarrage de l'application ;
 - juste après un retrait, librtlsdr peut encore compter la clé : une erreur s'affiche alors environ 1 s avant « SDR not found ».
 
-## Reste à faire
+## Acceptation par le sponsor, 2026-12-29
 
-- **Tess :** tests d'acceptation de la story, avec un pilote simulé qui gère l'absence, l'erreur et le retour.
-- **Sponsor :** recréer le conteneur avec la nouvelle commande du README, puis débrancher et rebrancher la clé plusieurs fois, sur le même port et sur un autre.
+- **Contrôle sur le Pi :** le sponsor déclare « tout est ok », sans relevé, à la question portant sur la clé débranchée puis rebranchée, sur le même port USB et sur un autre. Les lignes `NOT VERIFIED` sur le Pi du tableau ci-dessus reposent sur cette déclaration.
+- **Tests d'acceptation :** écrits par Tess, tous réussis sur un pilote simulé, sans anomalie ([rapport](../../../../test-artifacts/test-report-e2-s2-5b90089/test-report-e2-s2-5b90089.md)). Ils couvrent aussi les autres points `NOT VERIFIED`, sauf la CI.

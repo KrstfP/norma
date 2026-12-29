@@ -8,6 +8,7 @@ invariants: ["INV-3", "INV-4", "INV-5", "INV-7"]
 sources: ["_bmad-output/prd-sdr-lab/prd-sdr-lab.md"]
 companions: ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md"]
 after: []
+status: done
 refined: true
 risk: high
 ---
@@ -120,3 +121,4 @@ Sur le Pi 3, le sponsor observe la bande reçue par la SDR, change de bande et d
 - Decision: 2026-12-29 — après le retour de la SDR, le spectrogramme repart vide.
 - Decision: 2026-12-29 — une SDR absente ou en erreur compte comme une coupure d'affichage dans le journal.
 - Assumption: le seuil de saturation de 1 % vient du simulateur ; la story 1 vérifie qu'il convient au signal de la SDR.
+- Decision: 2026-12-29 — epic clos par le sponsor (« tout est ok »), sans rétrospective. L'heure d'affichage sans interruption (OKR-3), avec 1 % de pertes au plus (OKR-4), n'est pas démontrée : le sponsor a accepté environ 20 minutes, sans relevé. Le contrôle de la clé sur le Pi et le carnet (OKR-1, OKR-2) reposent sur sa déclaration.

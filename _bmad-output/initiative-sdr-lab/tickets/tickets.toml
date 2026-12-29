@@ -16,6 +16,15 @@ okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4"]
 after = [{ epic = 1, needs = "le port de source IQ, l'écran Spectre et le verdict de l'essai sur le Pi 3" }]
 
 [[epic]]
+id = 8
+slug = "epic-radio-fm"
+title = "Radio FM"
+description = "Le sponsor écoute une station FM dans son navigateur et lit ses informations RDS."
+covers = ["CAP-7"]
+okrs = ["OKR-2"]
+after = [{ epic = 2, needs = "la réception depuis la SDR" }]
+
+[[epic]]
 id = 3
 slug = "epic-enregistrement-sigmf"
 title = "Enregistrement SigMF"
