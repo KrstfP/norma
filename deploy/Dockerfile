@@ -21,6 +21,9 @@ RUN uv sync --locked --no-dev --no-editable
 
 # ---- Runtime ----
 FROM python:3.14-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+# Driver of the RTL-SDR dongle, loaded only when SDRLAB_SOURCE=rtlsdr.
+RUN apt-get update && apt-get install -y --no-install-recommends librtlsdr0 \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home sdrlab
 COPY --from=backend /app/.venv /app/.venv
 COPY --from=frontend /src/frontend/dist /app/static
