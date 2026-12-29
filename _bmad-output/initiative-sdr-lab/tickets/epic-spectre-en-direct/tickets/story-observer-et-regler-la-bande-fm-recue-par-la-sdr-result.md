@@ -9,7 +9,7 @@ baseline_revision: "34a51829482b36906ce58801f61c5f79360d2445"
 
 # Résultat de la story 2.1
 
-Le code produit est prêt : la source `rtlsdr`, le compteur de pertes et les refus de la SDR à l'écran. **Rien n'est vérifié sur une vraie clé.** Il reste le travail de Tess, d'Otto et du sponsor, listé plus bas.
+Le code produit est prêt : la source `rtlsdr`, le compteur de pertes et les refus de la SDR à l'écran. Le sponsor a reçu de vrais signaux sur le Pi le 2026-12-29. Il reste le travail de Tess, d'Otto et du sponsor, listé plus bas.
 
 ## Choix faits pendant le code
 
@@ -59,6 +59,18 @@ Avec la vraie librtlsdr 2.0.2 et sans clé, l'application s'arrête avec `LIBUSB
 
 Suites sur le code final, le 2026-12-29 : 66 tests unitaires et 29 tests d'acceptation du backend, 42 tests unitaires et 43 tests d'acceptation du frontend, Ruff, import-linter, oxlint, types et build sans erreur.
 
+## Constats du sponsor sur le Pi, 2026-12-29
+
+Rapportés par le sponsor pendant la session, sans relevé enregistré :
+
+- L'image avec `librtlsdr0` démarre et reçoit la SDR. Un premier lancement a échoué avec `LIBUSB_ERROR_ACCESS` ; le conteneur doit avoir le droit d'ouvrir la clé.
+- Changement de bande utilisé de la bande FM jusqu'à 940 MHz.
+- Compteur à 0 échantillon perdu ; durée non relevée.
+- Une raie suit toujours la fréquence centrale, visible à partir d'environ 300 MHz : probablement le décalage constant du convertisseur de la clé. Le logiciel ne la corrige pas.
+- Une raie reste à 400 MHz quand la bande se décale : probablement l'horloge du cœur graphique du Pi 3. Le test sans antenne n'est pas rapporté.
+
+Non rapportés : station FM connue à 0,05 MHz près, alerte de saturation, essai d'une heure, carnet.
+
 ## Review
 
 Revue indépendante en lecture seule, niveau medium, sur tous les fichiers changés. Trois défauts, tous confirmés et corrigés ; les corrections n'ont pas été relues par un second relecteur :
@@ -71,6 +83,6 @@ Non vérifiable sans clé : la durée de 20 ms, et une fréquence que le tuner n
 
 ## Reste à faire
 
-- **Otto :** `librtlsdr0` dans l'image, accès USB du conteneur, `SDRLAB_SOURCE=rtlsdr` sur le Pi, README.
+- **Otto :** accès USB du conteneur sans root, `SDRLAB_SOURCE=rtlsdr` sur le Pi, README. `librtlsdr0` est dans l'image, ajouté par Amelia à la demande du sponsor.
 - **Tess :** tests d'acceptation de la story ; ajouter `lost_samples` à l'état de `MockBackend`.
-- **Sponsor :** essai de 5 minutes, essai d'une heure, carnet, modèle de la clé.
+- **Sponsor :** essai d'une heure, carnet, modèle de la clé.
