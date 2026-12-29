@@ -16,7 +16,7 @@ class StreamClock:
     """
 
     def __init__(self, sample_rate_hz: int) -> None:
-        self._rate = sample_rate_hz
+        self.rate = sample_rate_hz
         self.position = 0  # samples taken since the start, losses included
         self._start_s = float("nan")  # when sample 0 was taken, seen from blocks on time
         self._earliest_s = float("inf")  # the same, seen from the blocks of this window
@@ -25,7 +25,7 @@ class StreamClock:
     def add(self, count: int, now_s: float) -> int:
         """Add a block that arrives at `now_s`. Return the losses found, 0 most of the time."""
         self.position += count
-        start_s = now_s - self.position / self._rate
+        start_s = now_s - self.position / self.rate
         if self.position == count:  # the first block
             self._start_s = start_s
             self._window_end_s = now_s + WINDOW_S
@@ -42,10 +42,10 @@ class StreamClock:
         gap_s -= drift_s
         if gap_s < MIN_GAP_S:
             return 0
-        lost = round(gap_s * self._rate)
+        lost = round(gap_s * self.rate)
         self.position += lost
         return lost
 
     def position_at(self, now_s: float) -> float:
         """Return the position of the sample taken at `now_s`. Needs a first block."""
-        return (now_s - min(self._start_s, self._earliest_s)) * self._rate
+        return (now_s - min(self._start_s, self._earliest_s)) * self.rate

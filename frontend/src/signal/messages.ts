@@ -13,8 +13,30 @@ export interface SpectrumLine {
   levels: Uint8Array;
 }
 
-export interface ReceiverState {
-  source: { kind: string; error: string | null };
+export interface SourceError {
+  /** "absent" without any receiver, "failed" when it does not work. */
+  code: "absent" | "failed";
+  message: string;
+}
+
+interface CommonState {
+  source: { kind: string; error: SourceError | null };
+  /** Changes when the source fails: the lines received before are those of a signal that is over. */
+  reception: number;
+  saturated: boolean;
+  /** Total since the backend started. */
+  lost_samples: number;
+}
+
+/** State of a backend that has not received any signal yet. */
+export interface SilentState extends CommonState {
+  center_frequency_hz: null;
+  sample_rate_hz: null;
+  gain_db: null;
+  limits: null;
+}
+
+export interface ReceiverState extends CommonState {
   center_frequency_hz: number;
   sample_rate_hz: number;
   gain_db: number;
@@ -24,10 +46,9 @@ export interface ReceiverState {
     /** Ascending, with uneven steps on a real receiver. */
     gains_db: number[];
   };
-  saturated: boolean;
-  /** Total since the backend started. */
-  lost_samples: number;
 }
+
+export type BackendState = SilentState | ReceiverState;
 
 /** Return the spectrum line in `message`, or null for a message of another kind. */
 export function decodeLine(message: ArrayBuffer): SpectrumLine | null {
@@ -44,8 +65,8 @@ export function decodeLine(message: ArrayBuffer): SpectrumLine | null {
   };
 }
 
-/** Return the receiver state in `text`, or null for a message of another kind. */
-export function decodeState(text: string): ReceiverState | null {
+/** Return the state in `text`, or null for a message of another kind. */
+export function decodeState(text: string): BackendState | null {
   const message = JSON.parse(text);
   return message.type === "state" ? message : null;
 }

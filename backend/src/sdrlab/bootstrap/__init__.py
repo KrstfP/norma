@@ -14,7 +14,7 @@ from ..adapters.inbound.web import Displays, create_web_app
 from ..adapters.outbound.journal import JsonJournal
 from ..adapters.outbound.rtlsdr import RtlSdrSource
 from ..adapters.outbound.simulated import SimulatedSource
-from ..core.domain import SpectrumLine
+from ..core.domain import SourceFailure, SpectrumLine
 from ..core.ports import IqSource
 from ..core.usecases.follow_displays import DisplayFollower
 from ..core.usecases.observe_spectrum import SpectrumObserver
@@ -72,12 +72,18 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
             with suppress(RuntimeError):  # the loop closes before the last line at shutdown
                 loop.call_soon_threadsafe(displays.publish, line, saturated, lost_samples)
 
+        def publish_failure(failure: SourceFailure, lost_samples: int) -> None:
+            with suppress(RuntimeError):
+                loop.call_soon_threadsafe(displays.publish_failure, failure, lost_samples)
+
         def stop_process() -> None:
-            # Without samples nothing works: stop, and let the container restart (AD-1).
+            # A bug, not a failure of the receiver: let the container restart (AD-1).
             app.state.failed = True
             os.kill(os.getpid(), signal.SIGTERM)
 
-        observer = SpectrumObserver(source, journal, settings.ffts_per_line, publish, stop_process)
+        observer = app.state.observer = SpectrumObserver(
+            source, journal, settings.ffts_per_line, publish, publish_failure, stop_process
+        )
         journal.write("app_started", source=source.kind)
         observer.start()
         watching = asyncio.create_task(displays.watch())
@@ -89,7 +95,7 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
 
     app = create_web_app(
         displays,
-        ReceiverTuner(source),
+        ReceiverTuner(source, lambda: app.state.observer.failure is None),
         source,
         settings.allowed_hosts,
         settings.static_dir,

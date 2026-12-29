@@ -14,6 +14,8 @@ import { SignalPlot } from "@/signal/plot";
 
 export interface SignalViewHandle {
   addLine(line: SpectrumLine): void;
+  /** Forget every line: the next one starts a new picture. */
+  clear(): void;
 }
 
 interface SignalViewProps {
@@ -53,7 +55,14 @@ export function SignalView(props: SignalViewProps) {
     if (plot.current) plot.current.setPalette(palette);
     else plot.current = new SignalPlot(curve.current!, spectrogram.current!, reading.current!, palette);
   }, [palette]);
-  useImperativeHandle(ref, () => ({ addLine: (line) => plot.current!.addLine(line) }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      addLine: (line) => plot.current!.addLine(line),
+      clear: () => plot.current!.clear(),
+    }),
+    [],
+  );
 
   // After the release, the picture stays in place until the receiver follows or refuses.
   if (drag && (!live || (drag.released && wantedFrequencyHz === null))) setDrag(null);

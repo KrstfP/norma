@@ -14,6 +14,7 @@ const COUNT = new Intl.NumberFormat("fr-FR");
 
 interface BannerProps {
   receiver: ReceiverState | null;
+  /** Whether the receiver works and can be reached. */
   live: boolean;
   /** Values asked for, while the receiver does not follow yet. */
   wantedFrequencyHz: number | null;
@@ -78,9 +79,7 @@ export function Banner(props: BannerProps) {
       </div>
       {live && receiver && (
         <div className="flex gap-4 text-muted-foreground">
-          <span>
-            {receiver.source.error ?? SOURCE_LABELS[receiver.source.kind] ?? receiver.source.kind}
-          </span>
+          <span>{SOURCE_LABELS[receiver.source.kind] ?? receiver.source.kind}</span>
           <span className="tabular-nums">
             Échantillons perdus : {COUNT.format(receiver.lost_samples)}
           </span>

@@ -62,13 +62,16 @@ Sur le Pi, clé et antenne branchées :
 ```bash
 docker rm -f sdrlab   # seulement pour remplacer une version déjà installée
 docker run -d --name sdrlab --restart unless-stopped -p 8000:8000 \
-  --device /dev/bus/usb --group-add "$(getent group plugdev | cut -d: -f3)" \
+  -v /dev/bus/usb:/dev/bus/usb --device-cgroup-rule 'c 189:* rmw' \
+  --group-add "$(getent group plugdev | cut -d: -f3)" \
   -e SDRLAB_SOURCE=rtlsdr \
   -e SDRLAB_ALLOWED_HOSTS="$(hostname).local:8000,$(hostname):8000,$(hostname -I | awk '{print $1}'):8000" \
   sdrlab:local
 ```
 
 Puis ouvrir <http://raspberrypi.local:8000> depuis le Mac.
+
+La clé peut être débranchée et rebranchée sans toucher au conteneur. Un conteneur créé avec `--device /dev/bus/usb` ne voit que la clé présente à son démarrage : le recréer avec la commande ci-dessus. `189` est le numéro des périphériques USB sous Linux.
 
 `SDRLAB_ALLOWED_HOSTS` liste les adresses du Pi telles qu'elles sont tapées dans le navigateur, port compris, séparées par des virgules. La commande y met le nom et l'IP du Pi. Les jokers (`*`) ne sont pas acceptés. Si l'IP du Pi change, recréer le conteneur.
 
@@ -82,4 +85,6 @@ Pour lancer l'application sur le Mac : [deploy](deploy/README.md).
 | `permission denied` avec Docker sur le Pi | `sudo usermod -aG docker $USER`, puis se reconnecter |
 | `LIBUSB_ERROR_ACCESS` | Installer la règle `60-sdrlab-rtlsdr.rules`, rebrancher la clé, puis recréer le conteneur |
 | `usb_claim_interface error -6` | Le pilote TV du Pi occupe la clé : `sudo modprobe -r dvb_usb_rtl28xxu` |
+| `SDR not found` dans l'interface | Vérifier que `lsusb` montre la clé sur le Pi |
+| L'interface affiche une erreur après un rebranchement | Vérifier que le conteneur a été créé avec la commande ci-dessus |
 | `No supported devices found` | Vérifier que `lsusb` montre la clé sur le Pi |

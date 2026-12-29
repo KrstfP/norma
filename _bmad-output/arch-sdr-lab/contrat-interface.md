@@ -7,7 +7,7 @@ updated: "2026-12-29"
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, et la story 1 de E02. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, et les stories 1 et 2 de E02. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -48,6 +48,7 @@ Sur le Pi, `SDRLAB_ALLOWED_HOSTS` contient le nom ou l'adresse que le sponsor ta
 | Fréquence hors des limites de la source | 422, `frequency_out_of_range`, message « Hors limites : la SDR couvre `{min}` à `{max}` MHz. » |
 | Gain absent de la liste de la source | 422, `gain_not_supported` |
 | Réglage refusé par la SDR | 422, `setting_refused` ; `message` est le message du pilote, tel quel |
+| Source absente ou en erreur | 503, `source_unavailable` |
 | Corps illisible, vide, champ inconnu ou mauvais type | 422, `invalid_command` |
 
 - `center_frequency_hz` est un entier JSON ; `gain_db` est un nombre JSON.
@@ -85,13 +86,19 @@ Un `Host` inconnu, un `Origin` inconnu ou un `Origin` absent donnent un refus 40
 Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois par seconde.
 
 ```json
-{"type": "state", "source": {"kind": "simulated", "error": null},
+{"type": "state", "source": {"kind": "simulated", "error": null}, "reception": 0,
  "center_frequency_hz": 100000000, "sample_rate_hz": 2400000, "gain_db": 28.0,
  "limits": {"min_center_frequency_hz": 24000000, "max_center_frequency_hz": 1766000000,
             "gains_db": [0.0, 2.0, 4.0]},
  "saturated": false, "lost_samples": 0}
 ```
 
+- `source.error` vaut `null` quand la source fonctionne. Sinon, c'est un objet :
+  - `{"code": "absent", "message": "SDR not found"}` : aucune SDR n'est détectée ;
+  - `{"code": "failed", "message": "…"}` : la SDR est présente mais ne fonctionne pas ; `message` est celui du pilote, tel quel.
+- Pendant une absence ou une erreur, l'état continue d'arriver et `saturated` est faux. La fréquence, le débit, le gain et `limits` gardent leurs dernières valeurs. Ils valent tous les quatre `null` si aucune ligne n'a été calculée depuis le démarrage.
+- `source.error` redevient `null` avec la première ligne qui suit le retour de la source.
+- `reception` augmente à chaque nouvelle absence ou erreur. Quand il change, ou quand `source.error` n'est pas `null`, le navigateur efface la courbe et le spectrogramme. Il repart de 0 avec l'application. Le backend n'envoie aucune ligne d'avant la panne après l'état qui l'annonce.
 - `limits` vient de la source. `gains_db` est croissant et ses pas peuvent être inégaux.
 - `saturated` est vrai quand au moins 1 % des échantillons bruts reçus depuis une seconde sont en butée, sur I ou sur Q. La mesure repart de zéro à chaque réglage.
 - `lost_samples` est le total des échantillons perdus depuis le démarrage de l'application, à la source et dans les files. Il est égal à la somme des `count` de `samples_lost`, à une seconde près. Les échantillons écartés après un réglage n'y comptent pas.
@@ -128,7 +135,12 @@ Un objet JSON par ligne sur la sortie standard, avec `time` (UTC, ISO 8601, suff
 | `display_interrupted` | `page`, `since` | Coupure ; `since` est l'heure de la dernière confirmation |
 | `display_resumed` | `page` | Première confirmation après une coupure, ou après une reconnexion (`attempt` supérieur à 0) |
 | `display_closed` | `page` | Le navigateur ferme la page (code WebSocket 1001 ou 1000) |
+| `source_absent` | `message` | Aucune SDR n'est détectée |
+| `source_failed` | `message` | La SDR est présente mais ne fonctionne pas |
+| `source_available` | – | Premiers échantillons reçus après une absence ou une erreur ; pas au premier démarrage réussi |
 | `samples_lost` | `count`, `stage` (`source` ou `queue`) | Pertes, regroupées au plus une fois par seconde |
+
+Les événements de la source s'écrivent à chaque changement d'état ou de cause, jamais à chaque nouvel essai. Une absence ou une erreur coupe aussi l'affichage : une page ouverte donne un `display_interrupted`, puis un `display_resumed`.
 
 Une connexion rompue sans code de fermeture donne `display_interrupted`, jamais `display_closed`.
 
@@ -163,7 +175,8 @@ class IqSource(Protocol):
     limits: ReceiverLimits               # may be missing until open() returns
     settings: ReceiverSettings           # last settings applied, same remark
     def open(self) -> None: ...
-    # Within the limits; from any thread. Raises sdrlab.core.ports.SettingRefused(message).
+    # Within the limits; from any thread. Raises sdrlab.core.ports.SettingRefused(message),
+    # or SourceUnavailable when the source is closed.
     def apply(self, settings: ReceiverSettings) -> None: ...
     def read_block(self) -> IqBlock: ... # blocks until ready, called from the acquisition thread
     def close(self) -> None: ...
@@ -174,6 +187,8 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 
 - `Settings.from_env()` lit la configuration. Sans `source`, `create_app` crée celle que nomme `SDRLAB_SOURCE`.
 - La source livre ses blocs au rythme réel.
+- `open` et `read_block` lèvent `sdrlab.core.ports.SourceAbsent(message)`, une `OSError`, quand il n'y a pas de SDR, et une autre `OSError` quand elle ne fonctionne pas. L'application ferme alors la source, puis la rouvre toutes les secondes jusqu'à son retour. `close` peut être appelé plusieurs fois.
+- Toute autre exception est un défaut du programme : l'application s'arrête et le conteneur la relance.
 - Pleine échelle : 127,5 autour de 127,5 en `cu8` ; 32 768 en `ci16_le` ; 1,0 en `cf32_le`.
 - Après `apply`, les blocs suivants portent les nouveaux réglages. Un bloc ne mélange jamais deux réglages.
 
@@ -186,21 +201,24 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 class RtlSdrSource:                      # an IqSource, kind "rtlsdr"
     def __init__(self, sample_rate_hz: int, open_dongle: Callable[[int], Dongle] = ...) -> None: ...
 
-class Dongle(Protocol):                  # any failure is an OSError with the message of the driver
+# Any failure of open_dongle or of a Dongle is an OSError with the message of the driver,
+# or sdrlab.core.ports.SourceAbsent("SDR not found") when there is no dongle any more.
+class Dongle(Protocol):
     limits: ReceiverLimits
     sample_rate_hz: int
     def set_center_frequency(self, frequency_hz: int) -> int: ...  # returns the active frequency
     def set_gain(self, gain_db: float) -> float: ...               # returns the active gain
     def read(self, on_samples: Callable[[bytes], None], size: int) -> None: ...  # until cancel()
-    def cancel(self) -> None: ...        # called again until read() returns
+    def cancel(self) -> None: ...        # called again until read() returns, and before close()
     def close(self) -> None: ...
 ```
 
-- La source démarre à 100 MHz, avec le plus bas des gains de `limits`.
+- La source démarre à 100 MHz, avec le plus bas des gains de `limits`. À chaque réouverture, elle appelle `open_dongle` et applique les derniers réglages actifs, ou les plus proches que la nouvelle clé accepte.
+- Le temps passé sans SDR ne compte pas comme une perte.
 - `read` livre des tampons de `size` octets `cu8` au rythme réel. Un tampon livré en retard est rattrapé ensuite, comme le fait le pilote.
 - **Pertes :** un retard rattrapé en moins de 2 s n'est pas une perte. Un retard qui reste compte comme perte, au plus 4 s après, à partir de 5 ms cumulées. Un écart d'horloge de 100 ppm au plus est ignoré.
-- **Réglage :** la source écarte les échantillons pris avant la fin du réglage et pendant les 20 ms suivantes, même livrés en retard.
-- Sans donnée pendant 5 s, ou si `read` se termine, l'application s'arrête (jusqu'à la story 2 de E02).
+- **Réglage :** la source écarte les échantillons pris avant la fin du réglage et pendant les 20 ms suivantes, même livrés en retard. Elle fait de même à chaque ouverture.
+- Sans donnée pendant 3 s, la source est en erreur avec le message `the RTL-SDR sent nothing for 3 s`. Si `read` se termine sans exception, le message est `the RTL-SDR stopped sending samples`.
 
 ## Écran
 
@@ -211,7 +229,8 @@ class Dongle(Protocol):                  # any failure is an OSError with the me
 - Chaque onglet a le rôle `tab`.
 - La fréquence centrale est un champ de texte dont le nom accessible contient « Fréquence », en MHz avec trois décimales.
 - Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain ». Le gain actif s'affiche en dB avec une décimale. Une flèche du clavier passe à la valeur acceptée voisine.
-- La fréquence, le gain, la palette et le glissement sont actifs seulement quand la liaison est établie.
+- La fréquence, le gain, la palette et le glissement sont actifs seulement quand la liaison est établie et que la source fonctionne.
+- Quand la source est absente ou en erreur, la cause remplace la courbe, l'axe et le spectrogramme, qui sont invisibles. Une liaison perdue passe avant : son message s'affiche à la place.
 - L'interface affiche tel quel le `message` d'un refus `frequency_out_of_range` ou `setting_refused`, jusqu'au prochain réglage accepté ou changement de bande.
 - L'état de la source est « Source simulée » pour `simulated` et « SDR détectée » pour `rtlsdr`.
 - Les pertes s'affichent sous la forme « Échantillons perdus : 1 410 510 », avec une espace fine insécable (U+202F) entre les milliers.
