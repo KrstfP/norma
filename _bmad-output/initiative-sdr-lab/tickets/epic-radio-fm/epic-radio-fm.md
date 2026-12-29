@@ -46,7 +46,7 @@ Le sponsor écoute une station FM dans son navigateur et lit ses informations RD
 
 - Périmètre : un nouvel onglet. Son visuel principal ressemble à un poste de radio : fréquence, nom de la station, texte RDS. Un spectrogramme plus petit l'accompagne.
 - Non-goal: émission (INV-3).
-- Périmètre : son stéréo, volume, bouton muet, basses et aigus.
+- Périmètre : son stéréo, option mono/stéréo, volume, bouton muet, basses et aigus.
 - Non-goal: écoute aéronautique (E04).
 - Non-goal: mixeur et égaliseur à plusieurs bandes.
 
@@ -61,7 +61,7 @@ Le sponsor écoute une station FM dans son navigateur et lit ses informations RD
 - Decision: 2026-12-29 — la station se choisit au clic sur le spectrogramme et à la saisie de la fréquence (sponsor).
 - Decision: 2026-12-29 — son stéréo dès la première version (sponsor).
 - Decision: 2026-12-29 — réglages des basses et des aigus dès la première version si possible, en plus du volume et du bouton muet (sponsor). Pas de mixeur ni d'égaliseur à plusieurs bandes.
-- Open question: son d'une station trop faible pour une stéréo propre : passage automatique en mono, ou choix du sponsor ; le sponsor, avec Sally.
+- Decision: 2026-12-29 — une option permet de passer de stéréo à mono et inversement (sponsor). Elle règle le cas d'une station trop faible pour une stéréo propre ; aucun passage automatique n'est demandé.
 - Open question: le Pi 3 tient-il la démodulation stéréo et le RDS sans trou en plus de l'affichage ? AD-11 limite la FFT à une partie du signal, le son demande tout le signal. À essayer en premier.
 - Open question: transport du son vers le navigateur, reporté par l'architecture au lancement de E04 ; Winston. L'interface est servie en HTTP simple, ce qui prive le navigateur de certaines fonctions audio, comme AudioWorklet.
 - Assumption: le RDS peut manquer alors que le son est audible, sur une station faible.
