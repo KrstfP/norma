@@ -1,0 +1,7 @@
+carrier 98850400 Hz: worst error 9 Hz on 20 lines
+carrier 99999000 Hz: worst error 172 Hz on 20 lines
+carrier 100600000 Hz: worst error 0 Hz on 20 lines
+carrier 101150700 Hz: worst error 81 Hz on 20 lines
+losses: real 1466368, shown 1451151 (-1.04%), journal 1451151
+display_interrupted: 0
+exit 0

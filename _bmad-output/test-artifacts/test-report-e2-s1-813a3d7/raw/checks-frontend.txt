@@ -1,0 +1,39 @@
+
+> sdrlab-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/frontend
+
+
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+   Start at  09:27:19
+   Duration  306ms (import 44%, transform 30%, tests 14%, worker 11%)
+
+exit 0
+
+> sdrlab-frontend@0.1.0 lint
+> oxlint --deny-warnings
+
+exit 0
+
+> sdrlab-frontend@0.1.0 typecheck
+> tsc -b
+
+exit 0
+
+> sdrlab-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 143 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.44 kB │ gzip:   0.29 kB
+dist/assets/index-BLehRX59.css   23.72 kB │ gzip:   5.00 kB
+dist/assets/index-B6iMMhY4.js   306.76 kB │ gzip: 101.40 kB
+
+✓ built in 183ms
+exit 0

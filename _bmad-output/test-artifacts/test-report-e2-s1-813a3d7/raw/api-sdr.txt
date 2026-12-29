@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /workspace/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/backend
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 16 items
+
+tests/acceptance/test_sdr.py::test_2_1_api_001_the_fm_band_is_received_from_the_start_with_the_lowest_gain PASSED [  6%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[98850400] PASSED [ 12%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[99999000] PASSED [ 18%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[100600000] PASSED [ 25%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[101150700] PASSED [ 31%]
+tests/acceptance/test_sdr.py::test_2_1_api_003_one_percent_of_losses_during_60_s_is_counted PASSED [ 37%]
+tests/acceptance/test_sdr.py::test_2_1_api_004_a_late_delivery_that_is_caught_up_is_not_a_loss PASSED [ 43%]
+tests/acceptance/test_sdr.py::test_2_1_api_005_a_new_band_tunes_the_sdr_and_keeps_the_station_in_place PASSED [ 50%]
+tests/acceptance/test_sdr.py::test_2_1_api_006_a_frequency_just_out_of_the_limits_of_the_sdr_is_refused PASSED [ 56%]
+tests/acceptance/test_sdr.py::test_2_1_api_007_the_gain_is_one_of_those_of_the_sdr PASSED [ 62%]
+tests/acceptance/test_sdr.py::test_2_1_api_008_the_frequency_shown_is_the_active_one_not_the_one_asked PASSED [ 68%]
+tests/acceptance/test_sdr.py::test_2_1_api_009_no_line_mixes_two_settings_even_with_samples_still_waiting PASSED [ 75%]
+tests/acceptance/test_sdr.py::test_2_1_api_010_a_setting_refused_by_the_sdr_keeps_the_former_one[command0] PASSED [ 81%]
+tests/acceptance/test_sdr.py::test_2_1_api_010_a_setting_refused_by_the_sdr_keeps_the_former_one[command1] PASSED [ 87%]
+tests/acceptance/test_sdr.py::test_2_1_api_011_the_alert_starts_at_one_percent_of_the_raw_samples_of_the_sdr PASSED [ 93%]
+tests/acceptance/test_sdr.py::test_2_1_api_012_the_fallback_rate_gives_right_frequencies PASSED [100%]
+
+======================== 16 passed in 145.29s (0:02:25) ========================
+exit 0

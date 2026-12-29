@@ -35,6 +35,7 @@ class Line:
     time_s: float
     center_frequency_hz: float
     sample_rate_hz: int
+    gain_db: float
     levels_dbfs: np.ndarray
     received_s: float
 
@@ -49,10 +50,10 @@ class Line:
 def parse_line(message: bytes) -> Line:
     received_s = time.time()
     assert len(message) == LINE_BYTES
-    version, kind, points, number, time_ms, center, rate, _gain = HEADER.unpack_from(message)
+    version, kind, points, number, time_ms, center, rate, gain = HEADER.unpack_from(message)
     assert (version, kind, points) == (1, 1, POINTS)
     levels = np.frombuffer(message, np.uint8, offset=HEADER.size) / -2.0
-    return Line(number, time_ms / 1000, center, rate, levels, received_s)
+    return Line(number, time_ms / 1000, center, rate, gain, levels, received_s)
 
 
 def parse_utc(text: str) -> float:
@@ -67,14 +68,27 @@ class SdrLab:
     """An SDR Lab process on a free port, observed through its network interface and its stdout.
 
     With `test_source`, the application runs on the scripted source of serve_with_test_source.py.
+    With `test_dongle`, it runs on the simulated RTL-SDR driver of serve_with_test_dongle.py.
     """
 
-    def __init__(self, *, test_source: bool = False, extra_host: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        test_source: bool = False,
+        test_dongle: bool = False,
+        extra_host: str | None = None,
+        sample_rate_hz: int | None = None,
+    ) -> None:
         with socket.create_server(("127.0.0.1", 0)) as probe:
             self.port = probe.getsockname()[1]
         self.host = f"127.0.0.1:{self.port}"
         self.extra_host = f"{extra_host}:{self.port}" if extra_host else None
-        self._test_source = test_source
+        self._script = None
+        if test_source:
+            self._script = "serve_with_test_source.py"
+        elif test_dongle:
+            self._script = "serve_with_test_dongle.py"
+        self._sample_rate_hz = sample_rate_hz
 
     def __enter__(self) -> "SdrLab":
         self._folder = tempfile.TemporaryDirectory()
@@ -94,8 +108,10 @@ class SdrLab:
             # Nine hours away from UTC: a local time written as UTC is caught.
             "TZ": "JST-9",
         }
-        script = Path(__file__).with_name("serve_with_test_source.py")
-        target = [str(script)] if self._test_source else ["-m", "sdrlab"]
+        if self._sample_rate_hz:
+            env["SDRLAB_SAMPLE_RATE_HZ"] = str(self._sample_rate_hz)
+        script = self._script and str(Path(__file__).with_name(self._script))
+        target = [script] if script else ["-m", "sdrlab"]
         with self._stdout.open("wb") as out, self._stderr.open("wb") as err:
             self._process = subprocess.Popen(
                 [sys.executable, *target], env=env, stdin=subprocess.PIPE, stdout=out, stderr=err
@@ -129,9 +145,20 @@ class SdrLab:
         return False
 
     def command(self, text: str) -> None:
-        """Send one command to the scripted test source."""
+        """Send one command to the test source or to the simulated driver."""
         self._process.stdin.write(f"{text}\n".encode())
         self._process.stdin.flush()
+
+    def dongle(self, field: str) -> list:
+        """Return the reports of the simulated driver: "lost" totals, or ("set") name and value."""
+        reports = [
+            json.loads(line.removeprefix("dongle "))
+            for line in self._stderr.read_text().splitlines()
+            if line.startswith("dongle ")
+        ]
+        if field == "set":
+            return [(entry["set"], entry["value"]) for entry in reports if "set" in entry]
+        return [entry[field] for entry in reports if field in entry]
 
     def request(
         self,
