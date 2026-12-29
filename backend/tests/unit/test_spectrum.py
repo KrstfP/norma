@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -75,6 +77,15 @@ def test_lines_do_not_depend_on_the_size_of_the_blocks() -> None:
         assert one.levels_dbfs == pytest.approx(other.levels_dbfs, abs=1e-6)
         assert one.time_s == pytest.approx(other.time_s, abs=1e-6)
     assert [line.time_s for line in whole] == pytest.approx([9.90, 9.95, 10.0])
+
+
+def test_no_fft_spans_a_restart() -> None:
+    signal = carrier(100_600_300, -10)
+    builder = LineBuilder(8)
+    assert builder.add(block(signal[:46_000]), 0.0) == []
+    restart = replace(block(-signal), restarted=True)
+    [line] = builder.add(restart, 0.0)
+    assert np.median(line.levels_dbfs) < -100
 
 
 def test_no_fft_spans_a_loss() -> None:

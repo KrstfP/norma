@@ -1,0 +1,66 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collected 66 items
+
+tests/unit/test_architecture.py .                                        [  1%]
+tests/unit/test_follow_displays.py ........                              [ 13%]
+tests/unit/test_main.py .                                                [ 15%]
+tests/unit/test_observe_spectrum.py ...                                  [ 19%]
+tests/unit/test_rtlsdr.py ..................                             [ 46%]
+tests/unit/test_saturation.py .....                                      [ 54%]
+tests/unit/test_simulated.py ..                                          [ 57%]
+tests/unit/test_spectrum.py ..............                               [ 78%]
+tests/unit/test_tune_receiver.py ....                                    [ 84%]
+tests/unit/test_web.py ..........                                        [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.11-final-0 _______________
+
+Name                                           Stmts   Miss  Cover
+------------------------------------------------------------------
+src/sdrlab/core/__init__.py                        0      0   100%
+src/sdrlab/core/domain/__init__.py                 5      0   100%
+src/sdrlab/core/domain/iq.py                      19      0   100%
+src/sdrlab/core/domain/receiver.py                 5      0   100%
+src/sdrlab/core/domain/saturation.py              30      0   100%
+src/sdrlab/core/domain/spectrum.py                78      0   100%
+src/sdrlab/core/ports/__init__.py                  9      0   100%
+src/sdrlab/core/usecases/__init__.py               0      0   100%
+src/sdrlab/core/usecases/follow_displays.py       41      0   100%
+src/sdrlab/core/usecases/observe_spectrum.py      83      2    98%
+src/sdrlab/core/usecases/tune_receiver.py         24      0   100%
+------------------------------------------------------------------
+TOTAL                                            294      2    99%
+Required test coverage of 80% reached. Total coverage: 99.32%
+============================== 66 passed in 2.65s ==============================
+exit 0
+All checks passed!
+exit 0
+46 files already formatted
+exit 0
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 48 files, 100 dependencies.
+------------------------------------
+
+The core depends on no adapter and no framework (AD-2) KEPT
+
+Contracts: 1 kept, 0 broken.
+exit 0

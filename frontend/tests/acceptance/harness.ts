@@ -38,6 +38,7 @@ export interface ReceiverState {
   centerFrequencyHz: number;
   gainDb: number;
   saturated?: boolean;
+  lostSamples?: number;
 }
 
 // Uneven steps, like a real receiver: the interface must read them, not assume them (AD-3).
@@ -121,6 +122,7 @@ export class MockBackend {
           gains_db: GAINS_DB,
         },
         saturated: this.state.saturated ?? false,
+        lost_samples: this.state.lostSamples ?? 0,
       }),
     );
   }
@@ -253,7 +255,12 @@ export async function freePort(): Promise<number> {
   return port;
 }
 
-/** The real backend, serving the built interface. */
+/** Where the samples come from: see the scripts of the same name in backend/tests/acceptance. */
+export type TestServer = "serve_with_test_source.py" | "serve_with_test_dongle.py";
+
+/** The real backend, serving the built interface.
+ *
+ * It uses its simulated source, or the test source or driver of a `testServer`. */
 export class Backend {
   private process?: ChildProcess;
   private errors = "";
@@ -262,20 +269,25 @@ export class Backend {
   constructor(
     readonly port: number,
     private readonly browserPort = port,
+    private readonly testServer?: TestServer,
   ) {}
 
   /** Start, and return once the page can be reached. */
   async start(): Promise<void> {
     const python = repositoryPath("backend/.venv/bin/python");
-    const child = spawn(python, ["-m", "sdrlab"], {
+    const target = this.testServer
+      ? [repositoryPath("backend/tests/acceptance", this.testServer)]
+      : ["-m", "sdrlab"];
+    const child = spawn(python, target, {
       cwd: repositoryPath(),
       env: {
         ...process.env,
+        SDRLAB_BIND_ADDRESS: "0.0.0.0",
         SDRLAB_PORT: String(this.port),
         SDRLAB_ALLOWED_HOSTS: [this.port, this.browserPort].map((p) => `localhost:${p}`).join(","),
         SDRLAB_STATIC_DIR: repositoryPath("frontend/dist"),
       },
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: ["pipe", "pipe", "pipe"],
     });
     this.process = child;
     child.on("error", (error) => (this.errors += error.message));
@@ -288,6 +300,21 @@ export class Backend {
       if (!ready) await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect(ready, `SDR Lab did not start: ${this.errors.slice(-2000)}`).toBe(true);
+  }
+
+  /** Send one command to the test source or to the simulated driver. */
+  command(text: string): void {
+    this.process!.stdin!.write(`${text}\n`);
+  }
+
+  /** Settings that the simulated driver has made active, oldest first. */
+  dongleSettings(): { set: string; value: number }[] {
+    const complete = this.errors.slice(0, this.errors.lastIndexOf("\n") + 1);
+    return complete
+      .split("\n")
+      .filter((line) => line.startsWith("dongle "))
+      .map((line) => JSON.parse(line.slice("dongle ".length)))
+      .filter((report) => "set" in report);
   }
 
   /** Names of the events written so far to the standard output, oldest first. */

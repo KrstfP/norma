@@ -17,8 +17,8 @@ class SpectrumObserver:
     """Acquire samples in one thread and compute lines in another (AD-1, AD-4).
 
     Acquisition never waits: when the computation is late, whole blocks are dropped and counted.
-    `publish` gets each line, and whether the signal saturates. It is called from the computation
-    thread, `on_failure` from the thread that failed.
+    `publish` gets each line, whether the signal saturates, and the samples lost since the start.
+    It is called from the computation thread, `on_failure` from the thread that failed.
     """
 
     def __init__(
@@ -26,7 +26,7 @@ class SpectrumObserver:
         source: IqSource,
         journal: Journal,
         ffts_per_line: int,
-        publish: Callable[[SpectrumLine, bool], None],
+        publish: Callable[[SpectrumLine, bool, int], None],
         on_failure: Callable[[], None],
     ) -> None:
         self._source = source
@@ -92,7 +92,7 @@ class SpectrumObserver:
                 continue
             saturated = self._saturation.add(block)
             for line in self._builder.add(block, end_time_s):
-                self._publish(line, saturated)
+                self._publish(line, saturated, self._losses.total)
 
 
 class _LossReport:
@@ -102,9 +102,11 @@ class _LossReport:
         self._journal = journal
         self._counts = {"source": 0, "queue": 0}
         self._last_report_s = float("-inf")
+        self.total = 0  # since the start
 
     def add(self, stage: str, count: int) -> None:
         self._counts[stage] += count
+        self.total += count
 
     def report_if_due(self, now_s: float) -> None:
         if any(self._counts.values()) and now_s - self._last_report_s >= LOSS_REPORT_INTERVAL_S:

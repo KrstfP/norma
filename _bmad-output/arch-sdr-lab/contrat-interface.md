@@ -2,12 +2,12 @@
 title: "Contrat d'interface de SDR Lab"
 status: final
 created: "2026-12-25"
-updated: "2026-12-27"
+updated: "2026-12-29"
 ---
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, et la story 1 de E02. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -15,7 +15,8 @@ Ce contrat permet d'écrire les tests, le backend et le frontend séparément. I
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `SDRLAB_SOURCE` | `simulated` | Source active |
+| `SDRLAB_SOURCE` | `simulated` | Source active : `simulated` ou `rtlsdr` |
+| `SDRLAB_SAMPLE_RATE_HZ` | `2400000` | Débit demandé à la SDR, en échantillons par seconde. Sans effet sur la source simulée. |
 | `SDRLAB_BIND_ADDRESS` | `0.0.0.0` | Adresse d'écoute |
 | `SDRLAB_PORT` | `8000` | Port d'écoute |
 | `SDRLAB_ALLOWED_HOSTS` | `localhost:8000,127.0.0.1:8000` | Valeurs acceptées dans `Host`. Les origines acceptées sont ces valeurs précédées de `http://`. |
@@ -46,10 +47,11 @@ Sur le Pi, `SDRLAB_ALLOWED_HOSTS` contient le nom ou l'adresse que le sponsor ta
 | Accepté | 200, avec les deux réglages demandés à la source : `{"center_frequency_hz": …, "gain_db": …}` |
 | Fréquence hors des limites de la source | 422, `frequency_out_of_range`, message « Hors limites : la SDR couvre `{min}` à `{max}` MHz. » |
 | Gain absent de la liste de la source | 422, `gain_not_supported` |
+| Réglage refusé par la SDR | 422, `setting_refused` ; `message` est le message du pilote, tel quel |
 | Corps illisible, vide, champ inconnu ou mauvais type | 422, `invalid_command` |
 
 - `center_frequency_hz` est un entier JSON ; `gain_db` est un nombre JSON.
-- Un refus ne change aucun réglage, même si l'autre champ est valable.
+- Un refus ne change aucun réglage, même si l'autre champ est valable. Après `setting_refused`, la source remet la SDR sur les réglages précédents.
 - La réponse dit que la demande est acceptée. Seul l'état dit ce qui est actif (AD-6).
 - Les bornes du message sont en MHz, sans zéro inutile : `24`, `1766`.
 
@@ -87,11 +89,12 @@ Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois pa
  "center_frequency_hz": 100000000, "sample_rate_hz": 2400000, "gain_db": 28.0,
  "limits": {"min_center_frequency_hz": 24000000, "max_center_frequency_hz": 1766000000,
             "gains_db": [0.0, 2.0, 4.0]},
- "saturated": false}
+ "saturated": false, "lost_samples": 0}
 ```
 
 - `limits` vient de la source. `gains_db` est croissant et ses pas peuvent être inégaux.
 - `saturated` est vrai quand au moins 1 % des échantillons bruts reçus depuis une seconde sont en butée, sur I ou sur Q. La mesure repart de zéro à chaque réglage.
+- `lost_samples` est le total des échantillons perdus depuis le démarrage de l'application, à la source et dans les files. Il est égal à la somme des `count` de `samples_lost`, à une seconde près. Les échantillons écartés après un réglage n'y comptent pas.
 - Butée : 0 et 255 en `cu8` ; -32 768 et 32 767 en `ci16_le` ; ±1,0 et au-delà en `cf32_le`.
 
 ### Confirmation (JSON, navigateur vers backend)
@@ -141,6 +144,7 @@ class IqBlock:
     sample_rate_hz: int
     gain_db: float
     lost_samples: int          # samples lost just before this block
+    restarted: bool = False    # does not follow the previous block, without any loss
 
 @dataclass(frozen=True)
 class ReceiverSettings:
@@ -155,11 +159,12 @@ class ReceiverLimits:
 
 # sdrlab.core.ports
 class IqSource(Protocol):
-    kind: str                            # "simulated" in story 1
-    limits: ReceiverLimits
-    settings: ReceiverSettings           # last settings asked for
+    kind: str                            # "simulated" or "rtlsdr"
+    limits: ReceiverLimits               # may be missing until open() returns
+    settings: ReceiverSettings           # last settings applied, same remark
     def open(self) -> None: ...
-    def apply(self, settings: ReceiverSettings) -> None: ...  # within the limits; from any thread
+    # Within the limits; from any thread. Raises sdrlab.core.ports.SettingRefused(message).
+    def apply(self, settings: ReceiverSettings) -> None: ...
     def read_block(self) -> IqBlock: ... # blocks until ready, called from the acquisition thread
     def close(self) -> None: ...
 
@@ -172,6 +177,31 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 - Pleine échelle : 127,5 autour de 127,5 en `cu8` ; 32 768 en `ci16_le` ; 1,0 en `cf32_le`.
 - Après `apply`, les blocs suivants portent les nouveaux réglages. Un bloc ne mélange jamais deux réglages.
 
+### Source RTL-SDR
+
+`RtlSdrSource` atteint la clé par un `Dongle`. Un test le remplace par un pilote simulé : `create_app(settings, RtlSdrSource(2_400_000, open_dongle))`.
+
+```python
+# sdrlab.adapters.outbound.rtlsdr
+class RtlSdrSource:                      # an IqSource, kind "rtlsdr"
+    def __init__(self, sample_rate_hz: int, open_dongle: Callable[[int], Dongle] = ...) -> None: ...
+
+class Dongle(Protocol):                  # any failure is an OSError with the message of the driver
+    limits: ReceiverLimits
+    sample_rate_hz: int
+    def set_center_frequency(self, frequency_hz: int) -> int: ...  # returns the active frequency
+    def set_gain(self, gain_db: float) -> float: ...               # returns the active gain
+    def read(self, on_samples: Callable[[bytes], None], size: int) -> None: ...  # until cancel()
+    def cancel(self) -> None: ...        # called again until read() returns
+    def close(self) -> None: ...
+```
+
+- La source démarre à 100 MHz, avec le plus bas des gains de `limits`.
+- `read` livre des tampons de `size` octets `cu8` au rythme réel. Un tampon livré en retard est rattrapé ensuite, comme le fait le pilote.
+- **Pertes :** un retard rattrapé en moins de 2 s n'est pas une perte. Un retard qui reste compte comme perte, au plus 4 s après, à partir de 5 ms cumulées. Un écart d'horloge de 100 ppm au plus est ignoré.
+- **Réglage :** la source écarte les échantillons pris avant la fin du réglage et pendant les 20 ms suivantes, même livrés en retard.
+- Sans donnée pendant 5 s, ou si `read` se termine, l'application s'arrête (jusqu'à la story 2 de E02).
+
 ## Écran
 
 - La courbe et le spectrogramme sont deux `canvas` nommés « Courbe de spectre » et « Spectrogramme » (`aria-label`).
@@ -182,7 +212,9 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI: .
 - La fréquence centrale est un champ de texte dont le nom accessible contient « Fréquence », en MHz avec trois décimales.
 - Le gain est un curseur (rôle `slider`) dont le nom accessible contient « Gain ». Le gain actif s'affiche en dB avec une décimale. Une flèche du clavier passe à la valeur acceptée voisine.
 - La fréquence, le gain, la palette et le glissement sont actifs seulement quand la liaison est établie.
-- L'interface affiche tel quel le `message` d'un refus `frequency_out_of_range`.
+- L'interface affiche tel quel le `message` d'un refus `frequency_out_of_range` ou `setting_refused`, jusqu'au prochain réglage accepté ou changement de bande.
+- L'état de la source est « Source simulée » pour `simulated` et « SDR détectée » pour `rtlsdr`.
+- Les pertes s'affichent sous la forme « Échantillons perdus : 1 410 510 », avec une espace fine insécable (U+202F) entre les milliers.
 - Dans le `canvas` du spectrogramme, une fréquence inconnue est un pixel noir (0, 0, 0) ou transparent. Toutes les lignes sont placées selon la bande de la ligne la plus récente.
 - Les textes affichés viennent de la [spec UX](../ux-spectre/EXPERIENCE.md#états).
 

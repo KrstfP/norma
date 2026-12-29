@@ -440,6 +440,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyrtlsdr"
+version = "0.5.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/98/46/58e15b59cc7c3090bc35374632e636ad363763b29fb7a414bb4872f22c68/pyrtlsdr-0.5.2.tar.gz", hash = "sha256:3d48621e3d17548ab8de344bfe405560bd76277f134755e8a88cef8ea39e2bc4", size = 51644, upload-time = "2026-12-06T21:40:56.746Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bf/d3/56d872836e771ae7a17026f058b365b6db571dfed40fc0d02088ac746e40/pyrtlsdr-0.5.2-py3-none-any.whl", hash = "sha256:777e23e22cf1973f9cb41fde7bb81b96fd2162a5a1502542d9ce0634fa86de2a", size = 44350, upload-time = "2026-12-06T21:40:55.776Z" },
+]
+
+[[package]]
 name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -514,6 +523,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "numpy" },
+    { name = "pyrtlsdr" },
     { name = "uvicorn" },
     { name = "websockets" },
 ]
@@ -530,6 +540,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = "==0.168.5" },
     { name = "numpy", specifier = "==2.5.5" },
+    { name = "pyrtlsdr", specifier = "==0.5.2" },
     { name = "uvicorn", specifier = "==0.58.0" },
     { name = "websockets", specifier = "==17.4" },
 ]

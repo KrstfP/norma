@@ -29,7 +29,11 @@ def encode_line(line: SpectrumLine) -> bytes:
 
 
 def encode_state(
-    source_kind: str, limits: ReceiverLimits, line: SpectrumLine, saturated: bool
+    source_kind: str,
+    limits: ReceiverLimits,
+    line: SpectrumLine,
+    saturated: bool,
+    lost_samples: int,
 ) -> str:
     return json.dumps(
         {
@@ -40,6 +44,7 @@ def encode_state(
             "gain_db": line.gain_db,
             "limits": asdict(limits),
             "saturated": saturated,
+            "lost_samples": lost_samples,
         }
     )
 

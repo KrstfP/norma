@@ -68,7 +68,7 @@ class LineBuilder:
             block.gain_db,
             block.sample_format,
         )
-        if settings != self._settings:
+        if settings != self._settings or block.restarted:
             self._start_stream(settings, block)
         elif block.lost_samples:
             # Positions are counted in samples from the start of the current line.

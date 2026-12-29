@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /workspace/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/backend
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 29 items
+
+tests/acceptance/test_journal.py::test_1_1_api_014_an_interruption_is_recorded_while_it_lasts PASSED [  3%]
+tests/acceptance/test_journal.py::test_1_1_api_015_the_resumption_is_recorded PASSED [  6%]
+tests/acceptance/test_journal.py::test_1_1_api_016_closing_the_page_is_not_an_interruption PASSED [ 10%]
+tests/acceptance/test_journal.py::test_1_1_api_017_lost_samples_are_counted PASSED [ 13%]
+tests/acceptance/test_origin.py::test_1_1_api_004_http_with_unknown_host_is_refused PASSED [ 17%]
+tests/acceptance/test_origin.py::test_1_1_api_005_http_with_unknown_origin_is_refused PASSED [ 20%]
+tests/acceptance/test_origin.py::test_1_1_api_006_websocket_with_unknown_host_is_refused PASSED [ 24%]
+tests/acceptance/test_origin.py::test_1_1_api_007_websocket_with_unknown_origin_is_refused PASSED [ 27%]
+tests/acceptance/test_origin.py::test_1_1_api_008_configured_host_and_origin_are_accepted PASSED [ 31%]
+tests/acceptance/test_origin.py::test_1_1_api_009_http_without_origin_is_accepted PASSED [ 34%]
+tests/acceptance/test_origin.py::test_1_1_api_010_websocket_without_origin_is_refused PASSED [ 37%]
+tests/acceptance/test_receiver.py::test_1_2_api_001_signals_keep_their_frequency_in_a_new_band PASSED [ 41%]
+tests/acceptance/test_receiver.py::test_1_2_api_002_a_band_without_carrier_holds_only_noise[102000000] PASSED [ 44%]
+tests/acceptance/test_receiver.py::test_1_2_api_002_a_band_without_carrier_holds_only_noise[200000000] PASSED [ 48%]
+tests/acceptance/test_receiver.py::test_1_2_api_003_a_frequency_out_of_limits_is_refused PASSED [ 51%]
+tests/acceptance/test_receiver.py::test_1_2_api_004_the_gain_moves_carriers_and_noise_together PASSED [ 55%]
+tests/acceptance/test_receiver.py::test_1_2_api_005_an_invalid_command_changes_nothing PASSED [ 58%]
+tests/acceptance/test_receiver.py::test_1_2_api_006_no_alert_and_no_false_signal_below_saturation PASSED [ 62%]
+tests/acceptance/test_receiver.py::test_1_2_api_007_saturation_and_false_signals_come_and_go_with_the_gain PASSED [ 65%]
+tests/acceptance/test_receiver.py::test_1_2_api_008_the_alert_starts_at_one_percent_of_raw_samples PASSED [ 68%]
+tests/acceptance/test_receiver.py::test_1_2_api_009_a_command_from_a_stranger_is_refused PASSED [ 72%]
+tests/acceptance/test_receiver.py::test_1_2_api_010_changing_settings_is_neither_an_interruption_nor_a_loss PASSED [ 75%]
+tests/acceptance/test_receiver.py::test_1_2_api_011_the_state_carries_the_limits_of_the_source PASSED [ 79%]
+tests/acceptance/test_slow_browser.py::test_1_1_api_011_no_sample_is_lost PASSED [ 82%]
+tests/acceptance/test_slow_browser.py::test_1_1_api_012_the_other_browser_sees_no_gap PASSED [ 86%]
+tests/acceptance/test_slow_browser.py::test_1_1_api_013_the_blocked_browser_returns_to_live_lines PASSED [ 89%]
+tests/acceptance/test_spectrum.py::test_1_1_api_001_carriers_are_at_their_frequency_and_level PASSED [ 93%]
+tests/acceptance/test_spectrum.py::test_1_1_api_002_nothing_else_rises_above_minus_80_dbfs PASSED [ 96%]
+tests/acceptance/test_spectrum.py::test_1_1_api_003_200_lines_arrive_in_10_seconds PASSED [100%]
+
+======================== 29 passed in 113.38s (0:01:53) ========================
+exit 0

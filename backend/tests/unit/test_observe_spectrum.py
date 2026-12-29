@@ -47,7 +47,7 @@ class ListedSource:
 def test_a_slow_computation_loses_blocks_without_blocking_the_acquisition() -> None:
     journal, release, lines = Journal(), threading.Event(), []
 
-    def publish(line: object) -> None:
+    def publish(line: object, _saturated: bool, _lost: int) -> None:
         release.wait()
         lines.append(line)
 
@@ -62,6 +62,7 @@ def test_a_slow_computation_loses_blocks_without_blocking_the_acquisition() -> N
     lost = sum(fields["count"] for _, fields in journal.entries)
     # One block may already be in the hands of the computation.
     assert lost in (10 * BLOCK_SAMPLES, 11 * BLOCK_SAMPLES)
+    assert observer._losses.total == lost
     assert {fields["stage"] for _, fields in journal.entries} == {"queue"}
 
 

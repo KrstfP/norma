@@ -12,6 +12,7 @@ from fastapi import FastAPI
 
 from ..adapters.inbound.web import Displays, create_web_app
 from ..adapters.outbound.journal import JsonJournal
+from ..adapters.outbound.rtlsdr import RtlSdrSource
 from ..adapters.outbound.simulated import SimulatedSource
 from ..core.domain import SpectrumLine
 from ..core.ports import IqSource
@@ -23,6 +24,7 @@ from ..core.usecases.tune_receiver import ReceiverTuner
 @dataclass(frozen=True)
 class Settings:
     source: str = "simulated"
+    sample_rate_hz: int = 2_400_000  # for a real receiver
     bind_address: str = "0.0.0.0"
     port: int = 8000
     allowed_hosts: frozenset[str] = frozenset({"localhost:8000", "127.0.0.1:8000"})
@@ -37,6 +39,7 @@ class Settings:
         hosts = read("ALLOWED_HOSTS", ",".join(sorted(cls.allowed_hosts))).split(",")
         return cls(
             source=read("SOURCE", cls.source),
+            sample_rate_hz=int(read("SAMPLE_RATE_HZ", cls.sample_rate_hz)),
             bind_address=read("BIND_ADDRESS", cls.bind_address),
             port=int(read("PORT", cls.port)),
             allowed_hosts=frozenset(host.strip().lower() for host in hosts if host.strip()),
@@ -45,25 +48,29 @@ class Settings:
         )
 
 
-def _create_source(name: str) -> IqSource:
-    if name == "simulated":
-        return SimulatedSource()
-    raise ValueError(f"unknown SDRLAB_SOURCE: {name}")
+def _create_source(settings: Settings) -> IqSource:
+    match settings.source:
+        case "simulated":
+            return SimulatedSource()
+        case "rtlsdr":
+            return RtlSdrSource(settings.sample_rate_hz)
+        case _:
+            raise ValueError(f"unknown SDRLAB_SOURCE: {settings.source}")
 
 
 def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
     """Assemble the application, on `source` when given (AD-14)."""
-    source = source or _create_source(settings.source)
+    source = source or _create_source(settings)
     journal = JsonJournal()
-    displays = Displays(source.kind, source.limits, DisplayFollower(journal))
+    displays = Displays(source, DisplayFollower(journal))
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         loop = asyncio.get_running_loop()
 
-        def publish(line: SpectrumLine, saturated: bool) -> None:
+        def publish(line: SpectrumLine, saturated: bool, lost_samples: int) -> None:
             with suppress(RuntimeError):  # the loop closes before the last line at shutdown
-                loop.call_soon_threadsafe(displays.publish, line, saturated)
+                loop.call_soon_threadsafe(displays.publish, line, saturated, lost_samples)
 
         def stop_process() -> None:
             # Without samples nothing works: stop, and let the container restart (AD-1).
@@ -83,7 +90,7 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
     app = create_web_app(
         displays,
         ReceiverTuner(source),
-        source.limits,
+        source,
         settings.allowed_hosts,
         settings.static_dir,
         lifespan,

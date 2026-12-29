@@ -15,6 +15,7 @@ class IqBlock:
     sample_rate_hz: int
     gain_db: float
     lost_samples: int  # samples lost just before this block
+    restarted: bool = False  # does not follow the previous block, without any loss
 
     @property
     def sample_count(self) -> int:
