@@ -1,7 +1,7 @@
 ---
 title: "Observer et régler la bande FM reçue par la SDR"
 ticket: 1
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "34a51829482b36906ce58801f61c5f79360d2445"
@@ -69,7 +69,13 @@ Rapportés par le sponsor pendant la session, sans relevé enregistré :
 - Une raie suit toujours la fréquence centrale, visible à partir d'environ 300 MHz : probablement le décalage constant du convertisseur de la clé. Le logiciel ne la corrige pas.
 - Une raie reste à 400 MHz quand la bande se décale : probablement l'horloge du cœur graphique du Pi 3. Le test sans antenne n'est pas rapporté.
 
-Non rapportés : station FM connue à 0,05 MHz près, alerte de saturation, essai d'une heure, carnet.
+
+**Acceptation par le sponsor, 2026-12-29 :**
+
+- **E02-REQ-07 :** le sponsor accepte environ 20 minutes de fonctionnement sans problème à la place de l'essai d'une heure. Le processeur, la mémoire et le journal n'ont pas été relevés. OKR-3 et OKR-4 ne sont donc pas démontrés sur une heure.
+- **E02-REQ-16 et 17 :** le sponsor déclare son carnet complet, avec 3 signaux et l'effet du gain. Il n'a pas été relu ici.
+- **E02-REQ-02 et 15 :** le sponsor déclare bons la fréquence d'une station FM connue et l'alerte de saturation.
+- Les tests d'acceptation de Tess restent à écrire.
 
 ## Review
 
@@ -83,6 +89,6 @@ Non vérifiable sans clé : la durée de 20 ms, et une fréquence que le tuner n
 
 ## Reste à faire
 
-- **Otto :** accès USB du conteneur sans root, `SDRLAB_SOURCE=rtlsdr` sur le Pi, README. `librtlsdr0` est dans l'image, ajouté par Amelia à la demande du sponsor.
+- **Accès USB sans root :** règle udev et README écrits par Amelia à la demande du sponsor, avec `librtlsdr0` dans l'image. À essayer sur le Pi.
 - **Tess :** tests d'acceptation de la story ; ajouter `lost_samples` à l'état de `MockBackend`.
-- **Sponsor :** essai d'une heure, carnet, modèle de la clé.
+- **Sponsor :** modèle de la clé (OQ-3).

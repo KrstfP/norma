@@ -1,0 +1,2 @@
+# Raspberry Pi: let the plugdev group open the RTL-SDR dongle, so that SDR Lab runs without root.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0bda", ATTR{idProduct}=="2832|2838", MODE="0660", GROUP="plugdev"

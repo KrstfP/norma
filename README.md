@@ -35,7 +35,7 @@ Options et contenu du test : [deploy/pi-check](deploy/pi-check/README.md).
 
 ### Application SDR Lab
 
-L'application ne lit pas encore la clé : elle affiche un signal simulé.
+Sur le Pi, l'application reçoit la clé RTL-SDR. Sans `SDRLAB_SOURCE=rtlsdr`, elle affiche un signal simulé.
 
 Sur le Mac, à la racine du dépôt :
 
@@ -44,11 +44,26 @@ DOCKER_DEFAULT_PLATFORM=linux/arm64 docker compose -f deploy/compose.yml build
 docker save sdrlab:local | gzip | ssh pi@raspberrypi.local docker load
 ```
 
-Sur le Pi :
+**La première fois seulement**, donner au groupe `plugdev` le droit d'ouvrir la clé. Sur le Mac :
+
+```bash
+scp deploy/60-sdrlab-rtlsdr.rules pi@raspberrypi.local:/tmp/
+```
+
+Puis sur le Pi, avant de débrancher et rebrancher la clé :
+
+```bash
+sudo install -o root -g root -m 644 /tmp/60-sdrlab-rtlsdr.rules /etc/udev/rules.d/
+sudo udevadm control --reload
+```
+
+Sur le Pi, clé et antenne branchées :
 
 ```bash
 docker rm -f sdrlab   # seulement pour remplacer une version déjà installée
 docker run -d --name sdrlab --restart unless-stopped -p 8000:8000 \
+  --device /dev/bus/usb --group-add "$(getent group plugdev | cut -d: -f3)" \
+  -e SDRLAB_SOURCE=rtlsdr \
   -e SDRLAB_ALLOWED_HOSTS="$(hostname).local:8000,$(hostname):8000,$(hostname -I | awk '{print $1}'):8000" \
   sdrlab:local
 ```
@@ -65,5 +80,6 @@ Pour lancer l'application sur le Mac : [deploy](deploy/README.md).
 |---|---|
 | Erreur 403 dans le navigateur | Ajouter l'adresse tapée à `SDRLAB_ALLOWED_HOSTS`, puis recréer le conteneur |
 | `permission denied` avec Docker sur le Pi | `sudo usermod -aG docker $USER`, puis se reconnecter |
+| `LIBUSB_ERROR_ACCESS` | Installer la règle `60-sdrlab-rtlsdr.rules`, rebrancher la clé, puis recréer le conteneur |
 | `usb_claim_interface error -6` | Le pilote TV du Pi occupe la clé : `sudo modprobe -r dvb_usb_rtl28xxu` |
 | `No supported devices found` | Vérifier que `lsusb` montre la clé sur le Pi |
