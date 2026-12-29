@@ -1,0 +1,32 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Observer et régler la bande FM reçue par la SDR"
+description = "Le sponsor ouvre l'interface servie par le Pi 3, observe la bande FM reçue par la SDR, change de bande et de gain, et voit les échantillons perdus. Il installe l'image sur le Pi, lance l'essai d'une heure avec un navigateur et remplit son carnet."
+verify = "Sur le Pi, avec la clé et l'antenne : une station FM connue apparaît à sa fréquence, y compris après un changement de bande ; un gain trop haut affiche l'alerte de saturation. Après une heure avec un navigateur, zéro coupure et 1 % de pertes au plus."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4"]
+invariants = ["INV-3", "INV-4", "INV-7"]
+context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/arch-sdr-lab/contrat-interface.md", "deploy/pi-check/README.md", "deploy/README.md"]
+after = ["epic-spectre-sans-materiel"]
+hitl = true
+risk = "high"
+references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#interactions", "design — _bmad-output/ux-spectre/EXPERIENCE.md#états", "design — _bmad-output/ux-spectre/EXPERIENCE.md#parcours", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-3 à AD-7, AD-9, AD-11)", "contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md", "essai existant — deploy/pi-check/README.md"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Comprendre pourquoi la SDR ne marche pas, et la voir revenir"
+description = "Quand la SDR est absente, occupée ou débranchée, le sponsor lit la vraie cause dans l'interface, puis l'affichage reprend seul avec ses derniers réglages. Il débranche et rebranche la clé sur le Pi pour la vérification finale."
+verify = "Sur le Pi : débrancher la clé affiche la cause en moins de 5 s ; la rebrancher relance l'affichage, avec la même bande et le même gain. Démarrer sans clé affiche « SDR not found »."
+covers = ["E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21", "E02-REQ-22", "E02-REQ-23", "E02-REQ-24", "E02-REQ-25"]
+okrs = []
+invariants = ["INV-4", "INV-5"]
+context = ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/arch-sdr-lab/contrat-interface.md"]
+after = [1]
+hitl = true
+risk = "medium"
+references = ["design — _bmad-output/ux-spectre/EXPERIENCE.md#états", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-1, AD-3, AD-6, AD-9)", "contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md"]
+refine = true

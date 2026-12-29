@@ -8,7 +8,7 @@ invariants: ["INV-4", "INV-7"]
 sources: ["_bmad-output/prd-sdr-lab/prd-sdr-lab.md", "_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md"]
 companions: ["_bmad-output/ux-spectre/EXPERIENCE.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/ux-spectre/mockups/key-spectre.html"]
 after: []
-status: in-progress
+status: done
 refined: true
 risk: medium
 ---
@@ -104,3 +104,4 @@ Le sponsor voit le spectrogramme et la courbe de spectre dans son navigateur, de
 - Decision: 2026-12-25 — l'essai sur le Pi suit S1, en parallèle des autres stories, avec une source RTL-SDR jetable ; l'adaptateur définitif reste dans E02.
 - Decision: 2026-12-27 — essai sur le Pi clos par le sponsor avec une portée réduite : une heure de `pi-check`, sans navigateur, à 1 % de pertes au plus. L'heure d'affichage avec un navigateur (OKR-3), la clé débranchée, le processeur et la mémoire (reste de E01-REQ-26) passent à E02.
 - Decision: 2026-12-27 — la story 3, « Observer un fichier IQ », passe à E03 à la demande du sponsor : sans vrai enregistrement, elle n'apporte rien de plus que le simulateur. E01-REQ-18 à E01-REQ-21 deviennent E03-REQ-01 à E03-REQ-04 ; ces anciens numéros ne sont pas réutilisés. La story 4 n'en dépend pas et suit la story 2.
+- Decision: 2026-12-27 — epic clos par le sponsor, sans rétrospective. La dernière condition de fin n'est remplie que pour les pertes (1 % au plus, sur déclaration du sponsor) ; l'heure d'affichage avec un navigateur (OKR-3) passe à E02.
