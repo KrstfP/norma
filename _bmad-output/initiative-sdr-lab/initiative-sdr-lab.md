@@ -22,7 +22,7 @@ Le sponsor comprend l'effet du gain et identifie au moins 3 signaux, avec un out
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Children |
 |---|---|---|---|---|---|---|---|
 | OKR-1 | Effet du gain | Aucune | Décrire l'effet d'un gain trop bas, correct et trop haut sur une station FM | Prédire l'effet avant de changer le gain, sur 3 bandes | Choisir du premier coup un gain adapté à une bande inconnue | Carnet d'observation du sponsor | E02 |
-| OKR-2 | Signaux identifiés | Aucune | 3 | 8, sur 3 bandes | 15, sur 5 bandes | Carnet : fréquence, type, gain utilisé | E02, E04, E05, E06, E07 |
+| OKR-2 | Signaux identifiés | Aucune | 3 | 8, sur 3 bandes | 15, sur 5 bandes | Carnet : fréquence, type, gain utilisé | E02, E04, E05, E06, E07, E08 |
 | OKR-3 | Affichage sans interruption | Aucune | 1 h (brief) | 4 h | 24 h | Journal de l'application sur le Pi 3 | E01, E02 |
 | OKR-4 | Échantillons perdus sur 1 h | Aucune | 1 % | 0,1 % | 0 | Compteur de l'application | E01, E02, E03 |
 
@@ -38,6 +38,7 @@ Contre-mesure de OKR-2 : nombre de signaux du carnet qui disparaissent quand on 
 | CAP-4 | Écouter la bande aéronautique | E04 | OKR-2 |
 | CAP-5 | Suivre les avions | E05 | OKR-2 |
 | CAP-6 | Recevoir les images météo | E06 | OKR-2 |
+| CAP-7 | Écouter la radio FM et lire ses informations RDS | E08 | OKR-2 |
 
 ## Invariants
 
@@ -54,7 +55,7 @@ Contre-mesure de OKR-2 : nombre de signaux du carnet qui disparaissent quand on 
 - Les sept critères de réussite du brief sont vérifiés sur le Raspberry Pi 3 avec la SDR branchée (POC, E01 à E03).
 - L'affichage tient une heure sans interruption (OKR-3) avec 1 % d'échantillons perdus au plus (OKR-4).
 - Le carnet du sponsor décrit l'effet d'un gain trop bas, correct et trop haut (OKR-1) et contient au moins 3 signaux identifiés (OKR-2).
-- Après le POC, les vérifications de E04 à E07 passent sur des signaux réels.
+- Après le POC, les vérifications de E04 à E08 passent sur des signaux réels.
 
 ## Boundaries
 
@@ -80,6 +81,8 @@ Contre-mesure de OKR-2 : nombre de signaux du carnet qui disparaissent quand on 
 
 - Decision: 2026-12-25 — les sept epics reprennent l'Epic map du PRD, dans son ordre ; seul E01 est découpé pour l'instant.
 - Open question: OQ-2, cadre légal de l'écoute aéronautique ; le sponsor, avant E04.
-- Open question: OQ-3, modèle exact de la clé et des antennes ; le sponsor, avant l'essai sur le Pi.
+- Decision: 2026-12-29 — OQ-3 réglée : clé Nooelec NESDR SMArt v5, tuner annoncé R820T par `rtl_test`, avec l'antenne télescopique fournie (sponsor).
+- Decision: 2026-12-29 — E08, Radio FM, est ajouté et passe avant E03, à la demande du sponsor. L'ordre de E03 à E07 sera revu après son essai de réception à l'étage.
+- Source conflict: le PRD ne contient ni CAP-7 ni E08 ; il reste à mettre à jour.
 - Open question: OQ-4, satellites actifs en LRPT ; au lancement de E06.
 - Parked: OQ-5, usage des enregistrements ; le sponsor, après E03.
