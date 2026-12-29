@@ -1,0 +1,32 @@
+
+Running 21 tests using 1 worker
+
+(node:78332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/acceptance/sdr-recovery.e2e.ts:107:1 › 2.2-E2E-001 [P1] E02-REQ-18 E02-REQ-21 E02-REQ-23 the SDR is plugged after the start (4.0s)
+  ✓   2 tests/acceptance/sdr-recovery.e2e.ts:129:1 › 2.2-E2E-002 [P1] E02-REQ-19 E02-REQ-21 E02-REQ-22 the message of the SDR shows as it is (2.9s)
+  ✓   3 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-003 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes absent (2.5s)
+  ✓   4 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-004 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes in error (3.4s)
+  ✓   5 tests/acceptance/sdr-recovery.e2e.ts:183:1 › 2.2-E2E-005 [P1] E02-REQ-20 E02-REQ-23 an SDR that falls silent is in error, then comes back (6.7s)
+  ✓   6 tests/acceptance/sdr-recovery.e2e.ts:200:1 › 2.2-E2E-006 [P1] E02-REQ-24 E02-REQ-26 the same band comes back in an empty spectrogram, twice (11.4s)
+  ✓   7 tests/acceptance/sdr-recovery.e2e.ts:249:1 › 2.2-E2E-007 [P2] the lost link with the Raspberry Pi hides the cause of the SDR (1.9s)
+(node:78633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 tests/acceptance/sdr-recovery.e2e.ts:107:1 › 2.2-E2E-001 [P1] E02-REQ-18 E02-REQ-21 E02-REQ-23 the SDR is plugged after the start (3.9s)
+  ✓   9 tests/acceptance/sdr-recovery.e2e.ts:129:1 › 2.2-E2E-002 [P1] E02-REQ-19 E02-REQ-21 E02-REQ-22 the message of the SDR shows as it is (2.8s)
+  ✓  10 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-003 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes absent (3.3s)
+  ✓  11 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-004 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes in error (2.9s)
+  ✓  12 tests/acceptance/sdr-recovery.e2e.ts:183:1 › 2.2-E2E-005 [P1] E02-REQ-20 E02-REQ-23 an SDR that falls silent is in error, then comes back (5.6s)
+  ✓  13 tests/acceptance/sdr-recovery.e2e.ts:200:1 › 2.2-E2E-006 [P1] E02-REQ-24 E02-REQ-26 the same band comes back in an empty spectrogram, twice (11.9s)
+  ✓  14 tests/acceptance/sdr-recovery.e2e.ts:249:1 › 2.2-E2E-007 [P2] the lost link with the Raspberry Pi hides the cause of the SDR (1.8s)
+(node:78927) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 tests/acceptance/sdr-recovery.e2e.ts:107:1 › 2.2-E2E-001 [P1] E02-REQ-18 E02-REQ-21 E02-REQ-23 the SDR is plugged after the start (4.0s)
+  ✓  16 tests/acceptance/sdr-recovery.e2e.ts:129:1 › 2.2-E2E-002 [P1] E02-REQ-19 E02-REQ-21 E02-REQ-22 the message of the SDR shows as it is (2.8s)
+  ✓  17 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-003 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes absent (3.1s)
+  ✓  18 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-004 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes in error (3.5s)
+  ✓  19 tests/acceptance/sdr-recovery.e2e.ts:183:1 › 2.2-E2E-005 [P1] E02-REQ-20 E02-REQ-23 an SDR that falls silent is in error, then comes back (6.1s)
+  ✓  20 tests/acceptance/sdr-recovery.e2e.ts:200:1 › 2.2-E2E-006 [P1] E02-REQ-24 E02-REQ-26 the same band comes back in an empty spectrogram, twice (12.4s)
+  ✓  21 tests/acceptance/sdr-recovery.e2e.ts:249:1 › 2.2-E2E-007 [P2] the lost link with the Raspberry Pi hides the cause of the SDR (2.0s)
+
+  21 passed (1.7m)

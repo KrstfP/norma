@@ -1,0 +1,26 @@
+DETECTED never-retries [api_001] E           AssertionError: the application looks for the SDR
+DETECTED absent-is-failed [api_001] E           AssertionError: assert {'code': 'fai...DR not found'} == {'code': 'abs...DR not found'}
+DETECTED reworded-message [api_001] E           AssertionError: assert {'code': 'abs...: 'SDR error'} == {'code': 'abs...DR not found'}
+DETECTED limits-before-line [api_001] E               assert {} is None
+DETECTED silence-10-s [api_002] except TimeoutError:
+DETECTED back-when-opened [api_002] E           AssertionError: assert ['source_fail...ource_failed'] == ['source_failed']
+DETECTED silent-unplug-late [api_003] except TimeoutError:
+DETECTED reception-fixed [api_003] E           assert 0 > 0
+DETECTED command-accepted [api_001] E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+DETECTED start-settings-back [api_005] E               AssertionError: assert {('center_fre...ain_db', 0.0)} == {('center_fre...in_db', 19.7)}
+DETECTED dongle-not-closed [api_005] except TimeoutError:
+DETECTED retry-every-15-s [api_005] except TimeoutError:
+DETECTED no-settling-at-opening [api_005] E                   assert -16.0 < -65
+DETECTED second-cause-ignored [api_006] except TimeoutError:
+DETECTED event-at-each-attempt [api_007] E       ValueError: too many values to unpack (expected 2, got 31)
+DETECTED no-return-event [api_007] E       ValueError: not enough values to unpack (expected 2, got 1)
+DETECTED absence-is-loss [api_009] E       AssertionError: assert 72001000 == 1000
+DETECTED total-reset [api_009] E       AssertionError: assert 0 == 1000
+DETECTED ui-no-advice [E2E-001] Error: expect(locator).toBeVisible() failed
+DETECTED ui-always-not-found [E2E-002] Error: expect(locator).toBeVisible() failed
+DETECTED ui-picture-stays [E2E-003] Error: expect(locator).toBeHidden() failed
+DETECTED ui-controls-active [E2E-003] Error: expect(locator).toBeHidden() failed
+SURVIVED (0) ui-drag-active [E2E-004] 
+DETECTED ui-palette-active [E2E-003] Error: expect(locator).toBeDisabled() failed
+DETECTED ui-history-kept [E2E-006] Error: expect(received).toBeLessThan(expected)
+DETECTED ui-cause-before-link [E2E-007] Error: expect(locator).toBeVisible() failed

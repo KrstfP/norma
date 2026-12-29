@@ -68,7 +68,8 @@ class SdrLab:
     """An SDR Lab process on a free port, observed through its network interface and its stdout.
 
     With `test_source`, the application runs on the scripted source of serve_with_test_source.py.
-    With `test_dongle`, it runs on the simulated RTL-SDR driver of serve_with_test_dongle.py.
+    With `test_dongle`, it runs on the simulated RTL-SDR driver of serve_with_test_dongle.py, which
+    first runs `dongle_command`.
     """
 
     def __init__(
@@ -76,6 +77,7 @@ class SdrLab:
         *,
         test_source: bool = False,
         test_dongle: bool = False,
+        dongle_command: str | None = None,
         extra_host: str | None = None,
         sample_rate_hz: int | None = None,
     ) -> None:
@@ -89,6 +91,7 @@ class SdrLab:
         elif test_dongle:
             self._script = "serve_with_test_dongle.py"
         self._sample_rate_hz = sample_rate_hz
+        self._dongle_command = dongle_command
 
     def __enter__(self) -> "SdrLab":
         self._folder = tempfile.TemporaryDirectory()
@@ -110,6 +113,8 @@ class SdrLab:
         }
         if self._sample_rate_hz:
             env["SDRLAB_SAMPLE_RATE_HZ"] = str(self._sample_rate_hz)
+        if self._dongle_command:
+            env["TEST_DONGLE_COMMAND"] = self._dongle_command
         script = self._script and str(Path(__file__).with_name(self._script))
         target = [script] if script else ["-m", "sdrlab"]
         with self._stdout.open("wb") as out, self._stderr.open("wb") as err:
@@ -144,13 +149,18 @@ class SdrLab:
                 time.sleep(0.1)
         return False
 
+    @property
+    def running(self) -> bool:
+        """Whether the process started by `with` still runs."""
+        return self._process.poll() is None
+
     def command(self, text: str) -> None:
         """Send one command to the test source or to the simulated driver."""
         self._process.stdin.write(f"{text}\n".encode())
         self._process.stdin.flush()
 
     def dongle(self, field: str) -> list:
-        """Return the reports of the simulated driver: "lost" totals, or ("set") name and value."""
+        """Return what the simulated driver reports: "lost", "open", or ("set") name and value."""
         reports = [
             json.loads(line.removeprefix("dongle "))
             for line in self._stderr.read_text().splitlines()
@@ -238,18 +248,35 @@ class Display:
         deadline = time.monotonic() + seconds
         while count is None or len(lines) < count:
             try:
-                message = self._socket.recv(timeout=max(0, deadline - time.monotonic()))
+                line = self._receive(deadline)
             except TimeoutError:
                 break
-            if isinstance(message, bytes):
-                line = parse_line(message)
-                self._socket.send(json.dumps({"type": "ack", "line_number": line.number}))
+            if line:
                 lines.append(line)
-            else:
-                self.state = json.loads(message)
             if time.monotonic() >= deadline:
                 break
         return lines
+
+    def _receive(self, deadline: float) -> Line | None:
+        """Take one message: return a line, or keep a state."""
+        message = self._socket.recv(timeout=max(0, deadline - time.monotonic()))
+        if not isinstance(message, bytes):
+            self.state = json.loads(message)
+            return None
+        line = parse_line(message)
+        self._socket.send(json.dumps({"type": "ack", "line_number": line.number}))
+        return line
+
+    def wait_state(self, reached: Callable[[dict], bool], *, seconds: float) -> None:
+        """Read until the state satisfies `reached`, and nothing of what follows."""
+        deadline = time.monotonic() + seconds
+        while not (self.state and reached(self.state)):
+            try:
+                self._receive(deadline)
+            except TimeoutError:
+                raise AssertionError(
+                    f"not reached within {seconds} s; last state: {self.state}"
+                ) from None
 
     def wait(self, reached: Callable[["Display", Line], bool], *, seconds: float) -> Line:
         """Read until a line, with the state known at that moment, satisfies `reached`."""

@@ -12,9 +12,20 @@ Commands:
   clip SHARE       put a share of the samples (0 to 1) at a stop, on I and on Q
   step HZ          tune only to the multiples of a step, like a coarse synthesiser
   refuse MESSAGE   fail once, on the next setting: the tuner is lost until a setting succeeds
+  lose COUNT       declare samples lost before the next block, exactly
+  unplug           remove the dongle: its reading fails at once
+  unplug silently  remove the dongle: its reading goes on without any sample nor error
+  fail MESSAGE     keep the dongle plugged, but make its reading and its opening fail
+  mute             keep the dongle plugged, but send nothing more, even once opened again
+  plug             plug a dongle that works, or repair the one that is there
+
+A dongle that stopped never works again until it is closed and opened. Once opened, it has lost its
+settings. Only one program can hold it: opening it twice fails, as with the real driver.
+TEST_DONGLE_COMMAND holds one command to run before the application starts.
 
 It reports on stderr, one line each: `dongle {"set": NAME, "value": VALUE}` once a setting is
-active, and `dongle {"lost": TOTAL}` after each loss.
+active, `dongle {"lost": TOTAL}` after each loss, and `dongle {"open": RESULT}` at each attempt to
+open the dongle, where RESULT is "ok" or the message of the failure.
 """
 
 import json
@@ -23,13 +34,14 @@ import sys
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import uvicorn
 from sdrlab.adapters.outbound.rtlsdr import RtlSdrSource
 from sdrlab.bootstrap import Settings, create_app
-from sdrlab.core.domain import ReceiverLimits
+from sdrlab.core.domain import IqBlock, ReceiverLimits
+from sdrlab.core.ports import SourceAbsent
 
 # Uneven steps, from 0 to 49.6 dB, and limits that differ from those of the simulated source.
 # fmt: off
@@ -53,11 +65,10 @@ class Tuning:
     settled: bool
 
 
-class TestDongle:
-    limits = LIMITS
+class Bench:
+    """What surrounds the dongle, and stays when it is unplugged or opened again."""
 
-    def __init__(self, sample_rate_hz: int) -> None:
-        self.sample_rate_hz = sample_rate_hz
+    def __init__(self) -> None:
         self.carrier_hz = 100_300_000
         self.held_until = 0.0
         self.lag_s = 0.0
@@ -65,6 +76,76 @@ class TestDongle:
         self.clipped_share = 0.0
         self.step_hz = 1
         self.refusal: str | None = None
+        self.declared_loss = 0
+        self._failure: OSError | None = None  # of any opening
+        self._mute = False
+        self._opened: TestDongle | None = None
+        self._lock = threading.Lock()
+
+    def open_dongle(self, sample_rate_hz: int) -> TestDongle:
+        with self._lock:
+            failure = self._failure
+            if failure is None and self._opened and not self._opened.closed:
+                failure = OSError("usb_claim_interface error -6")
+            report(open=str(failure) if failure else "ok")
+            if failure:
+                raise failure
+            self._opened = TestDongle(self, sample_rate_hz)
+            self._opened.silent = self._mute
+            return self._opened
+
+    def _change(self, failure: OSError | None, *, mute: bool = False, silent: bool = False) -> None:
+        with self._lock:
+            self._failure, self._mute = failure, mute
+            if self._opened:
+                self._opened.silent |= mute or silent
+                self._opened.failure = self._opened.failure or failure
+
+    def run(self, command: str) -> None:
+        match command.strip().split(maxsplit=1):
+            case ["carrier", frequency_hz]:
+                self.carrier_hz = int(frequency_hz)
+            case ["hold", seconds]:
+                self.held_until = time.monotonic() + float(seconds)
+            case ["lag", seconds]:
+                self.lag_s = float(seconds)
+            case ["drop", share]:
+                self.lost_share = float(share)
+            case ["clip", share]:
+                self.clipped_share = float(share)
+            case ["step", step_hz]:
+                self.step_hz = int(step_hz)
+            case ["refuse", message]:
+                self.refusal = message
+            case ["lose", count]:
+                self.declared_loss = int(count)
+            case ["unplug"]:
+                self._change(SourceAbsent("SDR not found"))
+            case ["unplug", "silently"]:
+                self._change(SourceAbsent("SDR not found"), silent=True)
+            case ["fail", message]:
+                self._change(OSError(message))
+            case ["mute"]:
+                self._change(None, mute=True)
+            case ["plug"]:
+                self._change(None)
+            case unknown:
+                report(unknown=unknown)
+
+    def follow_commands(self) -> None:
+        for command in sys.stdin:
+            self.run(command)
+
+
+class TestDongle:
+    limits = LIMITS
+
+    def __init__(self, bench: Bench, sample_rate_hz: int) -> None:
+        self._bench = bench
+        self.sample_rate_hz = sample_rate_hz
+        self.failure: OSError | None = None
+        self.silent = False
+        self.closed = False
         self._frequency_hz = 0
         self._gain_db = GAINS_DB[-1]  # what an earlier program may have left
         self._started_at = time.monotonic()
@@ -78,7 +159,8 @@ class TestDongle:
     # ---- Settings, called from the threads of the application ----
 
     def set_center_frequency(self, frequency_hz: int) -> int:
-        active = round(frequency_hz / self.step_hz) * self.step_hz
+        step_hz = self._bench.step_hz
+        active = round(frequency_hz / step_hz) * step_hz
         return self._set("center_frequency_hz", active)
 
     def set_gain(self, gain_db: float) -> float:
@@ -86,9 +168,12 @@ class TestDongle:
         return self._set("gain_db", gain_db)
 
     def _set(self, name: str, value: float) -> float:
+        assert not self.closed, "a closed dongle must not be used"
+        if self.failure:
+            raise self.failure
         self._change(settled=False, after_s=0)
         time.sleep(TRANSFER_S)
-        refusal, self.refusal = self.refusal, None
+        refusal, self._bench.refusal = self._bench.refusal, None
         if refusal is None:
             if name == "gain_db":
                 self._gain_db = value
@@ -114,18 +199,28 @@ class TestDongle:
         position = round((time.monotonic() - self._started_at) * self.sample_rate_hz)
         lost = 0
         while not self._cancelled.is_set():
-            pieces = self._random.binomial(count // LOST_PIECE, self.lost_share)
+            if self.silent:
+                self._cancelled.wait()
+                return
+            if self.failure:
+                raise self.failure
+            pieces = self._random.binomial(count // LOST_PIECE, self._bench.lost_share)
             if pieces:
                 position += pieces * LOST_PIECE
                 lost += pieces * LOST_PIECE
                 report(lost=lost)
             end = position + count
             taken_at = self._started_at + end / self.sample_rate_hz
-            while (wait_s := max(taken_at + self.lag_s, self.held_until) - time.monotonic()) > 0:
+            while (wait_s := self._delivery_at(taken_at) - time.monotonic()) > 0:
                 if self._cancelled.wait(wait_s):
                     return
+            if self.silent or self.failure:
+                continue
             on_samples(self._samples(position, end))
             position = end
+
+    def _delivery_at(self, taken_at: float) -> float:
+        return max(taken_at + self._bench.lag_s, self._bench.held_until)
 
     def _samples(self, start: int, end: int) -> bytes:
         with self._lock:
@@ -142,14 +237,14 @@ class TestDongle:
         raw = 127.5 + 127.5 * signal.view(np.float32)
         raw += self._noise[offset : offset + len(raw)]
         samples = np.clip(np.rint(raw), 1, 254).astype(np.uint8)  # only `clip` reaches a stop
-        clipped = round(self.clipped_share * len(signal))
+        clipped = round(self._bench.clipped_share * len(signal))
         for sample in np.linspace(0, len(signal), clipped, endpoint=False).astype(int):
             samples[2 * sample : 2 * sample + 2] = 255
         return samples.tobytes()
 
     def _tone(self, tuning: Tuning, first: int, last: int) -> np.ndarray | float:
         if tuning.settled:
-            offset_hz = self.carrier_hz - tuning.center_frequency_hz
+            offset_hz = self._bench.carrier_hz - tuning.center_frequency_hz
             level_dbfs = CARRIER_DBFS + tuning.gain_db
         else:
             offset_hz, level_dbfs = MARKER_OFFSET_HZ, MARKER_DBFS
@@ -163,40 +258,34 @@ class TestDongle:
 
     def close(self) -> None:
         assert self._cancelled.is_set()
+        self.closed = True
 
-    def follow_commands(self) -> None:
-        for command in sys.stdin:
-            match command.strip().split(maxsplit=1):
-                case ["carrier", frequency_hz]:
-                    self.carrier_hz = int(frequency_hz)
-                case ["hold", seconds]:
-                    self.held_until = time.monotonic() + float(seconds)
-                case ["lag", seconds]:
-                    self.lag_s = float(seconds)
-                case ["drop", share]:
-                    self.lost_share = float(share)
-                case ["clip", share]:
-                    self.clipped_share = float(share)
-                case ["step", step_hz]:
-                    self.step_hz = int(step_hz)
-                case ["refuse", message]:
-                    self.refusal = message
+
+class TestSource(RtlSdrSource):
+    """The source of the product, plus the losses that `lose` declares."""
+
+    def __init__(self, sample_rate_hz: int, bench: Bench) -> None:
+        super().__init__(sample_rate_hz, bench.open_dongle)
+        self._bench = bench
+
+    def read_block(self) -> IqBlock:
+        block = super().read_block()
+        declared, self._bench.declared_loss = self._bench.declared_loss, 0
+        return replace(block, lost_samples=block.lost_samples + declared)
 
 
 def report(**fields: object) -> None:
     print(f"dongle {json.dumps(fields)}", file=sys.stderr, flush=True)
 
 
-def open_dongle(sample_rate_hz: int) -> TestDongle:
-    dongle = TestDongle(sample_rate_hz)
-    threading.Thread(target=dongle.follow_commands, daemon=True).start()
-    return dongle
-
-
 if __name__ == "__main__":
     settings = Settings.from_env()
+    bench = Bench()
+    if first := os.environ.get("TEST_DONGLE_COMMAND"):
+        bench.run(first)
+    threading.Thread(target=bench.follow_commands, daemon=True).start()
     uvicorn.run(
-        create_app(settings, RtlSdrSource(settings.sample_rate_hz, open_dongle)),
+        create_app(settings, TestSource(settings.sample_rate_hz, bench)),
         host=os.environ["SDRLAB_BIND_ADDRESS"],
         port=int(os.environ["SDRLAB_PORT"]),
         ws_ping_timeout=60,
