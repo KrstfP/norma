@@ -12,6 +12,7 @@ sources:
   - ../../../../arch-sdr-lab/arch-spine-sdr-lab.md
   - ../../../../arch-sdr-lab/contrat-interface.md
   - ../../../../ux-spectre/EXPERIENCE.md
+  - ../ux-epic-radio-fm/EXPERIENCE.md
 ---
 
 # Architecture de l'epic Radio FM
@@ -117,7 +118,8 @@ flowchart LR
   FM --> AUD["/ws/audio : son stéréo"]
   FM --> RDS[RdsDecoder] --> WS
   WS --> UI[Poste de radio]
-  AUD --> MIX[Navigateur : mono, graves, aigus, volume, muet] --> HP[Haut-parleurs]
+  AUD --> TONE[Navigateur : mono, graves, aigus] --> VOL[Navigateur : volume, muet] --> HP[Haut-parleurs]
+  TONE --> ANA[AnalyserNode] --> UI
 ```
 
 | Situation | Comportement |
@@ -159,8 +161,8 @@ flowchart LR
 ### AD-19 — Réglages d'écoute dans le navigateur
 
 - **Binds:** E08
-- **Prevents:** une charge inutile sur le Pi et un volume partagé entre deux pages.
-- **Rule:** Le backend envoie toujours les deux voies. Le navigateur applique mono, graves, aigus, volume et muet avec Web Audio, et garde ces choix dans `localStorage`.
+- **Prevents:** une charge inutile sur le Pi, un volume partagé entre deux pages et un analyseur qui se vide quand le son est muet.
+- **Rule:** Le backend envoie toujours les deux voies. Le navigateur applique mono, graves, aigus, volume et muet avec Web Audio, et garde ces choix dans `localStorage`. Un `AnalyserNode`, branché après mono, graves et aigus et avant volume et muet, alimente l'[analyseur du son](../ux-epic-radio-fm/EXPERIENCE.md#analyseur-du-son). Muet met le gain de sortie à zéro, sans suspendre l'`AudioContext` ni arrêter les paquets. Le backend n'envoie rien pour l'analyseur.
 - **Why:** La moyenne des deux voies annule le souffle propre à la stéréo ; le mono n'a donc rien à demander au Pi.
 
 ### AD-20 — Simulateur figé, signaux de test hors du produit
@@ -187,8 +189,6 @@ Reporté :
 
 | Sujet | Qui | Quand |
 |---|---|---|
-| Aspect du poste de radio, bouton d'écoute après un rechargement | Sally | Avant la story d'interface |
-| Plages des graves et des aigus | Sally | Avant la story d'interface |
 | Découpage en stories | Sofia | Après ce document |
 
 ## Open questions
@@ -206,6 +206,7 @@ Le sponsor n'a pas confirmé ces valeurs une par une. Chacune se change sans rev
 |---|---|
 | Station (AD-17) | 150 kHz du centre, 200 kHz du bord, 300 kHz de décalage |
 | Son (AD-18) | 300 ms d'avance, recalage hors de 100 à 600 ms, 1 s au plus en attente dans le backend |
+| Analyseur (AD-19) | `fftSize` de 8 192, soit environ 6 Hz par point à 48 kHz : la première des 28 barres, vers 40 Hz, ne couvre qu'environ 9 Hz |
 | Première station | 100 MHz |
 | Charge du Pi 5 | Seuils de 50 % et 80 % d'un cœur |
 | Contrat | Noms des commandes, des champs et des codes de refus |
