@@ -5,7 +5,7 @@ label: "Architecture Spine"
 version: 1.0.0
 status: final
 created: "2026-12-25"
-updated: "2026-12-25"
+updated: "2026-12-29"
 sources:
   - ../prd-sdr-lab/prd-sdr-lab.md
   - ../ux-spectre/EXPERIENCE.md
@@ -33,7 +33,9 @@ sources:
 
 ## Context and inherited invariants
 
-Ce document fixe ce que E01 à E03 doivent partager. Il s'appuie sur le [PRD](../prd-sdr-lab/prd-sdr-lab.md), la [spec UX](../ux-spectre/EXPERIENCE.md) et le [cadrage](../cadrage/cadrage-sponsor.md). Aucun code n'existe encore.
+Ce document fixe ce que les epics doivent partager. Il s'appuie sur le [PRD](../prd-sdr-lab/prd-sdr-lab.md), la [spec UX](../ux-spectre/EXPERIENCE.md) et le [cadrage](../cadrage/cadrage-sponsor.md). E01 et E02 sont livrés. E08, la radio FM, est le prochain epic ; il a sa [propre architecture](../initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md), avec AD-15 à AD-20.
+
+**Matériel :** un Raspberry Pi 5, attendu le 2026-12-31, remplace le Pi 3 (sponsor, 2026-12-29). Les mesures faites sur le Pi 3 restent citées comme telles. Le débit reste à 2,4 Méch/s.
 
 | Exigence du PRD | Effet sur l'architecture |
 |---|---|
@@ -50,6 +52,9 @@ Ce document fixe ce que E01 à E03 doivent partager. Il s'appuie sur le [PRD](..
 |---|---|---|
 | Fréquence et gain attachés aux échantillons | E01, E02, E03 | Portés par chaque bloc IQ (AD-3) |
 | Saturation, simulée ou réelle | E01, E02 | Calculée une seule fois, dans le cœur (AD-5) |
+| Un seul mode actif, plusieurs onglets | E01, E02, E04 à E08 | Le mode appartient au backend (AD-16) |
+| Son vers le navigateur | E04, E08 | PCM sur un WebSocket séparé (AD-18) |
+| Signaux de test | E03 à E08 | Simulateur figé, générateurs dans les tests (AD-20) |
 | Fichier enregistré relu comme source | E01, E03 | Même format SigMF en lecture et en écriture |
 
 ## Design paradigm and boundaries
@@ -153,7 +158,7 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 - **Rule:** Le backend calcule `SDRLAB_FFTS_PER_LINE` FFT par ligne affichée. Le défaut est 8, soit 160 FFT par seconde, au lieu d'environ 1 170 pour traiter tout le signal. Aucun code ne suppose la valeur 8. La détection de saturation, le compte des pertes et l'enregistrement portent toujours sur tous les échantillons.
 - **Why:** Le premier test sur le Pi 3 utilise 70 % d'un cœur en traitant tout le signal, sans web ni enregistrement.
 - **Limite :** un signal plus court qu'une ligne (50 ms) peut ne pas apparaître.
-- **À lever :** au changement de matériel, prévu par le sponsor. Refaire l'essai sur la nouvelle machine, puis régler la valeur pour couvrir tout le signal : environ 59 FFT par ligne à 2,4 Méch/s et 20 lignes par seconde.
+- **À lever :** à l'arrivée du Pi 5. Lancer le [prototype FM](../initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/evidence/fm_cost.py) sur cette machine, puis régler la valeur pour couvrir tout le signal : environ 59 FFT par ligne à 2,4 Méch/s et 20 lignes par seconde. Si la radio FM et ce réglage dépassent ensemble 50 % d'un cœur, l'affichage garde moins de FFT ; la radio traite toujours tout le signal.
 
 ### AD-12 — Le navigateur confirme les lignes reçues
 
@@ -229,9 +234,9 @@ deploy/
 | Environnement | Source | Exécution |
 |---|---|---|
 | Mac (développement) et CI | Simulée ou fichier | Conteneur, sans USB |
-| Raspberry Pi 3 | SDR | Un conteneur ARM64, accès au bus USB, disque d'enregistrement monté |
+| Raspberry Pi 5 (Pi 3 jusqu'à son arrivée) | SDR | Un conteneur ARM64, accès au bus USB, disque d'enregistrement monté |
 
-- L'image est construite sur le Mac, lui aussi en ARM64, puis copiée sur le Pi 3, dont la mémoire est limitée.
+- L'image est construite sur le Mac, lui aussi en ARM64, puis copiée sur le Pi.
 - L'image contient le frontend déjà construit, servi par le backend.
 - Le conteneur redémarre seul après un plantage ; l'interface se reconnecte.
 - Aucun service payant ni cloud.
@@ -242,6 +247,7 @@ deploy/
 | Contract | Status | Owning epic | Canonical path |
 |---|---|---|---|
 | Configuration, HTTP, WebSocket, journal, source IQ | Approved | E01 | [contrat-interface.md](contrat-interface.md) |
+| Mode, station FM, RDS, son | Proposed ; rejoint le contrat ci-dessus avec la première story de E08 | E08 | [Architecture de la radio FM](../initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md#story-seam-contracts) |
 
 ## Capability map
 
@@ -250,7 +256,8 @@ deploy/
 | E01 Spectre sans matériel | `core`, `simulated`, `iq_file`, `web`, `frontend` | AD-1 à AD-8, AD-10 à AD-14 |
 | E02 Spectre en direct | `rtlsdr`, `deploy` | AD-3 à AD-6, AD-9, AD-11 |
 | E03 Enregistrement SigMF | `sigmf`, cas d'utilisation d'enregistrement | AD-3, AD-4, AD-6 |
-| E04 à E07 | À définir | AD-1, AD-2, AD-3 |
+| E08 Radio FM | `core`, `web`, `frontend` | AD-1 à AD-8, AD-10 à AD-12, AD-14 à AD-20 |
+| E04 à E07 | À définir | AD-1, AD-2, AD-3, AD-16, AD-20 ; AD-18 pour E04 |
 
 ## Explicitly deferred decisions
 
@@ -261,17 +268,17 @@ deploy/
 | Seuil de l'alerte de saturation | E01, puis E02 sur la SDR | Conception, puis essai sur le Pi |
 | Limites de fréquence et valeurs de gain | E02 | Quand le modèle de clé est relevé (OQ-3) |
 | Fréquence de contrôle de l'espace disque | E03 | Conception de l'epic |
-| Retour à une FFT sur tout le signal (AD-11) | E02 | Remplacement du Pi 3 |
+| Retour à une FFT sur tout le signal (AD-11) | E02 | Mesure sur le Pi 5, attendu le 2026-12-31 |
 | Débit, gains par étage et pilote de la HackRF Pro | Aucun pour l'instant | Achat de la HackRF Pro |
-| Transport audio vers le navigateur | E04 | Lancement de E04 |
 | Décodeur externe pour ADS-B ou LRPT, et son accès à la SDR | E05, E06 | Lancement de chaque epic |
 
 ## Open questions
 
 | Question | Qui répond | Pour |
 |---|---|---|
-| Le Pi 3 reçoit-il pendant une heure sans dépasser 1 % de pertes ? Une minute : 0 % | Test d'une heure, non bloquant pour E01 | E02 |
-| Le Pi 3 alimente-t-il à la fois la clé et le disque externe ? | Essai avec le disque branché | E03 |
+| Le Pi 5 affiche-t-il pendant une heure, SDR et navigateur connectés, avec 1 % de pertes au plus ? Le sponsor a accepté environ 20 minutes sur le Pi 3 | Essai sur le Pi 5 | OKR-3 et OKR-4 |
+| Quelle part d'un cœur prennent la radio FM et 59 FFT par ligne sur le Pi 5 ? | Le sponsor, avec le prototype FM | E08, AD-11 |
+| Le Pi 5 alimente-t-il à la fois la clé et le disque externe ? | Essai avec le disque branché | E03 |
 
 ## Hypothèses
 

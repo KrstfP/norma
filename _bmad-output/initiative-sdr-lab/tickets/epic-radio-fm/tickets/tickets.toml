@@ -1,0 +1,81 @@
+[[entry]]
+id = 1
+type = "spike"
+title = "Le Pi 5 tient-il la radio FM et toute la FFT ?"
+description = "Une mesure sur le Pi 5 donne la charge de la radio FM et de la FFT, puis fixe le nombre de FFT par ligne. Le sponsor installe SDR Lab sur le Pi 5 et lance les mesures."
+verify = "Le rapport donne la part d'un cœur de la radio, de 8 et de 59 FFT par ligne, puis conclut : la valeur de SDRLAB_FFTS_PER_LINE à garder, et si le débit ou le calcul est à revoir."
+covers = ["E08-REQ-01", "E08-REQ-02", "E08-REQ-03", "E08-REQ-04"]
+okrs = []
+invariants = []
+context = ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/evidence/fm_cost.py", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/evidence/fm_cost-results-pi3.txt", "README.md", "deploy/pi-check/README.md"]
+after = ["epic-spectre-en-direct"]
+hitl = true
+risk = "high"
+references = ["architecture — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md#open-questions", "architecture — _bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md (AD-11)", "prototype — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/evidence/fm_cost.py", "mesure sur le Pi 3 — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/evidence/fm_cost-results-pi3.txt", "installation — README.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Écouter une station FM"
+description = "Dans l'onglet Radio, le sponsor saisit une fréquence et entend la station en stéréo, avec volume, muet, gain et reprise seule après une panne. Il l'écoute sur le Pi 5 pour la vérification finale."
+verify = "Sur le Pi 5 : saisir la fréquence d'une station connue, on l'entend sans trou. Revenir à Spectre arrête le son. Débrancher la clé affiche la cause ; la rebrancher relance la station."
+covers = ["E08-REQ-05", "E08-REQ-06", "E08-REQ-07", "E08-REQ-08", "E08-REQ-09", "E08-REQ-10", "E08-REQ-11", "E08-REQ-12", "E08-REQ-13", "E08-REQ-14", "E08-REQ-15", "E08-REQ-16", "E08-REQ-17", "E08-REQ-18", "E08-REQ-19", "E08-REQ-20", "E08-REQ-21", "E08-REQ-22", "E08-REQ-23", "E08-REQ-24", "E08-REQ-25", "E08-REQ-26", "E08-REQ-27", "E08-REQ-28"]
+okrs = []
+invariants = ["INV-2", "INV-3", "INV-4", "INV-5", "INV-7"]
+context = ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/arch-sdr-lab/contrat-interface.md", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md"]
+after = ["epic-spectre-en-direct"]
+hitl = true
+risk = "high"
+references = ["design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#écran", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#réglages-du-son", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#témoins", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#états", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#changement-donglet", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "architecture — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md (AD-15 à AD-20)", "contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Reconnaître une station à son nom"
+description = "Le sponsor lit le nom de la station et le texte qu'elle diffuse. Il note une station dans son carnet et laisse la radio une heure sur le Pi 5 pour mesurer la charge réelle."
+verify = "Sur le Pi 5 : le nom et le texte d'une station connue s'affichent, puis s'effacent au changement de station. Après une heure d'écoute, 1 % d'échantillons perdus au plus."
+covers = ["E08-REQ-29", "E08-REQ-30", "E08-REQ-31", "E08-REQ-32", "E08-REQ-33", "E08-REQ-34"]
+okrs = ["OKR-2"]
+invariants = ["INV-4"]
+context = ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/arch-sdr-lab/contrat-interface.md"]
+after = [1, 2]
+hitl = true
+risk = "medium"
+references = ["design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#écran", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#états", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#parcours", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "architecture — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md (AD-15, AD-20)", "contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md"]
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Choisir une station d'un clic"
+description = "Le sponsor voit les stations de la bande reçue sur un petit spectrogramme et en change d'un clic, sur ce spectrogramme ou sur l'échelle FM."
+verify = "Cliquer un signal fort du spectrogramme : le repère s'y place et le son change. Cliquer à l'autre bout de l'échelle FM : la bande se déplace et une nouvelle station démarre."
+covers = ["E08-REQ-35", "E08-REQ-36", "E08-REQ-37", "E08-REQ-38", "E08-REQ-39", "E08-REQ-40", "E08-REQ-41", "E08-REQ-42", "E08-REQ-43"]
+okrs = []
+invariants = ["INV-4"]
+context = ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/arch-sdr-lab/contrat-interface.md", "_bmad-output/ux-spectre/EXPERIENCE.md"]
+after = [3]
+hitl = false
+risk = "low"
+references = ["design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#écran", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#choix-de-la-station", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "architecture — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md (AD-17)", "contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Régler le son et le voir bouger"
+description = "Le sponsor règle graves, aigus et mono, et voit leur effet sur l'analyseur du son. Ses réglages restent d'une session à l'autre."
+verify = "Monter les graves : le trait se plie et les barres de gauche montent. Activer Muet : les barres bougent encore. Recharger la page : les réglages sont gardés."
+covers = ["E08-REQ-44", "E08-REQ-45", "E08-REQ-46", "E08-REQ-47", "E08-REQ-48", "E08-REQ-49", "E08-REQ-50", "E08-REQ-51", "E08-REQ-52", "E08-REQ-53", "E08-REQ-54", "E08-REQ-55"]
+okrs = []
+invariants = ["INV-4"]
+context = ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/arch-sdr-lab/contrat-interface.md"]
+after = [4]
+hitl = false
+risk = "low"
+references = ["design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#écran", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#réglages-du-son", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#témoins", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#analyseur-du-son", "design — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "architecture — _bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md (AD-19)", "contrat d'interface — _bmad-output/arch-sdr-lab/contrat-interface.md"]
+refine = true

@@ -1,0 +1,17 @@
+Raspberry Pi 3, image sdrlab:local, lancé par le sponsor, reçu le 2026-12-29.
+NumPy 2.5.5, aarch64
+
+2.4 MS/s
+  separation: left 30 dB, right 27 dB
+  reference, pi-check load : 61.3%
+  front end and discriminator : 90.3%
+  audio, mono / stereo / stereo and RDS channel : 4.8% / 8.4% / 9.1%
+  spectrum, 8 FFT per line : 10.2%
+  total : 109.7%
+
+1.2 MS/s
+  separation: left 30 dB, right 27 dB
+  front end and discriminator : 52.0%
+  audio, mono / stereo / stereo and RDS channel : 4.8% / 8.3% / 9.2%
+  spectrum, 8 FFT per line : 10.2%
+  total : 71.4%
