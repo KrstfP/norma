@@ -162,8 +162,9 @@ for rate in (2_400_000, 1_200_000):
     front = cost(lambda: front_end(raw, rate, offset))
     one, two = cost(lambda: mono(mpx)), cost(lambda: stereo(mpx))
     rds = cost(lambda: stereo(mpx, True))
-    lines = cost(lambda: spectrum_lines(raw, rate, 8))
     print(f"  front end and discriminator : {front:.1%}")
     print(f"  audio, mono / stereo / stereo and RDS channel : {one:.1%} / {two:.1%} / {rds:.1%}")
-    print(f"  spectrum, 8 FFT per line : {lines:.1%}")
-    print(f"  total : {front + rds + lines:.1%}")
+    for per_line in (8, 59 if rate == 2_400_000 else 29):  # 59 and 29 cover the whole signal
+        lines = cost(lambda n=per_line: spectrum_lines(raw, rate, n))
+        print(f"  spectrum, {per_line} FFT per line : {lines:.1%}")
+        print(f"  total, {per_line} FFT per line : {front + rds + lines:.1%}")

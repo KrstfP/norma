@@ -165,7 +165,7 @@ Les textes exacts, l'aspect et les valeurs détaillées sont dans l'[UX](ux-epic
 - Decision: 2026-12-29 — un essai et quatre stories (sponsor) : charge du Pi 5, écoute, RDS, choix au clic, réglages du son. L'écoute et le RDS passent d'abord, car ils sont les plus risqués.
 - Decision: 2026-12-29 — les stories S2 à S5 se suivent, car elles modifient le même onglet. S3 attend aussi l'essai S1, qui fixe le nombre de FFT par ligne.
 - Decision: 2026-12-29 — S2 peut être codée avant l'essai S1 ; sa vérification finale se fait sur le Pi 5, installé pendant S1.
-- Open question: charge de la radio et de 59 FFT par ligne sur le Pi 5 ; le sponsor, avec l'essai S1. Elle bloque l'acceptation, pas le code.
+- Decision: 2026-12-30 — essai S1 validé (sponsor) : le Pi 5 tient la radio FM et toute la FFT ; garder `SDRLAB_FFTS_PER_LINE=59` et 2,4 Méch/s. Le prototype demande 20,9 % d'un cœur ; estimation avec l'application réelle : environ 31 %, sans le décodage RDS.
 - Assumption: S3 vérifie la charge réelle pendant une heure avec 1 % de pertes au plus, le seuil de OKR-4. Le prototype ne compte pas le décodage du RDS.
 - Assumption: les valeurs non confirmées de l'architecture et de l'UX sont listées dans leurs sections « Assumptions » ; elles se règlent à l'oreille sur le Pi.
 - Assumption: le RDS peut manquer alors que le son est audible, sur une station faible.
