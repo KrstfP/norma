@@ -20,7 +20,8 @@ const repositoryPath = (...parts: string[]) =>
 
 // A plain-HTTP name, like the Raspberry Pi on the local network: the browser does not treat it
 // as a secure context, unlike localhost.
-const SCREEN_ORIGIN = "http://sdrlab.test";
+export const PLAIN_HOST = "sdrlab.test";
+const SCREEN_ORIGIN = `http://${PLAIN_HOST}`;
 
 /** Open the built interface without any backend. */
 export async function openInterface(page: Page): Promise<void> {
@@ -123,6 +124,8 @@ export class MockBackend {
         },
         saturated: this.state.saturated ?? false,
         lost_samples: this.state.lostSamples ?? 0,
+        mode: "spectrum",
+        radio: null,
       }),
     );
   }
@@ -256,7 +259,7 @@ export async function freePort(): Promise<number> {
 }
 
 /** Where the samples come from: see the scripts of the same name in backend/tests/acceptance. */
-export type TestServer = "serve_with_test_source.py" | "serve_with_test_dongle.py";
+export type TestServer = "serve_with_test_source.py" | "serve_with_test_dongle.py" | "serve_with_test_station.py";
 
 /** The real backend, serving the built interface.
  *
@@ -272,6 +275,7 @@ export class Backend {
     private readonly testServer?: TestServer,
     /** Command that the simulated driver runs before the application starts. */
     private readonly firstCommand?: string,
+    private readonly sampleRateHz?: number,
   ) {}
 
   /** Start, and return once the page can be reached. */
@@ -286,9 +290,12 @@ export class Backend {
         ...process.env,
         SDRLAB_BIND_ADDRESS: "0.0.0.0",
         SDRLAB_PORT: String(this.port),
-        SDRLAB_ALLOWED_HOSTS: [this.port, this.browserPort].map((p) => `localhost:${p}`).join(","),
+        SDRLAB_ALLOWED_HOSTS: [this.port, this.browserPort]
+          .flatMap((p) => [`localhost:${p}`, `${PLAIN_HOST}:${p}`])
+          .join(","),
         SDRLAB_STATIC_DIR: repositoryPath("frontend/dist"),
         ...(this.firstCommand && { TEST_DONGLE_COMMAND: this.firstCommand }),
+        ...(this.sampleRateHz && { SDRLAB_SAMPLE_RATE_HZ: String(this.sampleRateHz) }),
       },
       stdio: ["pipe", "pipe", "pipe"],
     });
