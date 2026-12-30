@@ -20,7 +20,7 @@ Ce contrat permet d'écrire les tests, le backend et le frontend séparément. I
 | `SDRLAB_BIND_ADDRESS` | `0.0.0.0` | Adresse d'écoute |
 | `SDRLAB_PORT` | `8000` | Port d'écoute |
 | `SDRLAB_ALLOWED_HOSTS` | `localhost:8000,127.0.0.1:8000` | Valeurs acceptées dans `Host`. Les origines acceptées sont ces valeurs précédées de `http://`. |
-| `SDRLAB_FFTS_PER_LINE` | `8` | FFT par ligne (AD-11) |
+| `SDRLAB_FFTS_PER_LINE` | `59` | FFT par ligne (AD-11) ; 59 couvre tout le signal à 2,4 Méch/s |
 | `SDRLAB_STATIC_DIR` | `frontend/dist` | Dossier de l'interface construite, servi par `GET /` ; `/app/static` dans l'image |
 
 Sur le Pi, `SDRLAB_ALLOWED_HOSTS` contient le nom ou l'adresse que le sponsor tape dans son navigateur.

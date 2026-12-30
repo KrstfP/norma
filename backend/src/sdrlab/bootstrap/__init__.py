@@ -28,7 +28,7 @@ class Settings:
     bind_address: str = "0.0.0.0"
     port: int = 8000
     allowed_hosts: frozenset[str] = frozenset({"localhost:8000", "127.0.0.1:8000"})
-    ffts_per_line: int = 8
+    ffts_per_line: int = 59  # the whole signal at 2.4 MS/s (AD-11)
     static_dir: Path = Path("frontend/dist")
 
     @classmethod
