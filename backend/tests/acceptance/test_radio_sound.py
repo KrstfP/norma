@@ -36,7 +36,6 @@ def assert_stereo(packets: list[Packet]) -> None:
     assert right_3k - left_3k >= MIN_SEPARATION_DB
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_020_left_and_right_are_apart() -> None:
     """[P1] E08-REQ-06"""
     with SdrLab(test_station=True) as app, Display(app) as display, Listener(app) as listener:
@@ -45,7 +44,6 @@ def test_8_2_api_020_left_and_right_are_apart() -> None:
         display.wait_state(lambda state: state["radio"]["stereo_pilot"], seconds=2)
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_021_the_sound_comes_in_real_time_without_a_gap() -> None:
     """[P1] E08-REQ-06"""
     with SdrLab(test_station=True) as app, Display(app) as display, Listener(app) as listener:
@@ -69,7 +67,6 @@ def test_8_2_api_021_the_sound_comes_in_real_time_without_a_gap() -> None:
 
 # On both sides of the centre, near it and near the edge of the band.
 @pytest.mark.parametrize("station_hz", [99_550_000, 98_700_000, 100_700_000])
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_022_a_station_is_heard_anywhere_in_the_band(station_hz: int) -> None:
     """[P1] E08-REQ-06, E08-REQ-13"""
     with SdrLab(test_station=True) as app, Display(app) as display, Listener(app) as listener:
@@ -81,7 +78,6 @@ def test_8_2_api_022_a_station_is_heard_anywhere_in_the_band(station_hz: int) ->
         assert settled(display)["center_frequency_hz"] == 99_700_000
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_023_a_mono_station_gives_the_same_sound_on_both_sides() -> None:
     """[P1] E08-REQ-15"""
     with SdrLab(test_station=True) as app, Display(app) as display, Listener(app) as listener:
@@ -98,7 +94,6 @@ def test_8_2_api_023_a_mono_station_gives_the_same_sound_on_both_sides() -> None
         assert_stereo(next_sound(listener))
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_024_the_pilot_is_unknown_on_an_empty_frequency() -> None:
     """[P2] E08-REQ-15"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -111,7 +106,6 @@ def test_8_2_api_024_the_pilot_is_unknown_on_an_empty_frequency() -> None:
             assert display.state["radio"]["stereo_pilot"] is False
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_025_the_spectrum_stops_the_sound_and_keeps_the_band() -> None:
     """[P1] E08-REQ-08, E08-REQ-09"""
     with SdrLab(test_station=True) as app, Display(app) as display, Listener(app) as listener:
@@ -130,7 +124,6 @@ def test_8_2_api_025_the_spectrum_stops_the_sound_and_keeps_the_band() -> None:
         assert after["center_frequency_hz"] == 105_200_000
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_026_the_sound_returns_after_lost_samples() -> None:
     """[P1] E08-REQ-27"""
     # No multiple of the period of any tone: the signal is not continuous across the loss.
@@ -146,7 +139,6 @@ def test_8_2_api_026_the_sound_returns_after_lost_samples() -> None:
         assert_stereo(packets[-PACKETS_PER_SECOND // 2 :])
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_027_a_late_browser_loses_its_oldest_sound_alone() -> None:
     """[P1] E08-REQ-28"""
     with (
@@ -175,7 +167,6 @@ def test_8_2_api_027_a_late_browser_loses_its_oldest_sound_alone() -> None:
     assert len(jumps) == 1, "live again after the drop"
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_028_a_failure_puts_the_pilot_out_until_the_station_returns() -> None:
     """[P1] E08-REQ-25, E08-REQ-26"""
     with SdrLab(test_station=True) as app, Display(app) as display, Listener(app) as listener:

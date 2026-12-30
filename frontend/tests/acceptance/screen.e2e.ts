@@ -150,8 +150,7 @@ test("1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until it su
   await expect(page.getByText(LOST_MESSAGE)).toBeHidden();
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-COMP-001 [P2] story limits: Spectre and Radio are the only tabs", async ({ page }) => {
+test("8.2-COMP-001 [P2] story limits: Spectre and Radio are the only tabs", async ({ page }) => {
   await MockBackend.start(page);
   await expect(page.getByRole("tab")).toHaveText(["Spectre", "Radio"]);
 });

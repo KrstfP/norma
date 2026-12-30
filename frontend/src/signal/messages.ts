@@ -19,6 +19,13 @@ export interface SourceError {
   message: string;
 }
 
+export type Mode = "spectrum" | "fm_radio";
+
+export interface RadioState {
+  station_frequency_hz: number;
+  stereo_pilot: boolean;
+}
+
 interface CommonState {
   source: { kind: string; error: SourceError | null };
   /** Changes when the source fails: the lines received before are those of a signal that is over. */
@@ -26,6 +33,10 @@ interface CommonState {
   saturated: boolean;
   /** Total since the backend started. */
   lost_samples: number;
+  /** The same for every page (AD-16). */
+  mode: Mode;
+  /** Null in spectrum mode. */
+  radio: RadioState | null;
 }
 
 /** State of a backend that has not received any signal yet. */

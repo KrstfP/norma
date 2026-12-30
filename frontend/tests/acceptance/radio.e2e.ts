@@ -180,8 +180,7 @@ async function choose(page: Page, text: string): Promise<void> {
   await stationField(page).press("Enter");
 }
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-001 [P1] E08-REQ-05 E08-REQ-08 E08-REQ-14 the last station plays when the radio opens", async ({
+test("8.2-E2E-001 [P1] E08-REQ-05 E08-REQ-08 E08-REQ-14 the last station plays when the radio opens", async ({
   page,
 }) => {
   const sounds: WebSocket[] = [];
@@ -211,8 +210,7 @@ test.skip("8.2-E2E-001 [P1] E08-REQ-05 E08-REQ-08 E08-REQ-14 the last station pl
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-002 [P1] E08-REQ-07 every page shows the tab of the active mode", async ({ page }) => {
+test("8.2-E2E-002 [P1] E08-REQ-07 every page shows the tab of the active mode", async ({ page }) => {
   await withStation(page, async () => {
     const other = await page.context().newPage();
     await other.goto(page.url());
@@ -229,8 +227,7 @@ for (const [name, rate, before] of [
   ["when the SDR refuses the band", undefined, `refuse ${DRIVER_MESSAGE}`],
   ["at another sample rate", 2_048_000, undefined],
 ] as const) {
-  // Red: the FM radio is not implemented yet.
-  test.skip(`8.2-E2E-003 [P1] E08-REQ-10 the radio is refused ${name}`, async ({ page }) => {
+  test(`8.2-E2E-003 [P1] E08-REQ-10 the radio is refused ${name}`, async ({ page }) => {
     const port = await freePort();
     const backend = new Backend(port, port, DONGLE, undefined, rate);
     await withPage(page, backend, async () => {
@@ -249,8 +246,7 @@ for (const [name, rate, before] of [
   });
 }
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-004 [P1] E08-REQ-11 a typed station plays at the nearest 0.1 MHz", async ({ page }) => {
+test("8.2-E2E-004 [P1] E08-REQ-11 a typed station plays at the nearest 0.1 MHz", async ({ page }) => {
   await withStation(page, async (backend) => {
     backend.command("station 105500000");
     await openRadio(page);
@@ -271,8 +267,7 @@ test.skip("8.2-E2E-004 [P1] E08-REQ-11 a typed station plays at the nearest 0.1 
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-005 [P1] E08-REQ-12 a frequency out of the FM band keeps the station", async ({
+test("8.2-E2E-005 [P1] E08-REQ-12 a frequency out of the FM band keeps the station", async ({
   page,
 }) => {
   await withStation(page, async () => {
@@ -289,8 +284,7 @@ test.skip("8.2-E2E-005 [P1] E08-REQ-12 a frequency out of the FM band keeps the 
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-006 [P1] E08-REQ-15 the STEREO lamp follows the station", async ({ page }) => {
+test("8.2-E2E-006 [P1] E08-REQ-15 the STEREO lamp follows the station", async ({ page }) => {
   await withStation(page, async (backend) => {
     await openRadio(page);
     await expect(lamp(page, "STEREO")).toBeVisible(SETTING_LIMIT);
@@ -301,8 +295,7 @@ test.skip("8.2-E2E-006 [P1] E08-REQ-15 the STEREO lamp follows the station", asy
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-007 [P1] E08-REQ-16 the volume goes from silence to the highest level", async ({
+test("8.2-E2E-007 [P1] E08-REQ-16 the volume goes from silence to the highest level", async ({
   page,
 }) => {
   await withStation(page, async () => {
@@ -320,8 +313,7 @@ test.skip("8.2-E2E-007 [P1] E08-REQ-16 the volume goes from silence to the highe
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-008 [P1] E08-REQ-17 E08-REQ-18 mute keeps the volume", async ({ page }) => {
+test("8.2-E2E-008 [P1] E08-REQ-17 E08-REQ-18 mute keeps the volume", async ({ page }) => {
   await withStation(page, async () => {
     await openRadio(page);
     await expectStation(page);
@@ -345,8 +337,7 @@ test.skip("8.2-E2E-008 [P1] E08-REQ-17 E08-REQ-18 mute keeps the volume", async 
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-009 [P1] E08-REQ-19 a click starts the sound that the browser blocks", async ({
+test("8.2-E2E-009 [P1] E08-REQ-19 a click starts the sound that the browser blocks", async ({
   page,
 }) => {
   await withStation(page, async () => {
@@ -367,8 +358,7 @@ test.skip("8.2-E2E-009 [P1] E08-REQ-19 a click starts the sound that the browser
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-010 [P1] E08-REQ-20 the gain takes the next value of the SDR", async ({ page }) => {
+test("8.2-E2E-010 [P1] E08-REQ-20 the gain takes the next value of the SDR", async ({ page }) => {
   const port = await freePort();
   const backend = new Backend(port, port, DONGLE);
   await withPage(page, backend, async () => {
@@ -381,8 +371,7 @@ test.skip("8.2-E2E-010 [P1] E08-REQ-20 the gain takes the next value of the SDR"
   });
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-011 [P1] E08-REQ-21 the tab shows the source, the losses and the saturation", async ({
+test("8.2-E2E-011 [P1] E08-REQ-21 the tab shows the source, the losses and the saturation", async ({
   page,
 }) => {
   await withStation(page, async (backend) => {
@@ -437,8 +426,7 @@ for (const [command, texts] of [
   ["unplug", ["SDR not found", "Vérifie que la clé est branchée au Raspberry Pi."]],
   [`fail ${DRIVER_MESSAGE}`, [DRIVER_MESSAGE]],
 ] as const) {
-  // Red: the FM radio is not implemented yet.
-  test.skip(`8.2-E2E-012 [P1] E08-REQ-22 E08-REQ-24 E08-REQ-25 E08-REQ-26 the SDR fails and returns: ${command.split(" ")[0]}`, async ({
+  test(`8.2-E2E-012 [P1] E08-REQ-22 E08-REQ-24 E08-REQ-25 E08-REQ-26 the SDR fails and returns: ${command.split(" ")[0]}`, async ({
     page,
   }) => {
     await withStation(page, async (backend) => {
@@ -451,8 +439,7 @@ for (const [command, texts] of [
   });
 }
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-013 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 E08-REQ-26 the link fails and returns", async ({
+test("8.2-E2E-013 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 E08-REQ-26 the link fails and returns", async ({
   page,
 }) => {
   const [port, browserPort] = [await freePort(), await freePort()];
@@ -477,8 +464,7 @@ test.skip("8.2-E2E-013 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 E08-REQ-26 the link
   }
 });
 
-// Red: the FM radio is not implemented yet.
-test.skip("8.2-E2E-014 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 the backend stops during the sound", async ({
+test("8.2-E2E-014 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 the backend stops during the sound", async ({
   page,
 }) => {
   await withStation(page, async (backend) => {

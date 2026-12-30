@@ -18,6 +18,13 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  /* The front of the radio. */
+  --display-surface: #030505;
+  --display-lit: #5ff2d2;
+  --display-unlit: #5ff2d212;
+  --display-text: #a3f7e4;
+  --display-control: #111716;
+  --display-on-lit: #03201a;
 }
 
 @theme inline {
@@ -30,6 +37,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-display-surface: var(--display-surface);
+  --color-display-lit: var(--display-lit);
+  --color-display-unlit: var(--display-unlit);
+  --color-display-text: var(--display-text);
+  --color-display-control: var(--display-control);
+  --color-display-on-lit: var(--display-on-lit);
 }
 
 @layer base {

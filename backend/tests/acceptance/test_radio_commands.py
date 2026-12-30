@@ -46,7 +46,6 @@ def settled(display: Display) -> dict:
     return display.state
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_001_the_application_starts_with_the_spectrum() -> None:
     """[P1] E08-REQ-05, limit of the story"""
     with SdrLab() as app, Display(app) as display:
@@ -54,7 +53,6 @@ def test_8_2_api_001_the_application_starts_with_the_spectrum() -> None:
         assert (display.state["mode"], display.state["radio"]) == ("spectrum", None)
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_002_the_radio_opens_on_the_last_station() -> None:
     """[P1] E08-REQ-05"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -69,7 +67,6 @@ def test_8_2_api_002_the_radio_opens_on_the_last_station() -> None:
         assert station_of(display.state) == 105_500_000
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_003_every_page_follows_the_mode() -> None:
     """[P1] E08-REQ-07"""
     with SdrLab(test_station=True) as app, Display(app) as first, Display(app) as second:
@@ -80,7 +77,6 @@ def test_8_2_api_003_every_page_follows_the_mode() -> None:
                 wait_mode(display, mode)
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_004_asking_for_the_active_mode_changes_nothing() -> None:
     """[P2] E08-REQ-07"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -92,7 +88,6 @@ def test_8_2_api_004_asking_for_the_active_mode_changes_nothing() -> None:
         assert settled(display) == before
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_005_the_radio_is_refused_without_sdr() -> None:
     """[P1] E08-REQ-10"""
     with SdrLab(test_dongle=True, dongle_command="unplug") as app, Display(app) as display:
@@ -103,7 +98,6 @@ def test_8_2_api_005_the_radio_is_refused_without_sdr() -> None:
         assert (settled(display)["mode"], display.state["radio"]) == ("spectrum", None)
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_006_the_radio_is_refused_when_the_sdr_refuses_the_band() -> None:
     """[P1] E08-REQ-10"""
     with SdrLab(test_dongle=True) as app, Display(app) as display:
@@ -122,7 +116,6 @@ def test_8_2_api_006_the_radio_is_refused_when_the_sdr_refuses_the_band() -> Non
 
 # 2 048 000 is no multiple of 240 000 ; 960 000 is one, but its band is too narrow.
 @pytest.mark.parametrize("sample_rate_hz", [2_048_000, 960_000])
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_007_the_radio_is_refused_at_another_sample_rate(sample_rate_hz: int) -> None:
     """[P1] E08-REQ-10, AD-15"""
     with (
@@ -137,7 +130,6 @@ def test_8_2_api_007_the_radio_is_refused_at_another_sample_rate(sample_rate_hz:
         assert settled(display)["mode"] == "spectrum"
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_008_a_station_out_of_the_fm_band_is_refused() -> None:
     """[P1] E08-REQ-12"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -172,7 +164,6 @@ def test_8_2_api_008_a_station_out_of_the_fm_band_is_refused() -> None:
         (3_000_000, True),
     ],
 )
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_009_the_band_moves_only_when_the_station_needs_it(
     distance_hz: int, moves: bool
 ) -> None:
@@ -195,7 +186,6 @@ def test_8_2_api_009_the_band_moves_only_when_the_station_needs_it(
         assert settled(display)["center_frequency_hz"] == expected_hz
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_010_a_new_station_in_the_band_keeps_it() -> None:
     """[P1] E08-REQ-13"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -208,7 +198,6 @@ def test_8_2_api_010_a_new_station_in_the_band_keeps_it() -> None:
         assert settled(display)["center_frequency_hz"] == 100_500_000
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_011_the_radio_chooses_the_band_alone() -> None:
     """[P1] INV-2"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -225,7 +214,6 @@ def test_8_2_api_011_the_radio_chooses_the_band_alone() -> None:
         assert settled(display) == before
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_012_a_station_needs_the_radio() -> None:
     """[P1] INV-2"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -241,7 +229,6 @@ def test_8_2_api_012_a_station_needs_the_radio() -> None:
         assert settled(display) == before
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_013_the_radio_applies_a_gain_of_the_sdr() -> None:
     """[P1] E08-REQ-20"""
     with SdrLab(test_dongle=True) as app, Display(app) as display:
@@ -255,7 +242,6 @@ def test_8_2_api_013_the_radio_applies_a_gain_of_the_sdr() -> None:
         assert display.state["mode"] == "fm_radio"
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_014_a_malformed_command_is_refused() -> None:
     """[P2] E08-REQ-10, E08-REQ-12"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -291,7 +277,6 @@ AUDIO_PATH = "/ws/audio"
 STRANGER = "evil.example:8000"
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_015_the_sound_goes_only_to_known_origins() -> None:
     """[P1] INV-7"""
     with SdrLab(test_station=True) as app:
@@ -306,7 +291,6 @@ def test_8_2_api_015_the_sound_goes_only_to_known_origins() -> None:
             assert app.request(AUDIO_PATH, websocket=True, **wrong)[0] == 403, wrong
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_016_no_sound_without_the_radio() -> None:
     """[P1] E08-REQ-08"""
     with SdrLab(test_station=True) as app, Listener(app) as listener:

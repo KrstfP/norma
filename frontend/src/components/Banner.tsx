@@ -1,16 +1,9 @@
 import { FrequencyField } from "@/components/FrequencyField";
+import { GainControl, ReceptionStatus } from "@/components/Reception";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Slider } from "@/components/ui/slider";
 import { COLOR_MAX_DBFS, COLOR_MIN_DBFS } from "@/signal/drawing";
 import type { ReceiverState } from "@/signal/messages";
 import { findPalette, type Palette, PALETTES } from "@/signal/palettes";
-
-const SOURCE_LABELS: Record<string, string> = {
-  simulated: "Source simulée",
-  rtlsdr: "SDR détectée",
-};
-
-const COUNT = new Intl.NumberFormat("fr-FR");
 
 interface BannerProps {
   receiver: ReceiverState | null;
@@ -25,34 +18,20 @@ interface BannerProps {
   onPalette(palette: Palette): void;
 }
 
-/** Receiver settings and colours. The active gain is the one that the backend reports (AD-6). */
+/** Receiver settings and colours. */
 export function Banner(props: BannerProps) {
   const { receiver, live, wantedFrequencyHz, wantedGainDb, palette } = props;
   const { onFrequency, onGain, onPalette } = props;
-  const gains = receiver?.limits.gains_db ?? [];
-  const activeGain = receiver ? `${receiver.gain_db.toFixed(1)} dB` : "– dB";
-  const gainDb = wantedGainDb ?? receiver?.gain_db;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 text-sm">
       <FrequencyField
+        label="Fréquence"
+        digits={3}
         frequencyHz={wantedFrequencyHz ?? receiver?.center_frequency_hz}
         disabled={!live || !receiver}
         onRequest={onFrequency}
       />
-      <div className="flex items-center gap-2">
-        <span id="gain-label">Gain</span>
-        {/* The slider moves over the list of gains, whose steps may be uneven. */}
-        <Slider
-          className="w-32"
-          aria-labelledby="gain-label"
-          aria-valuetext={activeGain}
-          disabled={!live || !receiver}
-          max={Math.max(1, gains.length - 1)}
-          value={[Math.max(0, gains.findIndex((gain) => gain === gainDb))]}
-          onValueChange={([index]) => onGain(gains[index])}
-        />
-        <span className="w-16 tabular-nums">{activeGain}</span>
-      </div>
+      <GainControl receiver={receiver} live={live} wantedDb={wantedGainDb} onGain={onGain} />
       <label className="ml-auto flex items-center gap-2">
         Palette
         <NativeSelect
@@ -77,14 +56,7 @@ export function Banner(props: BannerProps) {
         />
         <span>{COLOR_MAX_DBFS} dBFS</span>
       </div>
-      {live && receiver && (
-        <div className="flex gap-4 text-muted-foreground">
-          <span>{SOURCE_LABELS[receiver.source.kind] ?? receiver.source.kind}</span>
-          <span className="tabular-nums">
-            Échantillons perdus : {COUNT.format(receiver.lost_samples)}
-          </span>
-        </div>
-      )}
+      {live && receiver && <ReceptionStatus receiver={receiver} />}
     </div>
   );
 }

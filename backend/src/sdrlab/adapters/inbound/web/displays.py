@@ -6,7 +6,7 @@ from contextlib import suppress
 
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from ....core.domain import SourceFailure, SpectrumLine
+from ....core.domain import RadioState, SourceFailure, SpectrumLine
 from ....core.ports import IqSource
 from ....core.usecases.follow_displays import DisplayFollower
 from .messages import decode_ack, encode_line, encode_state
@@ -60,6 +60,8 @@ class Displays:
         self._connected: set[_Display] = set()
         self._state: str | None = None
         self._last_line: SpectrumLine | None = None
+        self._signal: tuple[SourceFailure | None, bool, int] = (None, False, 0)
+        self._radio: RadioState | None = None
         self._reception = 0  # goes up at each failure: the signal shown so far is over
 
     def publish(self, line: SpectrumLine, saturated: bool, lost_samples: int) -> None:
@@ -75,11 +77,24 @@ class Displays:
             display.forget_waiting()  # they would come after the state that ends their signal
         self._set_state(failure, False, lost_samples)
 
+    def publish_radio(self, radio: RadioState | None) -> None:
+        self._radio = radio
+        if self._state is not None:  # nothing is known of the source before the first state
+            self._set_state(*self._signal)
+
     def _set_state(self, failure: SourceFailure | None, saturated: bool, lost: int) -> None:
+        self._signal = (failure, saturated, lost)
         line = self._last_line
         limits = self._source.limits if line else None
         state = encode_state(
-            self._source.kind, failure, self._reception, limits, line, saturated, lost
+            self._source.kind,
+            failure,
+            self._reception,
+            limits,
+            line,
+            saturated,
+            lost,
+            self._radio,
         )
         if state != self._state:
             self._state = state

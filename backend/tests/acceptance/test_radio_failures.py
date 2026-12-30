@@ -17,7 +17,6 @@ STATION_HZ = 105_500_000
         (f"fail {DRIVER_MESSAGE}", {"code": "failed", "message": DRIVER_MESSAGE}),
     ],
 )
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_030_the_station_returns_with_the_sdr(command: str, error: dict) -> None:
     """[P1] E08-REQ-22, E08-REQ-26"""
     with SdrLab(test_dongle=True) as app, Display(app) as display, Listener(app) as listener:
@@ -43,7 +42,6 @@ def test_8_2_api_030_the_station_returns_with_the_sdr(command: str, error: dict)
         assert app.running
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_031_commands_while_the_sdr_is_missing() -> None:
     """[P1] E08-REQ-08, E08-REQ-24"""
     with SdrLab(test_dongle=True) as app, Display(app) as display:
@@ -60,7 +58,6 @@ def test_8_2_api_031_commands_while_the_sdr_is_missing() -> None:
         assert (settled(display)["mode"], display.state["radio"]) == ("spectrum", None)
 
 
-@pytest.mark.skip(reason="red: the FM radio is not implemented yet")
 def test_8_2_api_032_a_refused_station_keeps_the_former_one() -> None:
     """[P1] E08-REQ-12, E08-REQ-13"""
     with SdrLab(test_dongle=True) as app, Display(app) as display:
