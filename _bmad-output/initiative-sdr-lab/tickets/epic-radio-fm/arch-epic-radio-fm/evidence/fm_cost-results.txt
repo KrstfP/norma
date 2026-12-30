@@ -1,0 +1,18 @@
+Machine de développement (conteneur ARM64), 2026-12-29. Pas encore lancé sur le Pi 3.
+NumPy 2.5.5, aarch64
+
+2.4 MS/s
+  separation: left 30 dB, right 27 dB
+  reference, pi-check load : 11.7%
+  front end and discriminator : 9.2%
+  audio, mono / stereo / stereo and RDS channel : 0.4% / 0.7% / 0.8%
+  spectrum, 8 FFT per line : 1.8%
+  total : 11.8%
+
+1.2 MS/s
+  separation: left 30 dB, right 27 dB
+  front end and discriminator : 4.7%
+  audio, mono / stereo / stereo and RDS channel : 0.3% / 0.7% / 0.8%
+  spectrum, 8 FFT per line : 1.7%
+  total : 7.2%
+NumPy 2.5.5, aarch64
