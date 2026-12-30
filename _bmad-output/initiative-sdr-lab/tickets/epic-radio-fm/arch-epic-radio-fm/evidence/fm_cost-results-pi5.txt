@@ -1,0 +1,21 @@
+Raspberry Pi 5, image sdrlab:local, lancé par Claude Code sur le Pi, SDR Lab arrêté, le 2026-12-30.
+NumPy 2.5.5, aarch64
+
+2.4 MS/s
+  separation: left 30 dB, right 27 dB
+  reference, pi-check load : 9.4%
+  front end and discriminator : 9.9%
+  audio, mono / stereo / stereo and RDS channel : 0.5% / 1.1% / 1.2%
+  spectrum, 8 FFT per line : 1.1%
+  total, 8 FFT per line : 12.2%
+  spectrum, 59 FFT per line : 9.8%
+  total, 59 FFT per line : 20.9%
+
+1.2 MS/s
+  separation: left 30 dB, right 27 dB
+  front end and discriminator : 5.9%
+  audio, mono / stereo / stereo and RDS channel : 0.5% / 1.1% / 1.2%
+  spectrum, 8 FFT per line : 1.1%
+  total, 8 FFT per line : 8.2%
+  spectrum, 29 FFT per line : 4.7%
+  total, 29 FFT per line : 11.9%
