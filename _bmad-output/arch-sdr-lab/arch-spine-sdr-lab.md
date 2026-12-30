@@ -151,14 +151,14 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 - **Prevents:** un spectrogramme redessiné par React à chaque ligne.
 - **Rule:** shadcn/ui, validé par le sponsor, fournit les commandes. Un canvas dessine la courbe et le spectrogramme hors du cycle de rendu de React. Le frontend applique la palette.
 
-### AD-11 — FFT limitée à l'affichage (temporaire, Pi 3)
+### AD-11 — FFT sur tout le signal (Pi 5)
 
 - **Binds:** E01, E02, E03
-- **Prevents:** un Pi 3 saturé par des FFT que l'écran ne montre pas.
-- **Rule:** Le backend calcule `SDRLAB_FFTS_PER_LINE` FFT par ligne affichée. Le défaut est 8, soit 160 FFT par seconde, au lieu d'environ 1 170 pour traiter tout le signal. Aucun code ne suppose la valeur 8. La détection de saturation, le compte des pertes et l'enregistrement portent toujours sur tous les échantillons.
-- **Why:** Le premier test sur le Pi 3 utilise 70 % d'un cœur en traitant tout le signal, sans web ni enregistrement.
-- **Limite :** un signal plus court qu'une ligne (50 ms) peut ne pas apparaître.
-- **À lever :** à l'arrivée du Pi 5. Lancer le [prototype FM](../initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/evidence/fm_cost.py) sur cette machine, puis régler la valeur pour couvrir tout le signal : environ 59 FFT par ligne à 2,4 Méch/s et 20 lignes par seconde. Si la radio FM et ce réglage dépassent ensemble 50 % d'un cœur, l'affichage garde moins de FFT ; la radio traite toujours tout le signal.
+- **Prevents:** un signal plus court qu'une ligne (50 ms) absent de l'écran.
+- **Rule:** Le backend calcule `SDRLAB_FFTS_PER_LINE` FFT par ligne affichée. Le défaut est 59, soit 1 180 FFT par seconde : tout le signal à 2,4 Méch/s et 20 lignes par seconde. Aucun code ne suppose cette valeur. La détection de saturation, le compte des pertes et l'enregistrement portent toujours sur tous les échantillons.
+- **Why:** Le Pi 3 prenait 70 % d'un cœur pour traiter tout le signal, sans web ni enregistrement ; le défaut y était limité à 8. Le Pi 5 remplace le Pi 3.
+- **Sur une machine plus lente :** baisser la valeur. Un signal plus court qu'une ligne peut alors ne pas apparaître.
+- **Essai :** le 2026-12-30, sur le Pi 5 avec la clé RTL-SDR à 2,4 Méch/s, 45 s avec une page connectée : 20 lignes par seconde, aucun échantillon perdu, 20 % d'un cœur. Un essai précédent, la clé sur un autre port USB, a échoué : la clé s'est déconnectée du bus au démarrage du tuner, sans sous-tension signalée. Cause non établie.
 
 ### AD-12 — Le navigateur confirme les lignes reçues
 
@@ -268,7 +268,6 @@ deploy/
 | Seuil de l'alerte de saturation | E01, puis E02 sur la SDR | Conception, puis essai sur le Pi |
 | Limites de fréquence et valeurs de gain | E02 | Quand le modèle de clé est relevé (OQ-3) |
 | Fréquence de contrôle de l'espace disque | E03 | Conception de l'epic |
-| Retour à une FFT sur tout le signal (AD-11) | E02 | Mesure sur le Pi 5, attendu le 2026-12-31 |
 | Débit, gains par étage et pilote de la HackRF Pro | Aucun pour l'instant | Achat de la HackRF Pro |
 | Décodeur externe pour ADS-B ou LRPT, et son accès à la SDR | E05, E06 | Lancement de chaque epic |
 

@@ -3,6 +3,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
+from sdrlab.bootstrap import Settings
 from sdrlab.core.domain import POINTS, IqBlock, LineBuilder
 
 RATE = 2_400_000
@@ -107,12 +108,12 @@ def test_a_long_loss_produces_no_empty_line() -> None:
     assert after[0].levels_dbfs[1536] == pytest.approx(-40, abs=0.1)
 
 
-def test_59_ffts_see_a_burst_anywhere_in_the_line() -> None:
+def test_the_default_ffts_see_a_burst_anywhere_in_the_line() -> None:
     # Full coverage of the signal (AD-11): a 1 ms burst never falls between two FFTs.
     for start in range(0, LINE_SAMPLES - 2400, 1777):
         signal = np.zeros(LINE_SAMPLES, complex)
         signal[start : start + 2400] = carrier(100_600_000, -10, 2400)
-        [line] = LineBuilder(59).add(block(signal), 0.0)
+        [line] = LineBuilder(Settings().ffts_per_line).add(block(signal), 0.0)
         assert line.levels_dbfs[1536] > -45
 
 
