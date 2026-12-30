@@ -2,10 +2,10 @@
 title: "Architecture de l'epic Radio FM"
 template: arch-epic
 label: "Epic Technical Design"
-version: 1.1.0
+version: 1.2.0
 status: final
 created: "2026-12-29"
-updated: "2026-12-29"
+updated: "2026-12-30"
 sources:
   - ../epic-radio-fm.md
   - ../../../initiative-sdr-lab.md
@@ -39,7 +39,7 @@ L'[epic Radio FM](../epic-radio-fm.md) porte l'écoute FM et RDS (CAP-7) et fait
 | Acquisition qui n'attend personne (AD-4) | Tampon audio borné par navigateur |
 | État détenu par le backend (AD-6) | Mode, station et RDS viennent de l'état |
 | HTTP pour régler, IQ jamais envoyés (AD-7) | Le backend démodule et envoie du son |
-| FFT limitée à l'affichage (AD-11) | Inchangé : seule la radio traite tout le signal |
+| FFT sur tout le signal (AD-11) | Inchangé : 59 FFT par ligne, radio comprise |
 
 Invariants concernés : un seul mode (INV-2), réception seule (INV-3), indépendance du matériel (INV-4), erreurs visibles (INV-5), réseau local (INV-7).
 
@@ -65,48 +65,13 @@ Invariants concernés : un seul mode (INV-2), réception seule (INV-3), indépen
 | Spectre, 8 FFT par ligne | 10,2 % | 10,2 % | 1,8 % |
 | **Total** | **109,7 %** | **71,4 %** | **11,8 %** |
 
-Le calcul tient dans un seul thread, donc au plus un cœur : à 2,4 Méch/s, le Pi 3 perdrait des échantillons. Le sponsor garde 2,4 Méch/s et remplace le Pi 3 par un Pi 5, attendu le 2026-12-31. La charge du Pi 5 n'est pas encore mesurée.
+Le calcul tient dans un seul thread, donc au plus un cœur : à 2,4 Méch/s, le Pi 3 perdrait des échantillons. Le sponsor garde 2,4 Méch/s et remplace le Pi 3 par un Pi 5, qui demande [20,9 % d'un cœur avec 59 FFT par ligne](evidence/fm_cost-results-pi5.txt).
 
 ## Story seam contracts
 
-Cette section ira dans le [contrat d'interface](../../../../arch-sdr-lab/contrat-interface.md) avec la première story concernée. Le sponsor n'en a pas validé les détails.
+Le mode, la station, l'état `radio` et le son sont définis dans le [contrat d'interface](../../../../arch-sdr-lab/contrat-interface.md), seule référence pour les tests et le code.
 
-**Commandes HTTP**
-
-| Requête | Effet | Refus |
-|---|---|---|
-| `PUT /api/mode`, `{"mode": "spectrum"}` ou `{"mode": "fm_radio"}` | Change de mode | 422 `invalid_command` ; vers `fm_radio` : 503 `source_unavailable`, 422 `setting_refused`, 409 `sample_rate_not_supported` |
-| `PUT /api/radio/station`, `{"frequency_hz": 105500000}` | Choisit la station ; le backend place la fréquence centrale | 409 `wrong_mode` ; 422 `frequency_out_of_range` ; 422 `setting_refused` ; 503 `source_unavailable` |
-
-- Une station va de 87,5 à 108 MHz.
-- À l'ouverture de la radio, le backend reprend la dernière station choisie depuis son démarrage, ou 100 MHz.
-- Le retour en mode `spectrum` est toujours accepté et garde la bande en cours.
-- Un refus ne change ni le mode ni la station.
-
-En mode `fm_radio`, `PATCH /api/receiver` accepte le gain et refuse `center_frequency_hz` avec 409 `wrong_mode`.
-
-**État JSON, champs ajoutés**
-
-```json
-{"mode": "fm_radio",
- "radio": {"station_frequency_hz": 105500000, "stereo_pilot": true,
-           "rds": {"name": "STATION", "text": "Texte diffusé"}}}
-```
-
-- `radio` vaut `null` en mode `spectrum`.
-- `rds.name` et `rds.text` valent `null` tant que rien n'est reçu, et après chaque changement de station.
-
-**WebSocket audio** : `/ws/audio`, mêmes contrôles d'origine que `/ws`. Messages binaires, petit-boutistes :
-
-| Position | Type | Champ |
-|---|---|---|
-| 0 | uint8 | Version du format : 1 |
-| 1 | uint8 | Type de message : 2 |
-| 2 | uint16 | Nombre d'instants `n` : 2 400, soit 50 ms |
-| 4 | uint32 | `packet_number`, croissant de 1 en 1 ; un saut signale du son jeté |
-| 8 | int16 × 2 × `n` | Gauche et droite entrelacées, à 48 kHz |
-
-Débit : environ 1,5 Mbit/s par navigateur.
+Reste à y ajouter avec la story 3 : le contenu de `rds.name` et de `rds.text`. Ils valent `null` tant que rien n'est reçu, et après chaque changement de station.
 
 ## Component and state flows
 
@@ -126,7 +91,7 @@ flowchart LR
 |---|---|
 | SDR absente ou en erreur | Le son s'arrête, la cause s'affiche, la radio reprend seule sur la même station |
 | Échantillons perdus | `FmReceiver` repart proprement au bloc suivant ; le son a un trou |
-| Navigateur en retard | Le backend jette ses paquets audio les plus anciens au-delà de 1 s |
+| Navigateur en retard | Le backend jette ses paquets en attente les plus anciens au-delà de 1 s, grâce aux confirmations (AD-18) |
 | Changement de station | Le backend vide le RDS et le son en attente |
 | Aucune station à cette fréquence | Souffle, comme sur un poste ; pas de RDS |
 
@@ -136,8 +101,8 @@ flowchart LR
 
 - **Binds:** E08
 - **Prevents:** du traitement radio réparti entre Python et TypeScript.
-- **Rule:** `core/domain` extrait la station, démodule la FM, sépare la stéréo, applique la désaccentuation de 50 µs et décode le RDS, avec NumPy seul. Le débit de la source est un multiple de 240 kHz ; sinon, le backend refuse le mode `fm_radio`. Un trop-plein de calcul jette des blocs entiers, comptés comme perdus (AD-4).
-- **Why:** La chaîne reste testable en CI sans navigateur ni SDR (INV-4).
+- **Rule:** `core/domain` extrait la station, démodule la FM, sépare la stéréo, applique la désaccentuation de 50 µs et décode le RDS, avec NumPy seul. Le débit de la source est un multiple de 240 kHz, au moins 1,2 Méch/s ; sinon, le backend refuse le mode `fm_radio`. Un trop-plein de calcul jette des blocs entiers, comptés comme perdus (AD-4).
+- **Why:** La chaîne reste testable en CI sans navigateur ni SDR (INV-4). Sous 1,2 Méch/s, la bande est trop étroite pour placer une station selon AD-17.
 
 ### AD-16 — Le mode appartient au backend
 
@@ -155,8 +120,8 @@ flowchart LR
 
 - **Binds:** E08, E04
 - **Prevents:** du son jeté par la règle de confirmation des lignes de spectre (AD-12).
-- **Rule:** Le backend envoie du PCM 16 bits à 48 kHz sur `/ws/audio`. Le navigateur programme chaque paquet avec `AudioBufferSourceNode`, garde environ 300 ms d'avance et se recale quand cette avance sort de 100 à 600 ms.
-- **Why:** `AudioWorklet` exige HTTPS, que le Pi ne sert pas. Le débit tient sur un réseau local, donc aucun codec n'est ajouté.
+- **Rule:** Le backend envoie du PCM 16 bits à 48 kHz sur `/ws/audio`. Le navigateur programme chaque paquet avec `AudioBufferSourceNode`, garde environ 300 ms d'avance et se recale quand cette avance sort de 100 à 600 ms. Il confirme chaque paquet reçu. Le backend garde par navigateur 10 paquets non confirmés et 10 en attente au plus, soit 1 s, et jette les plus anciens en attente.
+- **Why:** `AudioWorklet` exige HTTPS, que le Pi ne sert pas. Le débit tient sur un réseau local, donc aucun codec n'est ajouté. Sans confirmation, le système garde le son d'un navigateur bloqué sans que le backend le sache, comme pour les lignes de spectre (AD-12).
 
 ### AD-19 — Réglages d'écoute dans le navigateur
 
@@ -175,15 +140,15 @@ flowchart LR
 
 ## Spine impact and deferred
 
-Reporté dans l'architecture générale le 2026-12-29, sauf les deux dernières lignes.
+Reporté dans l'architecture générale le 2026-12-29 et complété le 2026-12-30. Reste la ligne de Sofia.
 
 | Élément de l'architecture | Mise à jour |
 |---|---|
 | Décisions reportées | « Transport audio vers le navigateur » est réglé par AD-18, pour E04 aussi |
 | Capability map | Ajouter E08 et ses décisions |
-| Stack et environnements, AD-11 | Le Pi 5 remplace le Pi 3 : refaire la mesure, puis viser environ 59 FFT par ligne avec `SDRLAB_FFTS_PER_LINE` |
+| Stack et environnements, AD-11 | Fait : le Pi 5 remplace le Pi 3, avec 59 FFT par ligne |
 | Ticket de l'epic et OKR-3 | Ils nomment le Pi 3 : à passer au Pi 5 (Sofia) |
-| Contrat d'interface | Ajouter mode, station, état `radio` et `/ws/audio` |
+| Contrat d'interface | Fait le 2026-12-30 : mode, station, état `radio` et `/ws/audio` |
 
 Reporté :
 
@@ -193,10 +158,7 @@ Reporté :
 
 ## Open questions
 
-| Question | Qui répond | Bloque |
-|---|---|---|
-| Quelle part d'un cœur le prototype prend-il sur le Pi 5, à 2,4 Méch/s ? Objectif : 50 % au plus. Au-delà de 80 %, revoir le débit ou le calcul | Le sponsor, à l'arrivée du Pi 5 | L'acceptation, pas le code |
-| Le Pi 5 a-t-il aussi la marge pour 59 FFT par ligne ? Radio comprise, le Pi 3 demanderait environ 160 % d'un cœur | Le sponsor, avec la même mesure | Le réglage de l'affichage (AD-11) |
+Aucune. L'[essai du 2026-12-30](../tickets/spike-le-pi-5-tient-il-la-radio-fm-et-toute-la-fft-result.md) a réglé les deux questions de charge : 20,9 % d'un cœur pour la radio et 59 FFT par ligne dans le prototype, environ 31 % estimés avec l'application réelle.
 
 ## Assumptions
 
@@ -205,8 +167,7 @@ Le sponsor n'a pas confirmé ces valeurs une par une. Chacune se change sans rev
 | Sujet | Hypothèse |
 |---|---|
 | Station (AD-17) | 150 kHz du centre, 200 kHz du bord, 300 kHz de décalage |
-| Son (AD-18) | 300 ms d'avance, recalage hors de 100 à 600 ms, 1 s au plus en attente dans le backend |
+| Son (AD-18) | 300 ms d'avance, recalage hors de 100 à 600 ms ; 10 paquets non confirmés et 10 en attente |
 | Analyseur (AD-19) | `fftSize` de 8 192, soit environ 6 Hz par point à 48 kHz : la première des 28 barres, vers 40 Hz, ne couvre qu'environ 9 Hz |
 | Première station | 100 MHz |
-| Charge du Pi 5 | Seuils de 50 % et 80 % d'un cœur |
 | Contrat | Noms des commandes, des champs et des codes de refus |

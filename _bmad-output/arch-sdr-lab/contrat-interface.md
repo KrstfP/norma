@@ -2,12 +2,12 @@
 title: "Contrat d'interface de SDR Lab"
 status: final
 created: "2026-12-25"
-updated: "2026-12-29"
+updated: "2026-12-30"
 ---
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, et les stories 1 et 2 de E02. Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et la story 2 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -16,7 +16,7 @@ Ce contrat permet d'écrire les tests, le backend et le frontend séparément. I
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `SDRLAB_SOURCE` | `simulated` | Source active : `simulated` ou `rtlsdr` |
-| `SDRLAB_SAMPLE_RATE_HZ` | `2400000` | Débit demandé à la SDR, en échantillons par seconde. Sans effet sur la source simulée. |
+| `SDRLAB_SAMPLE_RATE_HZ` | `2400000` | Débit demandé à la SDR, en échantillons par seconde. Sans effet sur la source simulée. La radio FM demande un multiple de 240 000, au moins 1 200 000 (AD-15). |
 | `SDRLAB_BIND_ADDRESS` | `0.0.0.0` | Adresse d'écoute |
 | `SDRLAB_PORT` | `8000` | Port d'écoute |
 | `SDRLAB_ALLOWED_HOSTS` | `localhost:8000,127.0.0.1:8000` | Valeurs acceptées dans `Host`. Les origines acceptées sont ces valeurs précédées de `http://`. |
@@ -56,6 +56,41 @@ Sur le Pi, `SDRLAB_ALLOWED_HOSTS` contient le nom ou l'adresse que le sponsor ta
 - La réponse dit que la demande est acceptée. Seul l'état dit ce qui est actif (AD-6).
 - Les bornes du message sont en MHz, sans zéro inutile : `24`, `1766`.
 
+### Mode
+
+`PUT /api/mode`, corps `{"mode": "spectrum"}` ou `{"mode": "fm_radio"}` (AD-16). L'application démarre en mode `spectrum`.
+
+| Cas | Réponse |
+|---|---|
+| Accepté, ou mode déjà actif | 200, avec le mode demandé : `{"mode": …}` |
+| Corps illisible, champ inconnu ou autre valeur | 422, `invalid_command` |
+| Vers `fm_radio`, source absente ou en erreur, ou aucun bloc encore reçu | 503, `source_unavailable` |
+| Vers `fm_radio`, débit de la source non accepté | 409, `sample_rate_not_supported`, message « La radio FM demande un débit multiple de 240 000 échantillons par seconde, au moins 1 200 000. » |
+| Vers `fm_radio`, fréquence centrale refusée par la SDR | 422, `setting_refused` ; `message` est celui du pilote, tel quel |
+
+- Le mode vaut pour toutes les pages. Un refus ne change ni le mode, ni la station, ni la bande.
+- Demander le mode déjà actif n'a aucun effet, même sans source.
+- À l'entrée en `fm_radio`, la station est la dernière choisie depuis le démarrage du backend, ou 100 MHz. Le backend place la bande selon AD-17.
+- Le passage à `spectrum` est toujours accepté, même sans source. La bande et le gain restent ceux de la radio.
+- Une absence ou une erreur de la source ne change pas le mode.
+
+### Station FM
+
+`PUT /api/radio/station`, corps `{"frequency_hz": 105500000}`. `frequency_hz` est un entier JSON, de 87 500 000 à 108 000 000 compris. L'arrondi au 0,1 MHz revient à l'interface.
+
+| Cas, dans l'ordre de contrôle | Réponse |
+|---|---|
+| Accepté | 200, avec la station demandée : `{"frequency_hz": …}` |
+| Corps illisible, champ inconnu ou mauvais type | 422, `invalid_command` |
+| Mode `spectrum` | 409, `wrong_mode`, message « Ouvre l'onglet Radio pour choisir une station. » |
+| Hors de la bande FM | 422, `frequency_out_of_range`, message « Une station FM va de 87,5 à 108 MHz. » |
+| Source absente ou en erreur | 503, `source_unavailable` |
+| Fréquence centrale refusée par la SDR | 422, `setting_refused` ; `message` est celui du pilote, tel quel |
+
+- Un refus garde la station et la bande en cours.
+- **Bande (AD-17) :** la fréquence centrale ne change pas si la station en est à 150 kHz au moins et reste à 200 kHz au moins du bord de la bande, bornes comprises. Sinon, elle passe 300 kHz sous la station.
+- En mode `fm_radio`, `PATCH /api/receiver` accepte `gain_db` seul. Un corps valable qui contient `center_frequency_hz` est refusé avec 409, `wrong_mode`, message « En mode radio, choisis une station. » Le gain ne change pas non plus.
+
 ## WebSocket
 
 Adresse : `/ws?page={page}&attempt={attempt}`. `page` est un identifiant tiré au hasard au chargement de la page. `attempt` vaut 0 à la première connexion réussie, puis augmente à chaque reconnexion.
@@ -90,7 +125,8 @@ Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois pa
  "center_frequency_hz": 100000000, "sample_rate_hz": 2400000, "gain_db": 28.0,
  "limits": {"min_center_frequency_hz": 24000000, "max_center_frequency_hz": 1766000000,
             "gains_db": [0.0, 2.0, 4.0]},
- "saturated": false, "lost_samples": 0}
+ "saturated": false, "lost_samples": 0,
+ "mode": "spectrum", "radio": null}
 ```
 
 - `source.error` vaut `null` quand la source fonctionne. Sinon, c'est un objet :
@@ -102,6 +138,16 @@ Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois pa
 - `limits` vient de la source. `gains_db` est croissant et ses pas peuvent être inégaux.
 - `saturated` est vrai quand au moins 1 % des échantillons bruts reçus depuis une seconde sont en butée, sur I ou sur Q. La mesure repart de zéro à chaque réglage.
 - `lost_samples` est le total des échantillons perdus depuis le démarrage de l'application, à la source et dans les files. Il est égal à la somme des `count` de `samples_lost`, à une seconde près. Les échantillons écartés après un réglage n'y comptent pas.
+- `mode` vaut `spectrum` ou `fm_radio`. Il est toujours présent, même sans source.
+- `radio` vaut `null` en mode `spectrum`. En mode `fm_radio`, c'est un objet :
+
+  ```json
+  {"station_frequency_hz": 105500000, "stereo_pilot": true, "rds": {"name": null, "text": null}}
+  ```
+
+  - `station_frequency_hz` est la station active. Elle reste la même pendant une absence ou une erreur, et la radio y reprend seule.
+  - `stereo_pilot` est vrai quand la station diffuse en stéréo. Il est faux après chaque changement de station jusqu'à la détection du signal stéréo, et pendant une absence ou une erreur.
+  - `rds.name` et `rds.text` valent `null` jusqu'à la story 3 de E08.
 - Butée : 0 et 255 en `cu8` ; -32 768 et 32 767 en `ci16_le` ; ±1,0 et au-delà en `cf32_le`.
 
 ### Confirmation (JSON, navigateur vers backend)
@@ -112,6 +158,32 @@ Le navigateur l'envoie dès la réception de chaque ligne. Elle vaut pour toutes
 {"type": "ack", "line_number": 1234}
 ```
 
+### Son (binaire, backend vers navigateur)
+
+Adresse : `/ws/audio`, sans paramètre. Les contrôles de `Host` et d'`Origin` sont ceux de `/ws`. La connexion est acceptée dans tous les modes ; le son n'arrive qu'en mode `fm_radio`, quand la source fonctionne (AD-18).
+
+Un paquet fait 9 608 octets, petit-boutiste, et dure 50 ms.
+
+| Position | Type | Champ |
+|---|---|---|
+| 0 | uint8 | Version du format : 1 |
+| 1 | uint8 | Type de message : 2 |
+| 2 | uint16 | Nombre d'instants `n` : 2 400 |
+| 4 | uint32 | `packet_number`, croissant de 1 en 1 depuis le démarrage du backend |
+| 8 | int16 × 2 × `n` | Gauche et droite entrelacées, à 48 kHz |
+
+- Le backend envoie toujours les deux voies. Elles sont identiques pour une station mono.
+- Un son trop fort est écrêté ; il ne change jamais de signe par débordement.
+- Un saut de `packet_number` signale du son jeté pour ce navigateur.
+- Le navigateur confirme chaque paquet dès sa réception. La confirmation vaut pour tous les paquets précédents :
+
+  ```json
+  {"type": "ack", "packet_number": 1234}
+  ```
+
+- Par navigateur, le backend garde au plus 10 paquets envoyés non confirmés, puis 10 paquets en attente, soit 1 s en tout. Au-delà, il jette le plus ancien des paquets en attente.
+- Un changement de station ou de mode, une absence ou une erreur vident les paquets en attente. Le navigateur peut encore recevoir les paquets déjà envoyés.
+
 ### Délais
 
 | Règle | Valeur |
@@ -119,7 +191,8 @@ Le navigateur l'envoie dès la réception de chaque ligne. Elle vaut pour toutes
 | Lignes non confirmées, au plus | 10, soit 0,5 s |
 | Coupure notée au journal | Aucune nouvelle confirmation depuis plus de 1 s |
 | Liaison déclarée perdue par le navigateur | Aucun message depuis 3 s, ou connexion fermée |
-| Essai de reconnexion | Toutes les secondes, abandonné après 2 s |
+| Essai de reconnexion, de `/ws` et de `/ws/audio` | Toutes les secondes, abandonné après 2 s |
+| Avance du son dans le navigateur | Environ 300 ms ; recalage hors de 100 à 600 ms |
 | Délai de réponse au ping WebSocket d'Uvicorn | 60 s, au lieu de 20 s, pour garder un navigateur bloqué 30 s |
 
 Après un blocage, le navigateur lit d'abord les 10 anciennes lignes au plus déjà parties. Les suivantes datent de moins d'une seconde.
@@ -236,6 +309,18 @@ class Dongle(Protocol):
 - Les pertes s'affichent sous la forme « Échantillons perdus : 1 410 510 », avec une espace fine insécable (U+202F) entre les milliers.
 - Dans le `canvas` du spectrogramme, une fréquence inconnue est un pixel noir (0, 0, 0) ou transparent. Toutes les lignes sont placées selon la bande de la ligne la plus récente.
 - Les textes affichés viennent de la [spec UX](../ux-spectre/EXPERIENCE.md#états).
+
+### Onglet Radio
+
+- Les onglets s'appellent « Spectre » et « Radio ». L'onglet sélectionné suit `mode`.
+- La fréquence affichée est une image (rôle `img`) dont le nom accessible a la forme `98.5 MHz`, avec un point décimal.
+- La station est un champ de texte dont le nom accessible est « Fréquence de la station en MHz ». Il accepte la virgule et le point.
+- Volume est un curseur (rôle `slider`) nommé « Volume », de 0 à 100. Le gain garde les règles de l'onglet Spectre.
+- « Muet » est un bouton dont `aria-pressed` donne l'état. Quand le navigateur bloque le son, ce bouton s'appelle « ▶ Écouter ».
+- Les témoins sont des images (rôle `img`) nommées « STEREO » et « MUET », présentes seulement quand elles sont allumées. Éteints, leurs textes restent dessinés et sont masqués aux aides techniques (`aria-hidden`).
+- Tout le son passe par le `destination` d'un seul `AudioContext`. Muet y met le niveau à zéro sans suspendre le contexte (AD-19).
+- L'onglet Radio ouvre `/ws/audio` quand il s'affiche et le ferme quand il disparaît.
+- Les textes affichés viennent de la [spec UX de la radio](../initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#états).
 
 ### Palette
 

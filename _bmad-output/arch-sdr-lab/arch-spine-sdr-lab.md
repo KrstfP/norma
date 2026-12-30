@@ -5,7 +5,7 @@ label: "Architecture Spine"
 version: 1.0.0
 status: final
 created: "2026-12-25"
-updated: "2026-12-29"
+updated: "2026-12-30"
 sources:
   - ../prd-sdr-lab/prd-sdr-lab.md
   - ../ux-spectre/EXPERIENCE.md
@@ -35,7 +35,7 @@ sources:
 
 Ce document fixe ce que les epics doivent partager. Il s'appuie sur le [PRD](../prd-sdr-lab/prd-sdr-lab.md), la [spec UX](../ux-spectre/EXPERIENCE.md) et le [cadrage](../cadrage/cadrage-sponsor.md). E01 et E02 sont livrés. E08, la radio FM, est le prochain epic ; il a sa [propre architecture](../initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md), avec AD-15 à AD-20.
 
-**Matériel :** un Raspberry Pi 5, attendu le 2026-12-31, remplace le Pi 3 (sponsor, 2026-12-29). Les mesures faites sur le Pi 3 restent citées comme telles. Le débit reste à 2,4 Méch/s.
+**Matériel :** un Raspberry Pi 5 remplace le Pi 3 depuis le 2026-12-30. Les mesures faites sur le Pi 3 restent citées comme telles. Le débit reste à 2,4 Méch/s.
 
 | Exigence du PRD | Effet sur l'architecture |
 |---|---|
@@ -158,7 +158,7 @@ Le frontend n'est pas hexagonal : il isole seulement la réception des données 
 - **Rule:** Le backend calcule `SDRLAB_FFTS_PER_LINE` FFT par ligne affichée. Le défaut est 59, soit 1 180 FFT par seconde : tout le signal à 2,4 Méch/s et 20 lignes par seconde. Aucun code ne suppose cette valeur. La détection de saturation, le compte des pertes et l'enregistrement portent toujours sur tous les échantillons.
 - **Why:** Le Pi 3 prenait 70 % d'un cœur pour traiter tout le signal, sans web ni enregistrement ; le défaut y était limité à 8. Le Pi 5 remplace le Pi 3.
 - **Sur une machine plus lente :** baisser la valeur. Un signal plus court qu'une ligne peut alors ne pas apparaître.
-- **Essai :** le 2026-12-30, sur le Pi 5 avec la clé RTL-SDR à 2,4 Méch/s, 45 s avec une page connectée : 20 lignes par seconde, aucun échantillon perdu, 20 % d'un cœur. Un essai précédent, la clé sur un autre port USB, a échoué : la clé s'est déconnectée du bus au démarrage du tuner, sans sous-tension signalée. Cause non établie.
+- **Essai :** le 2026-12-30, sur le Pi 5 avec la clé RTL-SDR à 2,4 Méch/s, 10 minutes avec une page simulée : 20 lignes par seconde, aucun échantillon perdu, 20,2 % d'un cœur ([rapport](../initiative-sdr-lab/tickets/epic-radio-fm/tickets/spike-le-pi-5-tient-il-la-radio-fm-et-toute-la-fft-result.md)). Un essai précédent, la clé sur un autre port USB, a échoué : la clé s'est déconnectée du bus au démarrage du tuner, sans sous-tension signalée. Cause non établie.
 
 ### AD-12 — Le navigateur confirme les lignes reçues
 
@@ -234,7 +234,7 @@ deploy/
 | Environnement | Source | Exécution |
 |---|---|---|
 | Mac (développement) et CI | Simulée ou fichier | Conteneur, sans USB |
-| Raspberry Pi 5 (Pi 3 jusqu'à son arrivée) | SDR | Un conteneur ARM64, accès au bus USB, disque d'enregistrement monté |
+| Raspberry Pi 5 | SDR | Un conteneur ARM64, accès au bus USB, disque d'enregistrement monté |
 
 - L'image est construite sur le Mac, lui aussi en ARM64, puis copiée sur le Pi.
 - L'image contient le frontend déjà construit, servi par le backend.
@@ -247,7 +247,7 @@ deploy/
 | Contract | Status | Owning epic | Canonical path |
 |---|---|---|---|
 | Configuration, HTTP, WebSocket, journal, source IQ | Approved | E01 | [contrat-interface.md](contrat-interface.md) |
-| Mode, station FM, RDS, son | Proposed ; rejoint le contrat ci-dessus avec la première story de E08 | E08 | [Architecture de la radio FM](../initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md#story-seam-contracts) |
+| Mode, station FM, son | Approved (sponsor, 2026-12-30) | E08 | [contrat-interface.md](contrat-interface.md) |
 
 ## Capability map
 
@@ -276,7 +276,6 @@ deploy/
 | Question | Qui répond | Pour |
 |---|---|---|
 | Le Pi 5 affiche-t-il pendant une heure, SDR et navigateur connectés, avec 1 % de pertes au plus ? Le sponsor a accepté environ 20 minutes sur le Pi 3 | Essai sur le Pi 5 | OKR-3 et OKR-4 |
-| Quelle part d'un cœur prennent la radio FM et 59 FFT par ligne sur le Pi 5 ? | Le sponsor, avec le prototype FM | E08, AD-11 |
 | Le Pi 5 alimente-t-il à la fois la clé et le disque externe ? | Essai avec le disque branché | E03 |
 
 ## Hypothèses
