@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /home/christophe/norma/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/christophe/norma/backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 22 items
+
+tests/acceptance/test_radio_rds.py::test_8_3_api_001_the_station_gives_its_name[stereo] PASSED [  4%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_001_the_station_gives_its_name[mono] PASSED [  9%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_002_a_new_text_replaces_the_whole_former_one[True] PASSED [ 13%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_002_a_new_text_replaces_the_whole_former_one[False] PASSED [ 18%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_003_the_text_stops_at_its_end[  Caf\xe9 cr\xe8me, \xe7a va \xeatre pr\xeat \xe0 midi\rxyz-Caf\xe9 cr\xe8me, \xe7a va \xeatre pr\xeat \xe0 midi] PASSED [ 22%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_003_the_text_stops_at_its_end[Midi pile\r-Midi pile] PASSED [ 27%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_003_the_text_stops_at_its_end[A\x01B-A B] PASSED [ 31%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_003_the_text_stops_at_its_end[Bonjour\r-Bonjour] PASSED [ 36%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_004_an_empty_name_and_an_empty_text_show_nothing PASSED [ 40%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_005_the_other_version_of_the_groups PASSED [ 45%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_006_a_moving_name_is_never_cut PASSED [ 50%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_007_blocks_with_errors_give_no_wrong_character PASSED [ 54%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_008_wrong_characters_with_a_right_check_are_not_shown PASSED [ 59%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_009_a_bad_reception_never_clears_the_name_and_the_text PASSED [ 63%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_010_a_new_station_clears_the_name_and_the_text[99000000] PASSED [ 68%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_010_a_new_station_clears_the_name_and_the_text[105500000] PASSED [ 72%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_011_noise_is_not_a_name PASSED [ 77%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_012_the_same_station_and_another_gain_keep_the_name PASSED [ 81%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_013_the_name_is_received_again_after_the_spectrum PASSED [ 86%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_014_a_failure_clears_the_name_until_it_is_received_again[unplug] PASSED [ 90%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_014_a_failure_clears_the_name_until_it_is_received_again[fail <LIBUSB_ERROR_PIPE (-9)>: "Pipe error" \xe9 & 100 %] PASSED [ 95%]
+tests/acceptance/test_radio_rds.py::test_8_3_api_015_errors_during_a_change_never_mix_the_old_and_the_new PASSED [100%]
+
+============================= slowest 5 durations ==============================
+38.84s call     tests/acceptance/test_radio_rds.py::test_8_3_api_009_a_bad_reception_never_clears_the_name_and_the_text
+28.52s call     tests/acceptance/test_radio_rds.py::test_8_3_api_015_errors_during_a_change_never_mix_the_old_and_the_new
+27.09s call     tests/acceptance/test_radio_rds.py::test_8_3_api_008_wrong_characters_with_a_right_check_are_not_shown
+22.17s call     tests/acceptance/test_radio_rds.py::test_8_3_api_007_blocks_with_errors_give_no_wrong_character
+21.85s call     tests/acceptance/test_radio_rds.py::test_8_3_api_002_a_new_text_replaces_the_whole_former_one[True]
+======================== 22 passed in 283.60s (0:04:43) ========================
+exit code: 0
