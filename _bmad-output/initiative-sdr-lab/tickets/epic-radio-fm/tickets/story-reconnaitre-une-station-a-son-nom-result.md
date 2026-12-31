@@ -11,7 +11,7 @@ baseline_revision: "8713c0c6e8b6a86f003991958baf908874049668"
 
 Le backend décode le RDS de la station écoutée. L'afficheur montre son nom et son texte, ou « En attente du nom de la station… ».
 
-Le code est construit, mais **la story n'est pas entièrement vérifiée** : restent la validation de Tess, la confirmation de l'affichage par le sponsor, le carnet et l'heure d'essai.
+Le code est construit, mais **la story n'est pas entièrement vérifiée** : restent la validation de Tess, le carnet et l'heure d'essai.
 
 ## Décisions du sponsor, 2026-12-31
 
@@ -31,8 +31,8 @@ Exécutions du 2026-12-31 sur le Pi 5, sur le code final. Les tests de Tess sont
 
 | ID | Implementation (file:line) | Executed Test / Command | Observed Result |
 |---|---|---|---|
-| E08-REQ-29 | `core/domain/rds.py:202`, `StationDisplay.tsx:95` | 8.3-API-001, 005, 006, 007, 008, 009, 015 ; 8.3-E2E-001 | Réussi. Vraie clé : voir plus bas. Affichage confirmé par le sponsor : NOT VERIFIED |
-| E08-REQ-30 | `core/domain/rds.py:137`, `StationDisplay.tsx:105` | 8.3-API-002, 003, 004, 005, 007, 008, 009, 015 ; 8.3-E2E-001, 002 | Réussi. Vraie clé : voir plus bas. Affichage confirmé par le sponsor : NOT VERIFIED |
+| E08-REQ-29 | `core/domain/rds.py:202`, `StationDisplay.tsx:95` | 8.3-API-001, 005, 006, 007, 008, 009, 015 ; 8.3-E2E-001 | Réussi. Vraies stations : confirmé par le sponsor, voir plus bas |
+| E08-REQ-30 | `core/domain/rds.py:137`, `StationDisplay.tsx:105` | 8.3-API-002, 003, 004, 005, 007, 008, 009, 015 ; 8.3-E2E-001, 002 | Réussi. Vraies stations : confirmé par le sponsor, voir plus bas |
 | E08-REQ-31 | `core/usecases/play_radio.py:39` | 8.3-API-010, 012, 013 ; 8.3-E2E-003 | Réussi |
 | E08-REQ-32 | `StationDisplay.tsx:95` | 8.3-API-010, 011 ; 8.3-E2E-004 | Réussi : 30 s sans trou dans le son |
 | E08-REQ-33 (OKR-2) | Carnet du sponsor | Relecture du carnet | NOT VERIFIED |
@@ -58,6 +58,8 @@ Relevé dans l'état du backend le 2026-12-31, avec la vraie clé et un gain de 
 | 103,9 MHz | NRJ | « NRJ :  Hit Music Only ! », puis « NRJ :  BEBE REXHA  - New Religion » |
 | 90,8 MHz | CAROLINE | « RADIO CAROLINE - La Radio de Bretagne ! 90.8 » |
 
+Le sponsor a confirmé le 2026-12-31 que le nom et le texte s'affichent dans son navigateur : Alouette à 91,6 MHz et Caroline à 90,8 MHz.
+
 ## Review
 
 Niveau `medium`, par un relecteur indépendant en lecture seule. Un défaut confirmé et corrigé ; aucune remarque rejetée.
@@ -82,6 +84,6 @@ Simulation de deux noms alternés, envoyés 2, 3 et 4 fois, 4 000 changements pa
 ## Reste à faire
 
 - **Tess :** retirer les marqueurs `skip`, puis valider. Tant qu'ils sont là, la CI saute ces 30 tests.
-- **Sponsor, sur le Pi 5 :** confirmer l'affichage d'une station connue, la noter au carnet, heure d'essai avec 59 FFT par ligne. Au-delà de 1 % de pertes, refaire avec 8, puis demander l'avis de Winston.
+- **Sponsor, sur le Pi 5 :** noter une station au carnet (fréquence, nom, type, gain), heure d'essai avec 59 FFT par ligne. Au-delà de 1 % de pertes, refaire avec 8, puis demander l'avis de Winston.
 - **À surveiller sur une vraie station :** un texte court envoyé sans marque de fin ne s'affichera jamais. La norme impose cette marque.
 - **Otto :** environ 7 minutes de plus pour le job `acceptance`, limité à 15.
