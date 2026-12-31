@@ -74,11 +74,13 @@ interface StationDisplayProps {
   refusal: string | null;
   /** Why the radio does not play, in place of the name and of the text. */
   problem: ReactNode;
+  /** What comes below the text. */
+  children: ReactNode;
 }
 
 /** The front of a car radio. */
 export function StationDisplay(props: StationDisplayProps) {
-  const { frequencyHz, stereo, muted, name, text, refusal, problem } = props;
+  const { frequencyHz, stereo, muted, name, text, refusal, problem, children } = props;
   return (
     <div className="min-w-0 bg-[repeating-linear-gradient(0deg,#0000_0_2px,#5ff2d206_2px_3px)] px-7.5 py-6 text-display-lit">
       <div className="flex items-end gap-4">
@@ -113,6 +115,7 @@ export function StationDisplay(props: StationDisplayProps) {
           </>
         )}
       </div>
+      {children}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { type Pointer, readSignal } from "./reading";
 
 const HISTORY_LINES = 600; // 30 seconds
 
-/** The curve, the spectrogram and the reading under the mouse, drawn outside of React (AD-10). */
+/** The curve, the spectrograms and the reading under the mouse, drawn outside of React (AD-10). */
 export class SignalPlot {
   /** Newest first. */
   private history: SpectrumLine[] = [];
@@ -14,6 +14,8 @@ export class SignalPlot {
   private colorOfLevel: Uint32Array;
   private readonly curve: HTMLCanvasElement;
   private readonly spectrogram: HTMLCanvasElement;
+  /** Every place that shows the history, the one above included. */
+  private readonly spectrograms = new Set<HTMLCanvasElement>();
   private readonly reading: HTMLElement;
 
   constructor(
@@ -26,7 +28,15 @@ export class SignalPlot {
     this.spectrogram = spectrogram;
     this.reading = reading;
     this.colorOfLevel = levelColors(palette);
-    spectrogram.height = HISTORY_LINES;
+    this.addSpectrogram(spectrogram);
+  }
+
+  /** Show the history there too, until the returned function is called. */
+  addSpectrogram(canvas: HTMLCanvasElement): () => void {
+    canvas.height = HISTORY_LINES;
+    this.spectrograms.add(canvas);
+    if (this.history.length) drawHistory(canvas, this.history, this.colorOfLevel);
+    return () => this.spectrograms.delete(canvas);
   }
 
   addLine(line: SpectrumLine): void {
@@ -37,8 +47,9 @@ export class SignalPlot {
       previous?.centerFrequencyHz === line.centerFrequencyHz &&
       previous.sampleRateHz === line.sampleRateHz &&
       previous.levels.length === line.levels.length;
-    if (sameBand) drawSpectrogramLine(this.spectrogram, line, this.colorOfLevel);
-    else drawHistory(this.spectrogram, this.history, this.colorOfLevel);
+    if (sameBand) {
+      for (const canvas of this.spectrograms) drawSpectrogramLine(canvas, line, this.colorOfLevel);
+    } else this.drawSpectrograms();
     this.place();
     this.read();
   }
@@ -46,7 +57,7 @@ export class SignalPlot {
   /** Forget every line: the next one starts a new picture. */
   clear(): void {
     this.history = [];
-    for (const canvas of [this.curve, this.spectrogram]) {
+    for (const canvas of [this.curve, ...this.spectrograms]) {
       const context = canvas.getContext("2d")!;
       context.resetTransform();
       context.clearRect(0, 0, canvas.width, canvas.height);
@@ -57,7 +68,7 @@ export class SignalPlot {
   /** Colour every line again. The levels are kept, so nothing is lost. */
   setPalette(palette: Palette): void {
     this.colorOfLevel = levelColors(palette);
-    if (this.history.length) drawHistory(this.spectrogram, this.history, this.colorOfLevel);
+    if (this.history.length) this.drawSpectrograms();
   }
 
   /** Read the signal there from now on, or stop reading for null. */
@@ -70,6 +81,10 @@ export class SignalPlot {
   centerOn(frequencyHz: number | null): void {
     this.centerHz = frequencyHz;
     this.place();
+  }
+
+  private drawSpectrograms(): void {
+    for (const canvas of this.spectrograms) drawHistory(canvas, this.history, this.colorOfLevel);
   }
 
   private read(): void {

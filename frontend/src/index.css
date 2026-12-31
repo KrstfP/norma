@@ -23,6 +23,9 @@
   --display-lit: #5ff2d2;
   --display-unlit: #5ff2d212;
   --display-text: #a3f7e4;
+  --display-label: #7fb8ab;
+  --display-band: #5ff2d226;
+  --display-pointer: #ffb347;
   --display-control: #111716;
   --display-on-lit: #03201a;
 }
@@ -41,6 +44,9 @@
   --color-display-lit: var(--display-lit);
   --color-display-unlit: var(--display-unlit);
   --color-display-text: var(--display-text);
+  --color-display-label: var(--display-label);
+  --color-display-band: var(--display-band);
+  --color-display-pointer: var(--display-pointer);
   --color-display-control: var(--display-control);
   --color-display-on-lit: var(--display-on-lit);
 }

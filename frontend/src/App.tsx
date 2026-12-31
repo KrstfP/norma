@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/Banner";
 import { RadioView } from "@/components/RadioView";
 import { SourceProblem } from "@/components/Reception";
@@ -59,6 +59,11 @@ export function App() {
         // The signal is drawn outside of React (AD-10).
         onLine: (line) => view.current!.addLine(line),
       }),
+    [],
+  );
+
+  const showSpectrogram = useCallback(
+    (canvas: HTMLCanvasElement) => view.current!.addSpectrogram(canvas),
     [],
   );
 
@@ -192,7 +197,10 @@ export function App() {
           </div>
         </div>
       </TabsContent>
-      <TabsContent value="fm_radio" className="border-t">
+      <TabsContent
+        value="fm_radio"
+        className="flex min-h-0 flex-col overflow-auto border-t data-[state=inactive]:hidden"
+      >
         {radio && (
           <>
             {alerts}
@@ -205,6 +213,7 @@ export function App() {
               refusal={stationRefusal}
               wantedStationHz={station.wanted}
               wantedGainDb={gain.wanted}
+              spectrogramRef={showSpectrogram}
               onStation={(hz) => void station.request(roundStation(hz))}
               onGain={gain.request}
             />
