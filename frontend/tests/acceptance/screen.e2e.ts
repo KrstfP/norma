@@ -150,9 +150,9 @@ test("1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until it su
   await expect(page.getByText(LOST_MESSAGE)).toBeHidden();
 });
 
-test("1.1-COMP-005 [P2] story limits: Spectre is the only tab", async ({ page }) => {
+test("8.2-COMP-001 [P2] story limits: Spectre and Radio are the only tabs", async ({ page }) => {
   await MockBackend.start(page);
-  await expect(page.getByRole("tab")).toHaveText(["Spectre"]);
+  await expect(page.getByRole("tab")).toHaveText(["Spectre", "Radio"]);
 });
 
 test("1.1-COMP-006 [P2] frequency and gain show the state of the backend, and REC is absent", async ({

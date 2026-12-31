@@ -5,6 +5,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import replace
+from typing import Protocol
 
 from ..domain import IqBlock, LineBuilder, SaturationMeter, SourceFailure, SpectrumLine
 from ..ports import IqSource, Journal, SourceAbsent
@@ -12,6 +13,18 @@ from ..ports import IqSource, Journal, SourceAbsent
 QUEUE_BLOCKS = 32  # 0.9 s of samples at 2.4 MS/s
 LOSS_REPORT_INTERVAL_S = 1.0
 RETRY_INTERVAL_S = 1.0
+
+
+class SignalListener(Protocol):
+    """Gets the same blocks as the spectrum. A reception ends with each failure of the source."""
+
+    def add(self, reception: int, block: IqBlock) -> None:
+        """Called from the computing thread. A late one drops samples."""
+        ...
+
+    def interrupt(self, reception: int) -> None:
+        """The source fails. The next blocks will belong to this reception."""
+        ...
 
 
 class SpectrumObserver:
@@ -33,6 +46,7 @@ class SpectrumObserver:
         publish: Callable[[SpectrumLine, bool, int], None],
         publish_failure: Callable[[SourceFailure, int], None],
         on_crash: Callable[[], None],
+        listener: SignalListener | None = None,
     ) -> None:
         self.failure: SourceFailure | None = None  # until the first samples that follow it
         self._source = source
@@ -42,6 +56,7 @@ class SpectrumObserver:
         self._publish = publish
         self._publish_failure = publish_failure
         self._on_crash = on_crash
+        self._listener = listener
         self._losses = _LossReport(journal)
         # Each block comes with the reception it belongs to: a failure starts a new one.
         self._blocks: queue.Queue[tuple[int, IqBlock, float]] = queue.Queue(QUEUE_BLOCKS)
@@ -90,6 +105,8 @@ class SpectrumObserver:
         with self._publishing:
             self._reception += 1
             self.failure = failure
+            if self._listener:
+                self._listener.interrupt(self._reception)
             self._publish_failure(failure, self._losses.total)
         event = "source_absent" if failure.absent else "source_failed"
         self._journal.write(event, message=failure.message)
@@ -145,6 +162,8 @@ class SpectrumObserver:
                 with self._publishing:
                     if reception == self._reception:
                         self._publish(line, saturated, self._losses.total)
+            if self._listener:
+                self._listener.add(reception, block)
 
 
 class _LossReport:

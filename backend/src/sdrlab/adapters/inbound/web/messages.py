@@ -6,11 +6,13 @@ from dataclasses import asdict
 
 import numpy as np
 
-from ....core.domain import ReceiverLimits, SourceFailure, SpectrumLine
+from ....core.domain import Mode, RadioState, ReceiverLimits, SourceFailure, SpectrumLine
 
 _HEADER = struct.Struct("<BBHIddIf")
 _FORMAT_VERSION = 1
 _SPECTRUM_LINE = 1
+_SOUND_HEADER = struct.Struct("<BBHI")
+_SOUND = 2
 
 
 def encode_line(line: SpectrumLine) -> bytes:
@@ -28,6 +30,11 @@ def encode_line(line: SpectrumLine) -> bytes:
     return header + levels.tobytes()
 
 
+def encode_sound(number: int, samples: np.ndarray) -> bytes:
+    """`samples` are little-endian int16, one row for each instant: left, then right."""
+    return _SOUND_HEADER.pack(_FORMAT_VERSION, _SOUND, len(samples), number) + samples.tobytes()
+
+
 def encode_state(
     source_kind: str,
     failure: SourceFailure | None,
@@ -36,8 +43,12 @@ def encode_state(
     line: SpectrumLine | None,
     saturated: bool,
     lost_samples: int,
+    radio: RadioState | None,
 ) -> str:
-    """`line` is the last one, and `limits` come with it: both are None before the first line."""
+    """`line` is the last one, and `limits` come with it: both are None before the first line.
+
+    `radio` is None in spectrum mode.
+    """
     error = failure and {
         "code": "absent" if failure.absent else "failed",
         "message": failure.message,
@@ -53,17 +64,24 @@ def encode_state(
             "limits": limits and asdict(limits),
             "saturated": saturated,
             "lost_samples": lost_samples,
+            "mode": Mode.FM_RADIO if radio else Mode.SPECTRUM,
+            "radio": radio
+            and {
+                "station_frequency_hz": radio.station_hz,
+                "stereo_pilot": radio.stereo,
+                "rds": {"name": None, "text": None},
+            },
         }
     )
 
 
-def decode_ack(text: str) -> int | None:
-    """Return the confirmed line number, or None for any other message."""
+def decode_ack(text: str, field: str = "line_number") -> int | None:
+    """Return the confirmed number, or None for any other message."""
     try:
         message = json.loads(text)
     except ValueError:
         return None
     if not isinstance(message, dict) or message.get("type") != "ack":
         return None
-    number = message.get("line_number")
+    number = message.get(field)
     return number if type(number) is int else None

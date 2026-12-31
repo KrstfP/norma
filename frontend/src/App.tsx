@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/Banner";
+import { RadioView } from "@/components/RadioView";
+import { SourceProblem } from "@/components/Reception";
 import { SignalView, type SignalViewHandle } from "@/components/SignalView";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { type ReceiverCommand, sendCommand } from "@/signal/commands";
+import { useRadioSound } from "@/radio/useRadioSound";
+import {
+  changeMode,
+  chooseStation,
+  type ReceiverCommand,
+  roundStation,
+  sendCommand,
+} from "@/signal/commands";
 import { type LinkStatus, openLink } from "@/signal/link";
-import type { BackendState, SourceError } from "@/signal/messages";
+import type { BackendState, Mode } from "@/signal/messages";
 import { loadPalette, type Palette, savePalette } from "@/signal/palettes";
 import { useSetting } from "@/signal/useSetting";
 
@@ -14,19 +23,6 @@ const STATUS_MESSAGES: Record<LinkStatus, string | null> = {
   lost: "Connexion au Raspberry Pi perdue. Nouvelle tentative…",
 };
 
-/** Why there is no picture. The message of a receiver that does not work is shown as it is. */
-function SourceProblem({ error }: { error: SourceError }) {
-  if (error.code !== "absent") return <p>{error.message}</p>;
-  return (
-    <>
-      <p>SDR not found</p>
-      <p className="text-base text-muted-foreground">
-        Vérifie que la clé est branchée au Raspberry Pi.
-      </p>
-    </>
-  );
-}
-
 /** The other refusals come from a mistake of the interface: the user can do nothing about them. */
 const EXPLAINED_REFUSALS = new Set<string | undefined>(["frequency_out_of_range", "setting_refused"]);
 
@@ -34,6 +30,9 @@ export function App() {
   const [status, setStatus] = useState<LinkStatus>("connecting");
   const [state, setState] = useState<BackendState | null>(null);
   const [refusal, setRefusal] = useState<{ message: string; acceptedHz: number | null } | null>(null);
+  const [modeRefusal, setModeRefusal] = useState<{ message: string; failing: boolean } | null>(null);
+  const [stationRefusal, setStationRefusal] = useState<string | null>(null);
+  const [shownStationHz, setShownStationHz] = useState<number | undefined>();
   const [shownHz, setShownHz] = useState<number | undefined>();
   const [palette, setPalette] = useState(loadPalette);
   const acceptedHz = useRef<number | null>(null);
@@ -43,6 +42,9 @@ export function App() {
   const receiver = state?.limits ? state : null;
   const linked = status === "live";
   const live = linked && !error;
+  const mode = state?.mode ?? "spectrum";
+  const radio = state?.radio ?? null;
+  const sound = useRadioSound(linked ? radio : null, error !== null);
 
   useEffect(
     () =>
@@ -66,14 +68,28 @@ export function App() {
     // A refusal is explained until the next accepted setting or change of band, even from another page. The receiver
     // may still be on its way to a band accepted before the refusal: that one does not count.
     if (refusal && centerHz !== refusal.acceptedHz) setRefusal(null);
+    setModeRefusal(null);
   }
   // It is about settings that the receiver takes back on its return.
   if (refusal && error) setRefusal(null);
+  if (stationRefusal && error) setStationRefusal(null);
+  const stationHz = radio?.station_frequency_hz;
+  if (stationHz !== shownStationHz) {
+    setShownStationHz(stationHz);
+    setStationRefusal(null);
+  }
+  // It also ends when the radio plays, and when the receiver fails or returns.
+  if (modeRefusal && (radio || modeRefusal.failing !== (error !== null))) setModeRefusal(null);
+  const forgetRefusals = () => {
+    setRefusal(null);
+    setModeRefusal(null);
+    setStationRefusal(null);
+  };
   const send = async (command: ReceiverCommand) => {
     const answer = await sendCommand(command);
     if (answer.accepted) {
       acceptedHz.current = command.center_frequency_hz ?? acceptedHz.current;
-      setRefusal(null);
+      forgetRefusals();
     } else if (answer.message && EXPLAINED_REFUSALS.has(answer.code))
       setRefusal({ message: answer.message, acceptedHz: acceptedHz.current });
     return answer.accepted;
@@ -81,38 +97,77 @@ export function App() {
   const frequency = useSetting(centerHz, (hz) => send({ center_frequency_hz: hz }));
   const gain = useSetting(receiver?.gain_db, (db) => send({ gain_db: db }));
 
+  const station = useSetting(stationHz, async (hz) => {
+    const answer = await chooseStation(hz);
+    if (answer.accepted) forgetRefusals();
+    else setStationRefusal(answer.message ?? null);
+    return answer.accepted;
+  });
+
+  const openTab = async (wanted: Mode) => {
+    // During the click, or the browser would block the sound.
+    if (wanted === "fm_radio") sound.unlock();
+    const answer = await changeMode(wanted);
+    if (answer.accepted) forgetRefusals();
+    else setModeRefusal(answer.message ? { message: answer.message, failing: error !== null } : null);
+  };
+
   const choosePalette = (chosen: Palette) => {
     setPalette(chosen);
     savePalette(chosen);
   };
 
   const message = STATUS_MESSAGES[status] ?? (error && <SourceProblem error={error} />);
+  const alerts = (
+    <>
+      {live && receiver?.saturated && (
+        <p role="alert" className="bg-red-900 px-3 py-1.5 text-sm text-red-50">
+          Saturation : baisse le gain. Certains signaux affichés peuvent être faux.
+        </p>
+      )}
+      {live && refusal && (
+        <p role="alert" className="bg-amber-900 px-3 py-1.5 text-sm text-amber-50">
+          {refusal.message}
+        </p>
+      )}
+    </>
+  );
   return (
-    <Tabs defaultValue="spectrum" className="h-screen gap-0">
+    // Every page shows the active mode (AD-16). Moving through the tabs with the keyboard must not change it.
+    <Tabs
+      value={mode}
+      activationMode="manual"
+      onValueChange={(value) => void openTab(value as Mode)}
+      className="h-screen gap-0"
+    >
       <TabsList variant="line" className="m-2">
         <TabsTrigger value="spectrum">Spectre</TabsTrigger>
+        <TabsTrigger value="fm_radio">Radio</TabsTrigger>
       </TabsList>
-      <TabsContent value="spectrum" className="flex min-h-0 flex-col border-t">
-        <Banner
-          receiver={receiver}
-          live={live}
-          wantedFrequencyHz={frequency.wanted}
-          wantedGainDb={gain.wanted}
-          onFrequency={frequency.request}
-          onGain={gain.request}
-          palette={palette}
-          onPalette={choosePalette}
-        />
-        {live && receiver?.saturated && (
-          <p role="alert" className="bg-red-900 px-3 py-1.5 text-sm text-red-50">
-            Saturation : baisse le gain. Certains signaux affichés peuvent être faux.
-          </p>
+      {linked && modeRefusal && (
+        <p role="alert" className="bg-amber-900 px-3 py-1.5 text-sm text-amber-50">
+          {modeRefusal.message}
+        </p>
+      )}
+      {/* It stays in the page behind the radio, and keeps its picture. */}
+      <TabsContent
+        value="spectrum"
+        forceMount
+        className="flex min-h-0 flex-col border-t data-[state=inactive]:hidden"
+      >
+        {radio === null && (
+          <Banner
+            receiver={receiver}
+            live={live}
+            wantedFrequencyHz={frequency.wanted}
+            wantedGainDb={gain.wanted}
+            onFrequency={frequency.request}
+            onGain={gain.request}
+            palette={palette}
+            onPalette={choosePalette}
+          />
         )}
-        {live && refusal && (
-          <p role="alert" className="bg-amber-900 px-3 py-1.5 text-sm text-amber-50">
-            {refusal.message}
-          </p>
-        )}
+        {radio === null && alerts}
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div className={`flex min-h-0 flex-1 flex-col ${linked && error ? "invisible" : ""}`}>
             <SignalView
@@ -133,9 +188,27 @@ export function App() {
                 : undefined
             }
           >
-            {message}
+            {radio === null && message}
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="fm_radio" className="border-t">
+        {radio && (
+          <>
+            {alerts}
+            <RadioView
+              radio={radio}
+              receiver={receiver}
+              live={live}
+              sound={sound}
+              message={message ?? stationRefusal}
+              wantedStationHz={station.wanted}
+              wantedGainDb={gain.wanted}
+              onStation={(hz) => void station.request(roundStation(hz))}
+              onGain={gain.request}
+            />
+          </>
+        )}
       </TabsContent>
     </Tabs>
   );

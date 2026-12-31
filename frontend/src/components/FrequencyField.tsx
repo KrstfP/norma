@@ -6,12 +6,17 @@ interface FrequencyFieldProps {
   /** Frequency to show while nothing is being typed. */
   frequencyHz: number | undefined;
   disabled: boolean;
+  label: string;
+  /** Accessible name, when the label does not say enough. */
+  name?: string;
+  digits: number;
   onRequest(frequencyHz: number): void;
 }
 
-export function FrequencyField({ frequencyHz, disabled, onRequest }: FrequencyFieldProps) {
+export function FrequencyField(props: FrequencyFieldProps) {
+  const { frequencyHz, disabled, label, name, digits, onRequest } = props;
   const [typed, setTyped] = useState<string | null>(null);
-  const shown = frequencyHz === undefined ? "" : (frequencyHz / 1e6).toFixed(3);
+  const shown = frequencyHz === undefined ? "" : (frequencyHz / 1e6).toFixed(digits);
   return (
     <form
       onSubmit={(event) => {
@@ -22,9 +27,10 @@ export function FrequencyField({ frequencyHz, disabled, onRequest }: FrequencyFi
       }}
     >
       <label className="flex items-center gap-2">
-        Fréquence
+        {label}
         <Input
           className="w-24 tabular-nums"
+          aria-label={name}
           inputMode="decimal"
           autoComplete="off"
           disabled={disabled}

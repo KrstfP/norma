@@ -3,21 +3,23 @@
 import asyncio
 import os
 import signal
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 from fastapi import FastAPI
 
-from ..adapters.inbound.web import Displays, create_web_app
+from ..adapters.inbound.web import Displays, SoundSender, create_web_app
 from ..adapters.outbound.journal import JsonJournal
 from ..adapters.outbound.rtlsdr import RtlSdrSource
 from ..adapters.outbound.simulated import SimulatedSource
-from ..core.domain import SourceFailure, SpectrumLine
+from ..core.domain import RadioState, SourceFailure, SpectrumLine
 from ..core.ports import IqSource
 from ..core.usecases.follow_displays import DisplayFollower
 from ..core.usecases.observe_spectrum import SpectrumObserver
+from ..core.usecases.play_radio import RadioPlayer
 from ..core.usecases.tune_receiver import ReceiverTuner
 
 
@@ -63,18 +65,29 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
     source = source or _create_source(settings)
     journal = JsonJournal()
     displays = Displays(source, DisplayFollower(journal))
+    sound = SoundSender()
+
+    def in_loop(work: Callable[..., None], *args: object) -> None:
+        with suppress(RuntimeError):  # the loop closes before the last line at shutdown
+            app.state.loop.call_soon_threadsafe(work, *args)
+
+    def publish_radio(state: RadioState | None) -> None:
+        in_loop(displays.publish_radio, state)
+
+    def publish_sound(number: int, samples: np.ndarray) -> None:
+        in_loop(sound.publish, number, samples)
+
+    radio = RadioPlayer(publish_radio, publish_sound, lambda: in_loop(sound.forget_waiting))
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        loop = asyncio.get_running_loop()
+        app.state.loop = asyncio.get_running_loop()
 
         def publish(line: SpectrumLine, saturated: bool, lost_samples: int) -> None:
-            with suppress(RuntimeError):  # the loop closes before the last line at shutdown
-                loop.call_soon_threadsafe(displays.publish, line, saturated, lost_samples)
+            in_loop(displays.publish, line, saturated, lost_samples)
 
         def publish_failure(failure: SourceFailure, lost_samples: int) -> None:
-            with suppress(RuntimeError):
-                loop.call_soon_threadsafe(displays.publish_failure, failure, lost_samples)
+            in_loop(displays.publish_failure, failure, lost_samples)
 
         def stop_process() -> None:
             # A bug, not a failure of the receiver: let the container restart (AD-1).
@@ -82,7 +95,13 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
             os.kill(os.getpid(), signal.SIGTERM)
 
         observer = app.state.observer = SpectrumObserver(
-            source, journal, settings.ffts_per_line, publish, publish_failure, stop_process
+            source,
+            journal,
+            settings.ffts_per_line,
+            publish,
+            publish_failure,
+            stop_process,
+            radio,
         )
         journal.write("app_started", source=source.kind)
         observer.start()
@@ -95,7 +114,8 @@ def create_app(settings: Settings, source: IqSource | None = None) -> FastAPI:
 
     app = create_web_app(
         displays,
-        ReceiverTuner(source, lambda: app.state.observer.failure is None),
+        sound,
+        ReceiverTuner(source, lambda: app.state.observer.failure is None, radio),
         source,
         settings.allowed_hosts,
         settings.static_dir,

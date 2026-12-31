@@ -26,6 +26,11 @@ HEADER = struct.Struct("<BBHIddIf")
 POINTS = 2048
 LINE_BYTES = HEADER.size + POINTS
 LINES_PER_SECOND = 20
+AUDIO_HZ = 48_000
+AUDIO_HEADER = struct.Struct("<BBHI")
+AUDIO_INSTANTS = 2_400
+AUDIO_BYTES = AUDIO_HEADER.size + 4 * AUDIO_INSTANTS
+PACKETS_PER_SECOND = AUDIO_HZ // AUDIO_INSTANTS
 START_TIMEOUT_S = 15
 
 
@@ -56,6 +61,25 @@ def parse_line(message: bytes) -> Line:
     return Line(number, time_ms / 1000, center, rate, gain, levels, received_s)
 
 
+@dataclass(frozen=True)
+class Packet:
+    """50 ms of sound: one column on the left, one on the right, where 1.0 is full scale."""
+
+    number: int
+    sound: np.ndarray
+    received_s: float  # monotonic
+
+
+def parse_packet(message: bytes) -> Packet:
+    received_s = time.monotonic()
+    assert isinstance(message, bytes), f"/ws/audio only carries sound: {message!r}"
+    assert len(message) == AUDIO_BYTES
+    version, kind, instants, number = AUDIO_HEADER.unpack_from(message)
+    assert (version, kind, instants) == (1, 2, AUDIO_INSTANTS)
+    sound = np.frombuffer(message, "<i2", offset=AUDIO_HEADER.size).reshape(-1, 2) / 32768
+    return Packet(number, sound, received_s)
+
+
 def parse_utc(text: str) -> float:
     """Return the POSIX time of a journal timestamp, which must be ISO 8601 in UTC."""
     assert text.endswith("Z"), f"not a UTC timestamp: {text}"
@@ -68,6 +92,7 @@ class SdrLab:
     """An SDR Lab process on a free port, observed through its network interface and its stdout.
 
     With `test_source`, the application runs on the scripted source of serve_with_test_source.py.
+    With `test_station`, it receives the FM station of serve_with_test_station.py.
     With `test_dongle`, it runs on the simulated RTL-SDR driver of serve_with_test_dongle.py, which
     first runs `dongle_command`.
     """
@@ -76,6 +101,7 @@ class SdrLab:
         self,
         *,
         test_source: bool = False,
+        test_station: bool = False,
         test_dongle: bool = False,
         dongle_command: str | None = None,
         extra_host: str | None = None,
@@ -88,6 +114,8 @@ class SdrLab:
         self._script = None
         if test_source:
             self._script = "serve_with_test_source.py"
+        elif test_station:
+            self._script = "serve_with_test_station.py"
         elif test_dongle:
             self._script = "serve_with_test_dongle.py"
         self._sample_rate_hz = sample_rate_hz
@@ -209,6 +237,22 @@ class SdrLab:
         status, answer = self.request("/api/receiver", method="PATCH", body=data, **headers)
         return status, json.loads(answer)
 
+    def put(self, path: str, body: dict | bytes) -> tuple[int, dict]:
+        """Send one PUT command, as the page does. Return the status and the JSON answer."""
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        origin = f"http://{self.host}"
+        status, answer = self.request(path, method="PUT", body=data, origin=origin)
+        try:
+            return status, json.loads(answer)
+        except ValueError:
+            raise AssertionError(f"PUT {path}: {status}, not JSON: {answer[:200]!r}") from None
+
+    def set_mode(self, mode: str) -> tuple[int, dict]:
+        return self.put("/api/mode", {"mode": mode})
+
+    def set_station(self, frequency_hz: object) -> tuple[int, dict]:
+        return self.put("/api/radio/station", {"frequency_hz": frequency_hz})
+
     def journal(self, event: str | None = None, page: str | None = None) -> list[dict]:
         """Return the journal entries. Every stdout line must be a JSON object."""
         entries = [json.loads(line) for line in self._stdout.read_text().splitlines()]
@@ -294,3 +338,50 @@ class Display:
     def cut(self) -> None:
         """Break the connection without a WebSocket close code."""
         self._socket.socket.shutdown(socket.SHUT_RDWR)
+
+
+class Listener:
+    """The sound connection of a browser page: it acknowledges each packet when it reads it."""
+
+    def __init__(self, app: SdrLab) -> None:
+        self._connection = connect(
+            f"ws://{app.host}/ws/audio",
+            origin=f"http://{app.host}",
+            ping_interval=None,
+            close_timeout=1,
+            proxy=None,
+        )
+
+    def __enter__(self) -> "Listener":
+        self._socket = self._connection.__enter__()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._connection.__exit__(*exc)
+
+    def read(self, *, seconds: float, count: int | None = None) -> list[Packet]:
+        """Read for `seconds`, or until `count` packets have arrived."""
+        packets: list[Packet] = []
+        deadline = time.monotonic() + seconds
+        while (count is None or len(packets) < count) and time.monotonic() < deadline:
+            try:
+                message = self._socket.recv(timeout=max(0, deadline - time.monotonic()))
+            except TimeoutError:
+                break
+            packets.append(parse_packet(message))
+            ack = {"type": "ack", "packet_number": packets[-1].number}
+            self._socket.send(json.dumps(ack))
+        return packets
+
+
+def tone_dbfs(packets: list[Packet], frequency_hz: int) -> np.ndarray:
+    """Return the level of a tone on the left and on the right, 0 dBFS being a full-scale sine.
+
+    Over 0.5 s, an even number of hertz turns by whole cycles: no window is needed.
+    """
+    sound = np.concatenate([packet.sound for packet in packets])
+    assert len(sound) >= AUDIO_HZ // 2, "less than 0.5 s of sound"
+    sound = sound[-AUDIO_HZ // 2 :]
+    turns = np.arange(len(sound)) * frequency_hz / AUDIO_HZ
+    amplitude = 2 * np.abs(np.exp(-2j * np.pi * turns) @ sound) / len(sound)
+    return 20 * np.log10(np.maximum(amplitude, 1e-6))
