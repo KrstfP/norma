@@ -21,7 +21,6 @@ OTHER_NAME = "EN JAZZ"
 TEXT = "Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."
 OTHER_TEXT = "Voici un second message, aussi long, dont chaque partie differe!"
 SHORT_TEXT = "Bonjour a tous\r"
-RED = pytest.mark.skip(reason="red: the RDS is not implemented yet")
 
 Rds = tuple[str | None, str | None]
 
@@ -47,7 +46,6 @@ def successive(values: Sequence[Rds | str | None]) -> list[Rds | str | None]:
     return [value for i, value in enumerate(values) if i == 0 or value != values[i - 1]]
 
 
-@RED
 @pytest.mark.parametrize("sound", ["stereo", "mono"])
 def test_8_3_api_001_the_station_gives_its_name(sound: str) -> None:
     """[P1] E08-REQ-29"""
@@ -64,7 +62,6 @@ def test_8_3_api_001_the_station_gives_its_name(sound: str) -> None:
             assert_stereo(next_sound(listener))
 
 
-@RED
 @pytest.mark.parametrize("flag_changes", [True, False])
 def test_8_3_api_002_a_new_text_replaces_the_whole_former_one(flag_changes: bool) -> None:
     """[P1] E08-REQ-30"""
@@ -82,7 +79,6 @@ def test_8_3_api_002_a_new_text_replaces_the_whole_former_one(flag_changes: bool
         assert texts == [None, TEXT, OTHER_TEXT]
 
 
-@RED
 @pytest.mark.parametrize(
     ("sent", "shown"),
     [
@@ -103,7 +99,6 @@ def test_8_3_api_003_the_text_stops_at_its_end(sent: str, shown: str) -> None:
         assert {text for _, text in seen} <= {None, shown}
 
 
-@RED
 def test_8_3_api_004_an_empty_name_and_an_empty_text_show_nothing() -> None:
     """[P2] E08-REQ-29, E08-REQ-30"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -114,7 +109,6 @@ def test_8_3_api_004_an_empty_name_and_an_empty_text_show_nothing() -> None:
         wait_rds(display, None, None, seconds=TEXT_LIMIT_S)
 
 
-@RED
 def test_8_3_api_005_the_other_version_of_the_groups() -> None:
     """[P1] E08-REQ-29, E08-REQ-30"""
     text = "Ce texte tient en 32 caracteres."
@@ -124,7 +118,6 @@ def test_8_3_api_005_the_other_version_of_the_groups() -> None:
         wait_rds(display, NAME, text, seconds=TEXT_LIMIT_S)
 
 
-@RED
 def test_8_3_api_006_a_moving_name_is_never_cut() -> None:
     """[P1] E08-REQ-29"""
     # At each place, no two of them share the same two letters.
@@ -143,7 +136,6 @@ def test_8_3_api_006_a_moving_name_is_never_cut() -> None:
         assert names == [None, NAME, OTHER_NAME]
 
 
-@RED
 def test_8_3_api_007_blocks_with_errors_give_no_wrong_character() -> None:
     """[P1] E08-REQ-29, E08-REQ-30"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -156,7 +148,6 @@ def test_8_3_api_007_blocks_with_errors_give_no_wrong_character() -> None:
         assert {text for _, text in seen} == {None, TEXT}
 
 
-@RED
 def test_8_3_api_008_wrong_characters_with_a_right_check_are_not_shown() -> None:
     """[P1] E08-REQ-29, E08-REQ-30"""
     # Now and then, a check misses an error: the characters are wrong, but never twice the same.
@@ -173,7 +164,6 @@ def test_8_3_api_008_wrong_characters_with_a_right_check_are_not_shown() -> None
         assert set(watch(display, 5)) == {(NAME, TEXT)}
 
 
-@RED
 def test_8_3_api_009_a_bad_reception_never_clears_the_name_and_the_text() -> None:
     """[P1] E08-REQ-29, E08-REQ-30"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -194,7 +184,6 @@ def test_8_3_api_009_a_bad_reception_never_clears_the_name_and_the_text() -> Non
         wait_rds(display, OTHER_NAME, OTHER_TEXT, seconds=TEXT_LIMIT_S)
 
 
-@RED
 @pytest.mark.parametrize("plain_hz", [99_000_000, 105_500_000])  # in the same band, in another
 def test_8_3_api_010_a_new_station_clears_the_name_and_the_text(plain_hz: int) -> None:
     """[P1] E08-REQ-31, E08-REQ-32"""
@@ -219,7 +208,6 @@ def test_8_3_api_010_a_new_station_clears_the_name_and_the_text(plain_hz: int) -
         assert_stereo(next_sound(listener))
 
 
-@RED
 def test_8_3_api_011_noise_is_not_a_name() -> None:
     """[P1] E08-REQ-29, E08-REQ-30, E08-REQ-32"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -230,7 +218,6 @@ def test_8_3_api_011_noise_is_not_a_name() -> None:
         assert set(watch(display, 10)) == {(None, None)}
 
 
-@RED
 def test_8_3_api_012_the_same_station_and_another_gain_keep_the_name() -> None:
     """[P2] E08-REQ-31"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -247,7 +234,6 @@ def test_8_3_api_012_the_same_station_and_another_gain_keep_the_name() -> None:
         assert {rds_of(state) for state in display.states[first:]} == {both}
 
 
-@RED
 def test_8_3_api_013_the_name_is_received_again_after_the_spectrum() -> None:
     """[P1] E08-REQ-31"""
     with SdrLab(test_station=True) as app, Display(app) as display:
@@ -267,7 +253,6 @@ def test_8_3_api_013_the_name_is_received_again_after_the_spectrum() -> None:
         assert successive(seen) == [(None, None), (OTHER_NAME, None)]
 
 
-@RED
 @pytest.mark.parametrize("command", ["unplug", f"fail {DRIVER_MESSAGE}"])
 def test_8_3_api_014_a_failure_clears_the_name_until_it_is_received_again(command: str) -> None:
     """[P1] E08-REQ-29, decision of the sponsor of 2026-12-31"""
@@ -287,7 +272,6 @@ def test_8_3_api_014_a_failure_clears_the_name_until_it_is_received_again(comman
         assert successive(after) == [(None, None), (OTHER_NAME, None)]
 
 
-@RED
 def test_8_3_api_015_errors_during_a_change_never_mix_the_old_and_the_new() -> None:
     """[P1] E08-REQ-29, E08-REQ-30"""
     # A part of the new name can come twice before another one comes once.

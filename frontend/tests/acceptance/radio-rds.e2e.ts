@@ -108,8 +108,7 @@ function listenToPackets(page: Page): { number: number; at: number }[] {
   return packets;
 }
 
-// red: the RDS is not implemented yet
-test.skip("8.3-E2E-001 [P1] E08-REQ-29 E08-REQ-30 the display shows the name, then the text below", async ({
+test("8.3-E2E-001 [P1] E08-REQ-29 E08-REQ-30 the display shows the name, then the text below", async ({
   page,
 }) => {
   await withRadio(page, null, async (backend) => {
@@ -125,8 +124,7 @@ test.skip("8.3-E2E-001 [P1] E08-REQ-29 E08-REQ-30 the display shows the name, th
   });
 });
 
-// red: the RDS is not implemented yet
-test.skip("8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone", async ({
+test("8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone", async ({
   page,
 }) => {
   await withRadio(page, { name: NAME }, async (backend) => {
@@ -152,8 +150,7 @@ test.skip("8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next on
   });
 });
 
-// red: the RDS is not implemented yet
-test.skip("8.3-E2E-003 [P1] E08-REQ-31 nothing of the former station comes back", async ({ page }) => {
+test("8.3-E2E-003 [P1] E08-REQ-31 nothing of the former station comes back", async ({ page }) => {
   await withRadio(page, { name: NAME, text: "Bonjour a tous\r" }, async (backend) => {
     backend.command("plain 99000000"); // the same band: the former station is still received
     await expect(stationName(page)).toHaveText(NAME, RDS_LIMIT);
@@ -168,8 +165,7 @@ test.skip("8.3-E2E-003 [P1] E08-REQ-31 nothing of the former station comes back"
   });
 });
 
-// red: the RDS is not implemented yet
-test.skip("8.3-E2E-004 [P1] E08-REQ-32 a station without RDS plays for 30 s", async ({ page }) => {
+test("8.3-E2E-004 [P1] E08-REQ-32 a station without RDS plays for 30 s", async ({ page }) => {
   const packets = listenToPackets(page);
   await withRadio(page, null, async () => {
     await expect(stationName(page)).toHaveText(WAITING);
@@ -188,8 +184,7 @@ test.skip("8.3-E2E-004 [P1] E08-REQ-32 a station without RDS plays for 30 s", as
   });
 });
 
-// red: the RDS is not implemented yet
-test.skip("8.3-E2E-005 [P1] E08-REQ-29 E08-REQ-30 a refused station hides the text, not the name", async ({
+test("8.3-E2E-005 [P1] E08-REQ-29 E08-REQ-30 a refused station hides the text, not the name", async ({
   page,
 }) => {
   await withRadio(page, { name: NAME, text: "Bonjour a tous\r" }, async () => {
@@ -210,8 +205,7 @@ for (const [command, cause] of [
   ["unplug", "SDR not found"],
   [`fail ${DRIVER_MESSAGE}`, DRIVER_MESSAGE],
 ] as const) {
-  // red: the RDS is not implemented yet
-  test.skip(`8.3-E2E-006 [P1] E08-REQ-29 a failure takes the place of the name: ${command.split(" ")[0]}`, async ({
+  test(`8.3-E2E-006 [P1] E08-REQ-29 a failure takes the place of the name: ${command.split(" ")[0]}`, async ({
     page,
   }) => {
     await withRadio(page, { name: NAME, text: "Bonjour a tous\r" }, async (backend) => {
@@ -229,8 +223,7 @@ for (const [command, cause] of [
   });
 }
 
-// red: the RDS is not implemented yet
-test.skip("8.3-E2E-007 [P1] E08-REQ-29 a lost link takes the place of the name", async ({ page }) => {
+test("8.3-E2E-007 [P1] E08-REQ-29 a lost link takes the place of the name", async ({ page }) => {
   const ports = { port: await freePort(), browserPort: await freePort() };
   const relay = new Relay(ports.browserPort, ports.port);
   await relay.start();
