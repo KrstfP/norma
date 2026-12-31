@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /home/christophe/norma/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/christophe/norma/backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 11 items
+
+tests/acceptance/test_radio_sound.py::test_8_2_api_020_left_and_right_are_apart PASSED [  9%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_021_the_sound_comes_in_real_time_without_a_gap PASSED [ 18%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_022_a_station_is_heard_anywhere_in_the_band[99550000] PASSED [ 27%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_022_a_station_is_heard_anywhere_in_the_band[98700000] PASSED [ 36%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_022_a_station_is_heard_anywhere_in_the_band[100700000] PASSED [ 45%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_023_a_mono_station_gives_the_same_sound_on_both_sides PASSED [ 54%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_024_the_pilot_is_unknown_on_an_empty_frequency PASSED [ 63%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_025_the_spectrum_stops_the_sound_and_keeps_the_band PASSED [ 72%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_026_the_sound_returns_after_lost_samples PASSED [ 81%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_027_a_late_browser_loses_its_oldest_sound_alone PASSED [ 90%]
+tests/acceptance/test_radio_sound.py::test_8_2_api_028_a_failure_puts_the_pilot_out_until_the_station_returns PASSED [100%]
+
+============================= slowest 5 durations ==============================
+9.96s call     tests/acceptance/test_radio_sound.py::test_8_2_api_027_a_late_browser_loses_its_oldest_sound_alone
+8.15s call     tests/acceptance/test_radio_sound.py::test_8_2_api_021_the_sound_comes_in_real_time_without_a_gap
+7.42s call     tests/acceptance/test_radio_sound.py::test_8_2_api_025_the_spectrum_stops_the_sound_and_keeps_the_band
+5.45s call     tests/acceptance/test_radio_sound.py::test_8_2_api_026_the_sound_returns_after_lost_samples
+5.22s call     tests/acceptance/test_radio_sound.py::test_8_2_api_022_a_station_is_heard_anywhere_in_the_band[99550000]
+======================== 11 passed in 61.89s (0:01:01) =========================

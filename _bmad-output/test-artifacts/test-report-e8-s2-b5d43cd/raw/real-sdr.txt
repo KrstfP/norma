@@ -1,0 +1,7 @@
+before: {"source": {"kind": "rtlsdr", "error": null}, "center_frequency_hz": 90500000, "gain_db": 12.5, "saturated": false, "lost_samples": 0, "mode": "spectrum", "radio": null}
+commands: (200, {'mode': 'fm_radio'}) (200, {'frequency_hz': 103900000}) (200, {'center_frequency_hz': 103600000, 'gain_db': 8.7})
+30 s: 600 packets, 0 missing, longest wait 111 ms, rms 0.298, left-right rms 0.079 (1 = full scale)
+radio: {"source": {"kind": "rtlsdr", "error": null}, "center_frequency_hz": 103600000, "gain_db": 8.7, "saturated": false, "lost_samples": 0, "mode": "fm_radio", "radio": {"station_frequency_hz": 103900000, "stereo_pilot": true, "rds": {"name": null, "text": null}}}
+spectrum: (200, {'mode': 'spectrum'})
+10 packets after the command, last at 0.00 s
+after: {"source": {"kind": "rtlsdr", "error": null}, "center_frequency_hz": 103600000, "gain_db": 8.7, "saturated": false, "lost_samples": 0, "mode": "spectrum", "radio": null} band kept: True

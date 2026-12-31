@@ -1,0 +1,56 @@
+$ uv run ruff check
+All checks passed!
+exit 0
+$ uv run ruff format --check
+58 files already formatted
+exit 0
+$ uv run lint-imports
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 53 files, 125 dependencies.
+------------------------------------
+
+The core depends on no adapter and no framework (AD-2) KEPT
+
+Contracts: 1 kept, 0 broken.
+exit 0
+$ uv run pytest --ignore=tests/acceptance -q --cov=sdrlab.core --cov-fail-under=80
+........................................................................ [ 64%]
+.......................................                                  [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.11-final-0 _______________
+
+Name                                           Stmts   Miss  Cover
+------------------------------------------------------------------
+src/sdrlab/core/__init__.py                        0      0   100%
+src/sdrlab/core/domain/__init__.py                 6      0   100%
+src/sdrlab/core/domain/fm.py                     131      1    99%
+src/sdrlab/core/domain/iq.py                      19      0   100%
+src/sdrlab/core/domain/radio.py                   10      0   100%
+src/sdrlab/core/domain/receiver.py                 7      0   100%
+src/sdrlab/core/domain/saturation.py              30      0   100%
+src/sdrlab/core/domain/spectrum.py                78      0   100%
+src/sdrlab/core/ports/__init__.py                 12      0   100%
+src/sdrlab/core/usecases/__init__.py               0      0   100%
+src/sdrlab/core/usecases/follow_displays.py       41      0   100%
+src/sdrlab/core/usecases/observe_spectrum.py     136      3    98%
+src/sdrlab/core/usecases/play_radio.py            60      1    98%
+src/sdrlab/core/usecases/tune_receiver.py         76      3    96%
+------------------------------------------------------------------
+TOTAL                                            606      8    99%
+Required test coverage of 80% reached. Total coverage: 98.68%
+111 passed in 9.51s
+exit 0

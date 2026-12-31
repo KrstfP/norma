@@ -1,7 +1,7 @@
 ---
 title: "Écouter une station FM"
 ticket: 2
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "245542bc8803c03a6977e37857800f47b5adff24"
@@ -11,7 +11,7 @@ baseline_revision: "245542bc8803c03a6977e37857800f47b5adff24"
 
 L'onglet Radio joue une station FM en stéréo. Le backend démodule le signal et envoie le son au navigateur par `/ws/audio`.
 
-Tess n'a pas encore validé la story. Les marqueurs `skip` de ses tests ont été retirés pour les exécuter, sans autre changement. Elle doit confirmer cette activation.
+Le sponsor a accepté et clos la story le 2026-12-31. [Tess a validé](../../../../test-artifacts/test-report-e8-s2-b5d43cd/test-report-e8-s2-b5d43cd.md) le commit `b5d43cd` sans anomalie, et confirmé l'activation de ses tests.
 
 ## Verification & AC Proof
 
@@ -36,16 +36,16 @@ Les tests `API` sont dans `backend/tests/acceptance/test_radio_*.py`, les tests 
 | E08-REQ-19 | `frontend/src/radio/sound.ts:94` | 8.2-E2E-009 | Réussi ; le test imite le blocage. Chrome sur Mac : NOT VERIFIED |
 | E08-REQ-20 | `frontend/src/components/Reception.tsx` (`GainControl`) | 8.2-API-013 ; 8.2-E2E-010 | Réussi |
 | E08-REQ-21 | `frontend/src/components/Reception.tsx` (`ReceptionStatus`) | 8.2-E2E-011 | Réussi |
-| E08-REQ-22 | `core/usecases/play_radio.py:44` | 8.2-API-030 ; 8.2-E2E-012 | Réussi avec le pilote simulé. Vraie clé : NOT VERIFIED |
+| E08-REQ-22 | `core/usecases/play_radio.py:44` | 8.2-API-030 ; 8.2-E2E-012 | Réussi avec le pilote simulé. Vraie clé : déclaré validé par le sponsor, sans trace sur le Pi |
 | E08-REQ-23 | `frontend/src/App.tsx`, `frontend/src/radio/useRadioSound.ts` | 8.2-E2E-013, 014 | Réussi |
 | E08-REQ-24 | `frontend/src/components/RadioView.tsx` | 8.2-API-031 ; 8.2-E2E-012, 013, 014 | Réussi |
 | E08-REQ-25 | `frontend/src/components/RadioView.tsx` | 8.2-API-028 ; 8.2-E2E-012, 013, 014 | Réussi |
-| E08-REQ-26 | `core/usecases/play_radio.py:44` | 8.2-API-028, 030 ; 8.2-E2E-012, 013 | Réussi avec le pilote simulé. Vraie clé : NOT VERIFIED |
+| E08-REQ-26 | `core/usecases/play_radio.py:44` | 8.2-API-028, 030 ; 8.2-E2E-012, 013 | Réussi avec le pilote simulé. Vraie clé : déclaré validé par le sponsor, sans trace sur le Pi |
 | E08-REQ-27 | `core/domain/fm.py:183` | 8.2-API-026 | Réussi |
 | E08-REQ-28 | `adapters/inbound/web/sound.py` (`_Listener`) | 8.2-API-027 | Réussi |
 | INV-2 | `core/usecases/tune_receiver.py:53` | 8.2-API-011, 012 | Réussi |
 | INV-3 | Adaptateur RTL-SDR non modifié | Lecture du diff | Aucune fonction d'émission ajoutée |
-| INV-4 | Source simulée et pilote simulé | Toutes les suites, sans la clé | Réussi sur le Pi. CI : NOT VERIFIED |
+| INV-4 | Source simulée et pilote simulé | Toutes les suites, sans la clé | Réussi sur le Pi et en CI |
 | INV-5 | `frontend/src/components/Reception.tsx` (`SourceProblem`) | 8.2-E2E-003, 012, 013 | Réussi |
 | INV-7 | `adapters/inbound/web/origin.py` (non modifié) | 8.2-API-015 | Réussi |
 
@@ -70,7 +70,7 @@ Mesures faites avant les corrections de la revue, qui ne touchent que l'interfac
 - Le sponsor a écouté une vraie station : « le son est propre ».
 - Un client de test a écouté 103,9 MHz pendant 600 s : 20 paquets par seconde, aucun manquant, 113 ms d'attente au plus, 0 échantillon perdu.
 - Charge pendant ces 600 s : 42 % d'un cœur en moyenne, 71,4 °C au plus.
-- Reste au sponsor (NOT VERIFIED) : débrancher puis rebrancher la clé pendant l'écoute ; écouter dix minutes dans le navigateur.
+- Le sponsor a déclaré validés, le 2026-12-31, les dix minutes d'écoute dans le navigateur et le débranchement de la clé pendant l'écoute. Les journaux du Pi ne gardent aucune trace du débranchement : seul le pilote simulé prouve la reprise.
 
 ## Review
 
