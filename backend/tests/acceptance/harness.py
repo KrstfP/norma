@@ -253,6 +253,10 @@ class SdrLab:
     def set_station(self, frequency_hz: object) -> tuple[int, dict]:
         return self.put("/api/radio/station", {"frequency_hz": frequency_hz})
 
+    def broadcast_rds(self, **fields: object) -> None:
+        """Make the test station send these fields of rds_signal.Broadcast, or no RDS for none."""
+        self.command(f"rds {json.dumps(fields or None)}")
+
     def journal(self, event: str | None = None, page: str | None = None) -> list[dict]:
         """Return the journal entries. Every stdout line must be a JSON object."""
         entries = [json.loads(line) for line in self._stdout.read_text().splitlines()]
@@ -269,6 +273,7 @@ class Display:
     def __init__(self, app: SdrLab, *, host: str | None = None) -> None:
         self.page = uuid.uuid4().hex
         self.state: dict = {}  # last state received
+        self.states: list[dict] = []  # every state received, oldest first
         host = host or app.host
         self._connection = connect(
             f"ws://{host}/ws?page={self.page}&attempt=0",
@@ -306,6 +311,7 @@ class Display:
         message = self._socket.recv(timeout=max(0, deadline - time.monotonic()))
         if not isinstance(message, bytes):
             self.state = json.loads(message)
+            self.states.append(self.state)
             return None
         line = parse_line(message)
         self._socket.send(json.dumps({"type": "ack", "line_number": line.number}))
