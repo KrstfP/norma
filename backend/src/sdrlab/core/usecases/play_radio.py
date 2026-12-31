@@ -39,13 +39,13 @@ class RadioPlayer:
     def play(self, station_hz: int | None) -> None:
         """Play this station, or nothing for None."""
         with self._lock:
-            self._start_again(None if station_hz is None else RadioState(station_hz, False))
+            self._start_again(None if station_hz is None else RadioState(station_hz))
 
     def interrupt(self, reception: int) -> None:
         """The source fails: ignore the blocks of the receptions before this one."""
         with self._lock:
             self._reception = reception
-            self._start_again(self._state and RadioState(self._state.station_hz, False))
+            self._start_again(self._state and RadioState(self._state.station_hz))
 
     def _start_again(self, state: RadioState | None) -> None:
         self._receiver = None
@@ -72,7 +72,9 @@ class RadioPlayer:
         with self._lock:
             if receiver is not self._receiver:
                 return  # the station changed or the source failed in the meantime
-            self._set_state(RadioState(state.station_hz, receiver.stereo))
+            self._set_state(
+                RadioState(state.station_hz, receiver.stereo, receiver.name, receiver.text)
+            )
             for packet in packets:
                 self._publish_sound(self._next_number, packet)
                 self._next_number += 1

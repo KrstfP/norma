@@ -68,12 +68,17 @@ interface StationDisplayProps {
   frequencyHz: number;
   stereo: boolean;
   muted: boolean;
-  /** What the user must know, in place of the text of the station. */
-  children: ReactNode;
+  name: string | null;
+  text: string | null;
+  /** Why the station asked for is refused, in place of the text. */
+  refusal: string | null;
+  /** Why the radio does not play, in place of the name and of the text. */
+  problem: ReactNode;
 }
 
 /** The front of a car radio. */
-export function StationDisplay({ frequencyHz, stereo, muted, children }: StationDisplayProps) {
+export function StationDisplay(props: StationDisplayProps) {
+  const { frequencyHz, stereo, muted, name, text, refusal, problem } = props;
   return (
     <div className="min-w-0 bg-[repeating-linear-gradient(0deg,#0000_0_2px,#5ff2d206_2px_3px)] px-7.5 py-6 text-display-lit">
       <div className="flex items-end gap-4">
@@ -85,7 +90,28 @@ export function StationDisplay({ frequencyHz, stereo, muted, children }: Station
         </div>
       </div>
       <div role="status" className="mt-5 min-h-18 font-mono text-xl text-display-text">
-        {children}
+        {problem || (
+          <>
+            <div
+              role="group"
+              aria-label="Nom de la station"
+              className={`h-11 leading-11 whitespace-pre ${name ? "text-[38px] font-semibold tracking-[0.12em]" : "opacity-60"}`}
+            >
+              {name ?? "En attente du nom de la station…"}
+            </div>
+            {refusal ? (
+              <p className="text-[17px]">{refusal}</p>
+            ) : (
+              <div
+                role="group"
+                aria-label="Texte de la station"
+                className="min-h-7 text-[17px] whitespace-pre-wrap"
+              >
+                {text}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

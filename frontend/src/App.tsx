@@ -201,7 +201,8 @@ export function App() {
               receiver={receiver}
               live={live}
               sound={sound}
-              message={message ?? stationRefusal}
+              problem={message}
+              refusal={stationRefusal}
               wantedStationHz={station.wanted}
               wantedGainDb={gain.wanted}
               onStation={(hz) => void station.request(roundStation(hz))}

@@ -69,7 +69,7 @@ def encode_state(
             and {
                 "station_frequency_hz": radio.station_hz,
                 "stereo_pilot": radio.stereo,
-                "rds": {"name": None, "text": None},
+                "rds": {"name": radio.name, "text": radio.text},
             },
         }
     )

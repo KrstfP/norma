@@ -1,10 +1,12 @@
-"""Stereo sound of one FM station, computed from IQ samples (AD-15).
+"""Stereo sound, name and text of one FM station, computed from IQ samples (AD-15).
 
 Every filter works by overlap-save: one FFT of the input, then one small inverse FFT for each
 channel that is taken out of it.
 """
 
 import numpy as np
+
+from .rds import SUBCARRIER_HZ, SYMBOL_RATE_HZ, RdsDecoder, symbol_filter
 
 AUDIO_RATE_HZ = 48_000
 PACKET_SAMPLES = 2_400  # 50 ms
@@ -15,12 +17,13 @@ _DEVIATION_HZ = 75_000  # full scale of the sound
 _STATION_HALF_WIDTH_HZ = 100_000
 _DEEMPHASIS_S = 50e-6  # Europe
 
-# Sizes at the multiplex rate. The 19 and 38 kHz carriers turn by whole cycles from one frame of
+# Sizes at the multiplex rate. The 19, 38 and 57 kHz carriers turn by whole cycles from one frame of
 # the second stage to the next (45 ms), so its frames join without any phase correction.
 _STATION_SIZE, _STATION_OVERLAP = 1_536, 128
 _SOUND_SIZE, _SOUND_OVERLAP = 12_000, 1_200
 _SOUND_DECIMATION = _MULTIPLEX_RATE_HZ // AUDIO_RATE_HZ
 _SOUND_TAPS = 1_001
+_RDS_DECIMATION = _MULTIPLEX_RATE_HZ // SYMBOL_RATE_HZ
 
 # The pilot is a steady tone at 8 to 10 % of the full deviation. The noise of an empty frequency
 # can be as strong, but it is not steady.
@@ -110,8 +113,8 @@ class _Demodulator:
         return ((frequency_hz - self._remainder_hz) / _DEVIATION_HZ).astype(np.float32)
 
 
-class _StereoDecoder:
-    """Turn the multiplex into the left and right channels."""
+class _MultiplexDecoder:
+    """Turn the multiplex into the left and right channels, and read the RDS."""
 
     def __init__(self) -> None:
         def response(cutoff_hz: float) -> np.ndarray:
@@ -124,18 +127,24 @@ class _StereoDecoder:
         self._sum = _Channel(sound, _SOUND_DECIMATION, 0)
         self._pilot = _Channel(response(500), _SOUND_DECIMATION, 19_000 // point_hz)
         self._difference = _Channel(sound, _SOUND_DECIMATION, 38_000 // point_hz)
+        symbols = np.fft.fft(symbol_filter(_SOUND_TAPS, _MULTIPLEX_RATE_HZ), _SOUND_SIZE)
+        self._symbols = _Channel(symbols, _RDS_DECIMATION, SUBCARRIER_HZ // point_hz)
+        self.rds = RdsDecoder()
         self.restart()
         self.stereo = False
         self._contradictions = 0  # frames in a row that disagree with `stereo`
 
     def restart(self) -> None:
         self._frames = _Frames(_SOUND_SIZE, _SOUND_OVERLAP, np.float32)
+        self.rds.restart()
 
     def add(self, multiplex: np.ndarray) -> np.ndarray:
         """Return the sound (n x 2), where 1.0 is the full deviation."""
         parts = [np.zeros((0, 2))]
         for frame in self._frames.add(multiplex):
             spectrum = np.fft.fft(frame)
+            symbols = self._symbols.take(spectrum)
+            self.rds.add_samples(symbols[_SOUND_OVERLAP // _RDS_DECIMATION :])
             first = _SOUND_OVERLAP // _SOUND_DECIMATION
             total = self._sum.take(spectrum)[first:].real
             pilot = self._pilot.take(spectrum)[first:]
@@ -172,7 +181,7 @@ class FmReceiver:
             raise ValueError(f"no FM sound at {sample_rate_hz} samples per second")
         self._sample_rate_hz = sample_rate_hz
         self._offset_hz = offset_hz
-        self._decoder = _StereoDecoder()
+        self._decoder = _MultiplexDecoder()
         self.restart()
 
     @property
@@ -180,8 +189,18 @@ class FmReceiver:
         """Whether the station sends a stereo signal."""
         return self._decoder.stereo
 
+    @property
+    def name(self) -> str | None:
+        """The last name received whole from the station (RDS)."""
+        return self._decoder.rds.name
+
+    @property
+    def text(self) -> str | None:
+        """The last text received whole from the station (RDS)."""
+        return self._decoder.rds.text
+
     def restart(self) -> None:
-        """The next samples do not follow the previous ones."""
+        """The next samples do not follow the previous ones. The name and the text stay."""
         self._demodulator = _Demodulator(self._sample_rate_hz, self._offset_hz)
         self._decoder.restart()
         self._sound = np.zeros((0, 2))
