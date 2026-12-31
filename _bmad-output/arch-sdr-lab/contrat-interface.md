@@ -7,7 +7,7 @@ updated: "2026-12-31"
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et les stories 2 et 3 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et les stories 2 à 4 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -328,6 +328,21 @@ class Dongle(Protocol):
 - Tout le son passe par le `destination` d'un seul `AudioContext`. Muet y met le niveau à zéro sans suspendre le contexte (AD-19).
 - L'onglet Radio ouvre `/ws/audio` quand il s'affiche et le ferme quand il disparaît.
 - Les textes affichés viennent de la [spec UX de la radio](../initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#états).
+
+### Choix de la station au clic
+
+Ces éléments sont dans l'onglet Radio. Le backend ne reçoit rien de plus que `PUT /api/radio/station`.
+
+- Le spectrogramme est un `canvas` (rôle `img`) nommé « Spectrogramme de la radio ». Il suit les règles du spectrogramme de l'onglet Spectre : pixels, noir des fréquences inconnues, historique décalé quand la bande change, palette. Un axe en MHz, en texte HTML, l'accompagne.
+- Le repère est une image (rôle `img`) nommée « Station écoutée », posée sur le spectrogramme. Elle est centrée sur la station et large de 200 kHz.
+- L'échelle est un élément de rôle `group` nommé « Échelle FM ». Son bord gauche vaut 87,5 MHz et son bord droit 108 MHz ; l'échelle est linéaire.
+- Dans l'échelle, l'aiguille est une image nommée « Aiguille », centrée sur la station. La zone claire est une image nommée « Bande reçue » : elle couvre la bande reçue, coupée aux bords de l'échelle.
+- Le repère et l'aiguille montrent la station de l'état, jamais celle qui est seulement demandée. La zone claire montre la bande de l'état.
+- **Fréquence sous le curseur :** celle du milieu du pixel CSS sous la souris, arrondie au 0,1 MHz le plus proche. Sur l'échelle, elle reste entre 87,5 et 108 MHz. Un clic demande exactement cette fréquence.
+- **Lecture :** un élément de rôle `group` nommé « Fréquence sous le curseur » contient cette fréquence, sous la forme `100.6 MHz`. Il est invisible hors survol. Il ne reçoit pas la souris.
+- **Clic :** un appui puis un relâchement du bouton principal, sans que la souris s'éloigne de plus de 3 pixels CSS du point d'appui. Le clic vaut au point d'appui. Tout autre geste est un glissement : il n'envoie aucune commande et ne déplace pas l'image, même s'il revient à son départ.
+- Un clic sous 87,5 MHz ou au-dessus de 108 MHz sur le spectrogramme envoie la demande. Le refus du backend s'affiche comme celui d'une fréquence saisie.
+- Quand la source est absente ou en erreur, ou que la liaison est perdue, un clic n'envoie rien et la lecture est invisible.
 
 ### Palette
 
