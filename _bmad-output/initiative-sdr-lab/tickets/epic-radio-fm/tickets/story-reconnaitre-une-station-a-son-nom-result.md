@@ -1,7 +1,7 @@
 ---
 title: "Reconnaître une station à son nom"
 ticket: 3
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "8713c0c6e8b6a86f003991958baf908874049668"
@@ -11,7 +11,7 @@ baseline_revision: "8713c0c6e8b6a86f003991958baf908874049668"
 
 Le backend décode le RDS de la station écoutée. L'afficheur montre son nom et son texte, ou « En attente du nom de la station… ».
 
-Le code est construit, mais **la story n'est pas entièrement vérifiée** : restent la validation de Tess, le carnet et l'heure d'essai.
+Le sponsor a accepté et clos la story le 2026-12-31, **sans l'heure d'essai** (E08-REQ-34). [Tess a validé](../../../../test-artifacts/test-report-e8-s3-237dd24/test-report-e8-s3-237dd24.md) le commit `237dd24` : tous les tests réussissent, avec une anomalie ouverte sur la lecture de la vraie clé.
 
 ## Décisions du sponsor, 2026-12-31
 
@@ -35,8 +35,8 @@ Exécutions du 2026-12-31 sur le Pi 5, sur le code final. Les tests de Tess sont
 | E08-REQ-30 | `core/domain/rds.py:137`, `StationDisplay.tsx:105` | 8.3-API-002, 003, 004, 005, 007, 008, 009, 015 ; 8.3-E2E-001, 002 | Réussi. Vraies stations : confirmé par le sponsor, voir plus bas |
 | E08-REQ-31 | `core/usecases/play_radio.py:39` | 8.3-API-010, 012, 013 ; 8.3-E2E-003 | Réussi |
 | E08-REQ-32 | `StationDisplay.tsx:95` | 8.3-API-010, 011 ; 8.3-E2E-004 | Réussi : 30 s sans trou dans le son |
-| E08-REQ-33 (OKR-2) | Carnet du sponsor | Relecture du carnet | NOT VERIFIED |
-| E08-REQ-34 | Chaîne complète | Une heure sur le Pi 5 | NOT VERIFIED |
+| E08-REQ-33 (OKR-2) | Carnet du sponsor | Relevé déclaré par le sponsor | Caroline, 90,8 MHz, radio FM, 7,7 dB |
+| E08-REQ-34 | Chaîne complète | Une heure sur le Pi 5 | NOT VERIFIED : abandonné par le sponsor |
 | INV-4 | `core/domain/rds.py`, NumPy seul | Toutes les suites, sans SDR ni pilote | Réussi sur le Pi. CI : NOT VERIFIED |
 
 Les chemins `core/` partent de `backend/src/sdrlab/`, `StationDisplay.tsx` de `frontend/src/components/`.
@@ -83,7 +83,7 @@ Simulation de deux noms alternés, envoyés 2, 3 et 4 fois, 4 000 changements pa
 
 ## Reste à faire
 
-- **Tess :** retirer les marqueurs `skip`, puis valider. Tant qu'ils sont là, la CI saute ces 30 tests.
-- **Sponsor, sur le Pi 5 :** noter une station au carnet (fréquence, nom, type, gain), heure d'essai avec 59 FFT par ligne. Au-delà de 1 % de pertes, refaire avec 8, puis demander l'avis de Winston.
+- **Amelia :** chercher la cause de l'anomalie `e8-s3-237dd24-A1` : la lecture de la vraie clé échoue par moments, puis revient seule en 2 s.
+- **Abandonné par le sponsor le 2026-12-31 :** l'heure d'essai (E08-REQ-34).
 - **À surveiller sur une vraie station :** un texte court envoyé sans marque de fin ne s'affichera jamais. La norme impose cette marque.
-- **Otto :** environ 7 minutes de plus pour le job `acceptance`, limité à 15.
+- **Otto :** fait, la limite du job `acceptance` est passée de 15 à 30 minutes.

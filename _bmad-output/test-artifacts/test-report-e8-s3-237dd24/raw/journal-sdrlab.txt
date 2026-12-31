@@ -1,0 +1,63 @@
+{"time": "2026-12-31T16:41:17.834Z", "event": "app_started", "source": "rtlsdr"}
+Found Rafael Micro R820T tuner
+[R82XX] PLL not locked!
+Allocating 15 zero-copy buffers
+{"time": "2026-12-31T16:41:19.101Z", "event": "display_resumed", "page": "e3d975b0f559e3d5d96e1ca0fe8cdb05"}
+{"time": "2026-12-31T16:48:40.268Z", "event": "display_interrupted", "page": "e3d975b0f559e3d5d96e1ca0fe8cdb05", "since": "2026-12-31T16:48:40.255Z"}
+{"time": "2026-12-31T16:48:59.143Z", "event": "app_started", "source": "rtlsdr"}
+{"time": "2026-12-31T16:48:59.218Z", "event": "source_absent", "message": "SDR not found"}
+Found Rafael Micro R820T tuner
+[R82XX] PLL not locked!
+Allocating 15 zero-copy buffers
+{"time": "2026-12-31T17:07:09.284Z", "event": "source_available"}
+{"time": "2026-12-31T17:07:09.471Z", "event": "display_resumed", "page": "e3d975b0f559e3d5d96e1ca0fe8cdb05"}
+{"time": "2026-12-31T17:07:45.594Z", "event": "samples_lost", "count": 24083, "stage": "source"}
+{"time": "2026-12-31T17:07:47.596Z", "event": "samples_lost", "count": 23681, "stage": "source"}
+{"time": "2026-12-31T17:07:49.622Z", "event": "samples_lost", "count": 18011, "stage": "source"}
+{"time": "2026-12-31T17:07:51.648Z", "event": "samples_lost", "count": 13933, "stage": "source"}
+{"time": "2026-12-31T17:07:55.695Z", "event": "samples_lost", "count": 18179, "stage": "source"}
+{"time": "2026-12-31T17:08:01.762Z", "event": "samples_lost", "count": 13579, "stage": "source"}
+cb transfer status: 1, canceling...
+{"time": "2026-12-31T17:08:15.324Z", "event": "source_failed", "message": "<LIBUSB_ERROR_NOT_FOUND (-5): Entity not found> \"Could not read 131072 bytes\""}
+{"time": "2026-12-31T17:08:16.576Z", "event": "display_interrupted", "page": "e3d975b0f559e3d5d96e1ca0fe8cdb05", "since": "2026-12-31T17:08:15.302Z"}
+Found Rafael Micro R820T tuner
+[R82XX] PLL not locked!
+Allocating 15 zero-copy buffers
+{"time": "2026-12-31T17:08:17.099Z", "event": "source_available"}
+{"time": "2026-12-31T17:08:17.207Z", "event": "display_resumed", "page": "e3d975b0f559e3d5d96e1ca0fe8cdb05"}
+{"time": "2026-12-31T17:12:21.089Z", "event": "display_closed", "page": "e3d975b0f559e3d5d96e1ca0fe8cdb05"}
+{"time": "2026-12-31T17:12:21.213Z", "event": "display_opened", "page": "5cdf51625be407293765aaa8ed4d46df"}
+{"time": "2026-12-31T17:14:55.459Z", "event": "display_opened", "page": "4b47744a09014a459614f0de5bd2f3cd"}
+{"time": "2026-12-31T17:14:57.446Z", "event": "display_closed", "page": "4b47744a09014a459614f0de5bd2f3cd"}
+{"time": "2026-12-31T17:19:17.445Z", "event": "display_opened", "page": "53f0df001e8e44d792b712842f7ea354"}
+{"time": "2026-12-31T17:19:19.431Z", "event": "display_closed", "page": "53f0df001e8e44d792b712842f7ea354"}
+{"time": "2026-12-31T17:23:53.430Z", "event": "display_opened", "page": "71246d4d07ed47df9bcf739627848aa3"}
+{"time": "2026-12-31T17:23:55.414Z", "event": "display_closed", "page": "71246d4d07ed47df9bcf739627848aa3"}
+cb transfer status: 1, canceling...
+{"time": "2026-12-31T17:26:54.773Z", "event": "source_failed", "message": "<LIBUSB_ERROR_NOT_FOUND (-5): Entity not found> \"Could not read 131072 bytes\""}
+{"time": "2026-12-31T17:26:55.964Z", "event": "display_interrupted", "page": "5cdf51625be407293765aaa8ed4d46df", "since": "2026-12-31T17:26:54.754Z"}
+Found Rafael Micro R820T tuner
+[R82XX] PLL not locked!
+Allocating 15 zero-copy buffers
+{"time": "2026-12-31T17:26:56.563Z", "event": "source_available"}
+{"time": "2026-12-31T17:26:56.626Z", "event": "display_resumed", "page": "5cdf51625be407293765aaa8ed4d46df"}
+{"time": "2026-12-31T17:30:30.764Z", "event": "display_opened", "page": "623658d3f8fc49c19c63db86a7743b77"}
+{"time": "2026-12-31T17:30:33.956Z", "event": "display_interrupted", "page": "623658d3f8fc49c19c63db86a7743b77", "since": "2026-12-31T17:30:32.704Z"}
+{"time": "2026-12-31T17:30:55.066Z", "event": "display_opened", "page": "ba2b1b26f890428a95004121b3bc8ad9"}
+{"time": "2026-12-31T17:30:58.489Z", "event": "display_interrupted", "page": "ba2b1b26f890428a95004121b3bc8ad9", "since": "2026-12-31T17:30:57.005Z"}
+{"time": "2026-12-31T17:31:19.344Z", "event": "display_opened", "page": "11e7a8ecb7a948e08722371d0eb1367c"}
+{"time": "2026-12-31T17:31:22.533Z", "event": "display_interrupted", "page": "11e7a8ecb7a948e08722371d0eb1367c", "since": "2026-12-31T17:31:21.335Z"}
+{"time": "2026-12-31T17:31:43.647Z", "event": "display_opened", "page": "44db755dbf2f429e8190d199f1bc85fc"}
+{"time": "2026-12-31T17:31:47.073Z", "event": "display_interrupted", "page": "44db755dbf2f429e8190d199f1bc85fc", "since": "2026-12-31T17:31:45.638Z"}
+{"time": "2026-12-31T17:32:07.949Z", "event": "display_opened", "page": "ee74f88ead184fb3a96a5e479ffad0a1"}
+{"time": "2026-12-31T17:32:11.104Z", "event": "display_interrupted", "page": "ee74f88ead184fb3a96a5e479ffad0a1", "since": "2026-12-31T17:32:09.941Z"}
+{"time": "2026-12-31T17:32:32.251Z", "event": "display_opened", "page": "5c279a16e8b247b4a055cfaeaabd6628"}
+{"time": "2026-12-31T17:32:35.642Z", "event": "display_interrupted", "page": "5c279a16e8b247b4a055cfaeaabd6628", "since": "2026-12-31T17:32:34.189Z"}
+{"time": "2026-12-31T17:32:56.582Z", "event": "display_opened", "page": "86deec1f88ce4eefb3df5460494ed3d7"}
+{"time": "2026-12-31T17:32:59.675Z", "event": "display_interrupted", "page": "86deec1f88ce4eefb3df5460494ed3d7", "since": "2026-12-31T17:32:58.520Z"}
+{"time": "2026-12-31T17:33:00.563Z", "event": "display_resumed", "page": "86deec1f88ce4eefb3df5460494ed3d7"}
+{"time": "2026-12-31T17:34:00.569Z", "event": "display_closed", "page": "86deec1f88ce4eefb3df5460494ed3d7"}
+{"time": "2026-12-31T17:34:00.892Z", "event": "display_opened", "page": "adafc28d72fc4d23bdcf509af8f6e732"}
+{"time": "2026-12-31T17:34:04.285Z", "event": "display_interrupted", "page": "adafc28d72fc4d23bdcf509af8f6e732", "since": "2026-12-31T17:34:02.882Z"}
+{"time": "2026-12-31T17:34:04.891Z", "event": "display_resumed", "page": "adafc28d72fc4d23bdcf509af8f6e732"}
+{"time": "2026-12-31T17:34:41.319Z", "event": "display_interrupted", "page": "adafc28d72fc4d23bdcf509af8f6e732", "since": "2026-12-31T17:34:41.275Z"}

@@ -1,0 +1,6 @@
+checks start 17:12:34 temp=46.1'C throttled=0x0 fan=0rpm
+api lanes start 17:13:00 temp=54.3'C throttled=0x0 fan=899rpm
+rds alone start 17:18:57 temp=54.9'C throttled=0x0 fan=2110rpm
+sound alone start 17:23:41 temp=58.2'C throttled=0x0 fan=4582rpm
+browser start 17:24:45 temp=56.5'C throttled=0x0 fan=1912rpm
+end 17:30:30 temp=60.9'C throttled=0x0 fan=4710rpm
