@@ -2,12 +2,12 @@
 title: "Contrat d'interface de SDR Lab"
 status: final
 created: "2026-12-25"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et la story 2 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et les stories 2 et 3 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -142,12 +142,17 @@ Le backend l'envoie à l'ouverture, à chaque changement et au moins une fois pa
 - `radio` vaut `null` en mode `spectrum`. En mode `fm_radio`, c'est un objet :
 
   ```json
-  {"station_frequency_hz": 105500000, "stereo_pilot": true, "rds": {"name": null, "text": null}}
+  {"station_frequency_hz": 105500000, "stereo_pilot": true,
+   "rds": {"name": "SDR LAB", "text": "Un texte de la station"}}
   ```
 
   - `station_frequency_hz` est la station active. Elle reste la même pendant une absence ou une erreur, et la radio y reprend seule.
   - `stereo_pilot` est vrai quand la station diffuse en stéréo. Il est faux après chaque changement de station jusqu'à la détection du signal stéréo, et pendant une absence ou une erreur.
-  - `rds.name` et `rds.text` valent `null` jusqu'à la story 3 de E08.
+  - `rds.name` est le nom RDS de la station, de 8 caractères au plus. `rds.text` est son texte, de 64 caractères au plus. Les espaces du début et de la fin sont retirées ; un contenu vide vaut `null`.
+  - Le backend publie seulement un nom entier ou un texte entier, dont chaque partie a été reçue deux fois à l'identique. Le nom et le texte sont indépendants. Chacun garde sa valeur jusqu'à ce que la suivante soit entière.
+  - `rds.name` et `rds.text` valent `null` tant que rien n'est reçu, après un changement de station ou de mode, et pendant une absence ou une erreur de la source. Redemander la station en cours ne les efface pas.
+  - Une mauvaise réception ne les efface jamais : ni les erreurs RDS, ni les échantillons perdus, ni l'arrêt du RDS sur la même station.
+  - Le texte finit au caractère `0x0D`, ou à 64 caractères. Les caractères suivent la table latine du RDS (« é » vaut `0x82`). Un code inconnu devient une espace.
 - Butée : 0 et 255 en `cu8` ; -32 768 et 32 767 en `ci16_le` ; ±1,0 et au-delà en `cf32_le`.
 
 ### Confirmation (JSON, navigateur vers backend)
@@ -318,6 +323,8 @@ class Dongle(Protocol):
 - Volume est un curseur (rôle `slider`) nommé « Volume », de 0 à 100. Le gain garde les règles de l'onglet Spectre.
 - « Muet » est un bouton dont `aria-pressed` donne l'état. Quand le navigateur bloque le son, ce bouton s'appelle « ▶ Écouter ».
 - Les témoins sont des images (rôle `img`) nommées « STEREO » et « MUET », présentes seulement quand elles sont allumées. Éteints, leurs textes restent dessinés et sont masqués aux aides techniques (`aria-hidden`).
+- Le nom et le texte RDS sont deux éléments de rôle `group`, nommés « Nom de la station » et « Texte de la station ». Sans nom, le premier contient « En attente du nom de la station… » ; sans texte, le second est vide.
+- Le message d'un refus de station remplace le texte RDS et laisse le nom. Une source absente ou en erreur, ou une liaison perdue, remplace les deux : ces éléments sont alors absents.
 - Tout le son passe par le `destination` d'un seul `AudioContext`. Muet y met le niveau à zéro sans suspendre le contexte (AD-19).
 - L'onglet Radio ouvre `/ws/audio` quand il s'affiche et le ferme quand il disparaît.
 - Les textes affichés viennent de la [spec UX de la radio](../initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md#états).

@@ -12,7 +12,10 @@ interface RadioViewProps {
   /** Whether the receiver works and can be reached. */
   live: boolean;
   sound: SoundSettings;
-  message: ReactNode;
+  /** Why the radio does not play. */
+  problem: ReactNode;
+  /** Why the station asked for is refused. */
+  refusal: string | null;
   /** Values asked for, while the receiver does not follow yet. */
   wantedStationHz: number | null;
   wantedGainDb: number | null;
@@ -22,7 +25,7 @@ interface RadioViewProps {
 
 /** The radio. The volume and mute belong to this page, the rest to the backend (AD-19). */
 export function RadioView(props: RadioViewProps) {
-  const { radio, receiver, live, sound, message } = props;
+  const { radio, receiver, live, sound, problem, refusal } = props;
   const { wantedStationHz, wantedGainDb, onStation, onGain } = props;
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -31,9 +34,11 @@ export function RadioView(props: RadioViewProps) {
           frequencyHz={radio.station_frequency_hz}
           stereo={live && radio.stereo_pilot}
           muted={live && sound.muted}
-        >
-          {message}
-        </StationDisplay>
+          name={radio.rds.name}
+          text={radio.rds.text}
+          refusal={refusal}
+          problem={problem}
+        />
         <div className="grid content-center gap-4 border-l p-5.5">
           <div
             onKeyDown={(event) => {

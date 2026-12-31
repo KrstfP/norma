@@ -24,6 +24,8 @@ export type Mode = "spectrum" | "fm_radio";
 export interface RadioState {
   station_frequency_hz: number;
   stereo_pilot: boolean;
+  /** What the station sends about itself. Null until it is received whole. */
+  rds: { name: string | null; text: string | null };
 }
 
 interface CommonState {

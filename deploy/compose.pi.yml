@@ -1,0 +1,30 @@
+# Runs SDR Lab on the Raspberry Pi with the RTL-SDR dongle. To install or update it:
+#   docker compose -f deploy/compose.pi.yml up -d --build
+# The udev rule of 60-sdrlab-rtlsdr.rules must be installed first (see README.md).
+name: sdrlab-pi
+services:
+  sdrlab:
+    image: sdrlab:pi
+    container_name: sdrlab
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    # The whole USB bus rather than one device: the dongle changes number when it is plugged again.
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    group_add:
+      - "${PLUGDEV_GID:-46}" # getent group plugdev
+    environment:
+      SDRLAB_SOURCE: rtlsdr
+      # Values typed in the browser address bar, separated by commas.
+      SDRLAB_ALLOWED_HOSTS: ${SDRLAB_ALLOWED_HOSTS:-pi5-rf.local:8000,pi5-rf:8000,192.168.1.54:8000,localhost:8000}
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+    restart: unless-stopped

@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
 
 from sdrlab.core.domain import IqBlock, RadioState
+from sdrlab.core.domain.fm import FmReceiver
 from sdrlab.core.usecases.play_radio import RadioPlayer
 
 STATION_HZ = 100_300_000
@@ -79,3 +81,20 @@ def test_no_older_sound_comes_after_a_change_of_station() -> None:
     radio.events.clear()
     radio.add(0, turning)
     assert radio.events == ["drop"]
+
+
+def test_the_name_goes_with_its_station(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(FmReceiver, "name", "SDR LAB")
+    monkeypatch.setattr(FmReceiver, "text", "Bonjour")
+    received = RadioState(STATION_HZ, False, "SDR LAB", "Bonjour")
+    radio = Radio()
+    radio.play(STATION_HZ)
+    radio.add(0, block())
+    assert radio.states[-1] == received
+    radio.play(STATION_HZ + 100_000)
+    assert radio.states[-1] == RadioState(STATION_HZ + 100_000, False, None, None)
+    radio.play(STATION_HZ)
+    radio.add(0, block())
+    assert radio.states[-1] == received
+    radio.interrupt(1)
+    assert radio.states[-1] == RadioState(STATION_HZ, False, None, None)

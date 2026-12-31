@@ -18,4 +18,6 @@ class Mode(StrEnum):
 @dataclass(frozen=True)
 class RadioState:
     station_hz: int
-    stereo: bool
+    stereo: bool = False
+    name: str | None = None  # sent by the station (RDS), like its text
+    text: str | None = None

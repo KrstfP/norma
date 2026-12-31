@@ -5,7 +5,7 @@ label: "Epic Technical Design"
 version: 1.2.0
 status: final
 created: "2026-12-29"
-updated: "2026-12-30"
+updated: "2026-12-31"
 sources:
   - ../epic-radio-fm.md
   - ../../../initiative-sdr-lab.md
@@ -69,9 +69,7 @@ Le calcul tient dans un seul thread, donc au plus un cœur : à 2,4 Méch/s, le 
 
 ## Story seam contracts
 
-Le mode, la station, l'état `radio` et le son sont définis dans le [contrat d'interface](../../../../arch-sdr-lab/contrat-interface.md), seule référence pour les tests et le code.
-
-Reste à y ajouter avec la story 3 : le contenu de `rds.name` et de `rds.text`. Ils valent `null` tant que rien n'est reçu, et après chaque changement de station.
+Le mode, la station, l'état `radio`, le RDS et le son sont définis dans le [contrat d'interface](../../../../arch-sdr-lab/contrat-interface.md), seule référence pour les tests et le code.
 
 ## Component and state flows
 
@@ -148,7 +146,7 @@ Reporté dans l'architecture générale le 2026-12-29 et complété le 2026-12-3
 | Capability map | Ajouter E08 et ses décisions |
 | Stack et environnements, AD-11 | Fait : le Pi 5 remplace le Pi 3, avec 59 FFT par ligne |
 | Ticket de l'epic et OKR-3 | Ils nomment le Pi 3 : à passer au Pi 5 (Sofia) |
-| Contrat d'interface | Fait le 2026-12-30 : mode, station, état `radio` et `/ws/audio` |
+| Contrat d'interface | Fait le 2026-12-30 : mode, station, état `radio` et `/ws/audio` ; le 2026-12-31 : nom et texte RDS |
 
 Reporté :
 
