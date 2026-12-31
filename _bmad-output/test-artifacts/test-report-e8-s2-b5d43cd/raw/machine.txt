@@ -1,0 +1,6 @@
+api lanes start 08:16:04 temp=65.3'C throttled=0x0
+radio sound alone start 08:22:02 temp=71.4'C throttled=0xe0000
+browser start (Chromium could not start: missing system libraries) 08:23:04 temp=78.5'C throttled=0xe0000
+end 08:24:02 temp=84.0'C throttled=0xe0008
+browser in container start 08:26:54 temp=68.1'C throttled=0xe0000 frequency(0)=1700024448
+browser in container end 08:31:06 temp=84.5'C throttled=0xe0008 frequency(0)=2146015616

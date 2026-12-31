@@ -1,0 +1,40 @@
+$ npm run lint
+
+> sdrlab-frontend@0.1.0 lint
+> oxlint --deny-warnings
+
+exit 0
+$ npm run build
+
+> sdrlab-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 148 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.44 kB │ gzip:   0.29 kB
+dist/assets/index-C7aNj67q.css   27.48 kB │ gzip:   5.78 kB
+dist/assets/index-BIZVviwH.js   315.13 kB │ gzip: 104.19 kB
+
+✓ built in 529ms
+exit 0
+$ npm test
+
+> sdrlab-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/christophe/norma/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  52 passed (52)
+   Start at  09:15:37
+   Duration  1.16s (tests 38%, import 30%, transform 18%, worker 14%, environment 1%)
+
+    Isolate  7 workers spawned · ~264ms startup each (spawn + environment, per file)
+             at least ~351ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0

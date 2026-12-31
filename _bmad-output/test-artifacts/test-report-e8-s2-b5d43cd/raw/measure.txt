@@ -1,0 +1,8 @@
+separation at 100.0 MHz: left 29.0 dB, right 26.0 dB (levels -1.6 and -4.1 dBFS)
+10 s: 200 packets, 0 missing, longest wait 85 ms
+240777 lost samples: longest wait 84 ms, then left 29.0 dB, right 26.1 dB (levels -1.6 and -4.1 dBFS)
+unplug: cause after 0.01 s, last packet after 0.00 s, sound back 1.11 s after the return, {'station_frequency_hz': 100000000, 'stereo_pilot': False, 'rds': {'name': None, 'text': None}}
+    left 29.0 dB, right 26.1 dB (levels -1.6 and -4.1 dBFS)
+fail: cause after 0.01 s, last packet after 0.00 s, sound back 1.12 s after the return, {'station_frequency_hz': 100000000, 'stereo_pilot': False, 'rds': {'name': None, 'text': None}}
+    left 29.0 dB, right 26.1 dB (levels -1.6 and -4.1 dBFS)
+back to spectrum: 0 packets after the command, last at 0.00 s

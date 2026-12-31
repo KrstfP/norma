@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /home/christophe/norma/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/christophe/norma/backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 30 items
+
+tests/acceptance/test_radio_commands.py::test_8_2_api_001_the_application_starts_with_the_spectrum PASSED [  3%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_002_the_radio_opens_on_the_last_station PASSED [  6%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_003_every_page_follows_the_mode PASSED [ 10%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_004_asking_for_the_active_mode_changes_nothing PASSED [ 13%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_005_the_radio_is_refused_without_sdr PASSED [ 16%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_006_the_radio_is_refused_when_the_sdr_refuses_the_band PASSED [ 20%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_007_the_radio_is_refused_at_another_sample_rate[2048000] PASSED [ 23%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_007_the_radio_is_refused_at_another_sample_rate[960000] PASSED [ 26%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_008_a_station_out_of_the_fm_band_is_refused PASSED [ 30%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[150000-False] PASSED [ 33%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-150000-False] PASSED [ 36%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[1000000-False] PASSED [ 40%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-1000000-False] PASSED [ 43%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[0-True] PASSED [ 46%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[149999-True] PASSED [ 50%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-149999-True] PASSED [ 53%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[1000001-True] PASSED [ 56%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-1000001-True] PASSED [ 60%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[3000000-True] PASSED [ 63%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_010_a_new_station_in_the_band_keeps_it PASSED [ 66%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_011_the_radio_chooses_the_band_alone PASSED [ 70%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_012_a_station_needs_the_radio PASSED [ 73%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_013_the_radio_applies_a_gain_of_the_sdr PASSED [ 76%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_014_a_malformed_command_is_refused PASSED [ 80%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_015_the_sound_goes_only_to_known_origins PASSED [ 83%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_016_no_sound_without_the_radio PASSED [ 86%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_030_the_station_returns_with_the_sdr[unplug-error0] PASSED [ 90%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_030_the_station_returns_with_the_sdr[fail <LIBUSB_ERROR_PIPE (-9)>: "Pipe error" \xe9 & 100 %-error1] PASSED [ 93%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_031_commands_while_the_sdr_is_missing PASSED [ 96%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_032_a_refused_station_keeps_the_former_one PASSED [100%]
+
+============================= slowest 5 durations ==============================
+9.40s call     tests/acceptance/test_radio_failures.py::test_8_2_api_030_the_station_returns_with_the_sdr[fail <LIBUSB_ERROR_PIPE (-9)>: "Pipe error" \xe9 & 100 %-error1]
+8.86s call     tests/acceptance/test_radio_failures.py::test_8_2_api_030_the_station_returns_with_the_sdr[unplug-error0]
+4.84s call     tests/acceptance/test_radio_commands.py::test_8_2_api_010_a_new_station_in_the_band_keeps_it
+4.61s call     tests/acceptance/test_radio_failures.py::test_8_2_api_032_a_refused_station_keeps_the_former_one
+4.21s call     tests/acceptance/test_radio_failures.py::test_8_2_api_031_commands_while_the_sdr_is_missing
+======================== 30 passed in 100.03s (0:01:40) ========================
