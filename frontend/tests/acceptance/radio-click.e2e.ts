@@ -98,8 +98,7 @@ async function expectNoCommand(page: Page, backend: MockBackend): Promise<void> 
   expect(backend.commands, "bands asked for").toEqual([]);
 }
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-001 [P1] E08-REQ-35 the radio shows the band in the palette of the Spectrum tab", async ({
+test("8.4-COMP-001 [P1] E08-REQ-35 the radio shows the band in the palette of the Spectrum tab", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page);
@@ -127,8 +126,7 @@ test.skip("8.4-COMP-001 [P1] E08-REQ-35 the radio shows the band in the palette 
     .toBeLessThanOrEqual(2);
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-002 [P1] E08-REQ-36 the marker frames the station that plays", async ({ page }) => {
+test("8.4-COMP-002 [P1] E08-REQ-36 the marker frames the station that plays", async ({ page }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
   await expect(marker(page)).toBeVisible();
   for (const station of [100_600_000, 99_100_000]) {
@@ -139,8 +137,7 @@ test.skip("8.4-COMP-002 [P1] E08-REQ-36 the marker frames the station that plays
   }
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-003 [P1] E08-REQ-37 a click on the spectrogram asks for the nearest 0.1 MHz", async ({
+test("8.4-COMP-003 [P1] E08-REQ-37 a click on the spectrogram asks for the nearest 0.1 MHz", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
@@ -159,8 +156,7 @@ test.skip("8.4-COMP-003 [P1] E08-REQ-37 a click on the spectrogram asks for the 
   expect(backend.commands, "the band belongs to the backend (AD-17)").toEqual([]);
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-004 [P1] E08-REQ-38 a click on the FM scale, from one end to the other", async ({
+test("8.4-COMP-004 [P1] E08-REQ-38 a click on the FM scale, from one end to the other", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
@@ -174,8 +170,7 @@ test.skip("8.4-COMP-004 [P1] E08-REQ-38 a click on the FM scale, from one end to
   expect(backend.commands).toEqual([]);
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-005 [P1] E08-REQ-39 E08-REQ-40 the needle shows the station, the clear zone the band", async ({
+test("8.4-COMP-005 [P1] E08-REQ-39 E08-REQ-40 the needle shows the station, the clear zone the band", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
@@ -193,8 +188,7 @@ test.skip("8.4-COMP-005 [P1] E08-REQ-39 E08-REQ-40 the needle shows the station,
   }
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-006 [P1] E08-REQ-41 the frequency under the mouse, as a click would ask for it", async ({
+test("8.4-COMP-006 [P1] E08-REQ-41 the frequency under the mouse, as a click would ask for it", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
@@ -220,8 +214,7 @@ test.skip("8.4-COMP-006 [P1] E08-REQ-41 the frequency under the mouse, as a clic
   await expectNoCommand(page, backend);
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-007 [P1] E08-REQ-42 the history keeps its frequencies when the band changes", async ({
+test("8.4-COMP-007 [P1] E08-REQ-42 the history keeps its frequencies when the band changes", async ({
   page,
 }) => {
   const carrier = 100_600_000;
@@ -253,8 +246,7 @@ test.skip("8.4-COMP-007 [P1] E08-REQ-42 the history keeps its frequencies when t
   expect(unknown[0], "the right of an old line is black").toBe(POINTS - unknown.length);
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-008 [P1] E08-REQ-43 dragging the spectrogram changes neither the band nor the station", async ({
+test("8.4-COMP-008 [P1] E08-REQ-43 dragging the spectrogram changes neither the band nor the station", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
@@ -286,8 +278,7 @@ test.skip("8.4-COMP-008 [P1] E08-REQ-43 dragging the spectrogram changes neither
   }
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-009 [P2] E08-REQ-37 E08-REQ-38 a hand that trembles still clicks, a drag never does", async ({
+test("8.4-COMP-009 [P2] E08-REQ-37 E08-REQ-38 a hand that trembles still clicks, a drag never does", async ({
   page,
 }) => {
   const backend = await MockBackend.start(page, { ...RADIO });
@@ -315,8 +306,7 @@ test.skip("8.4-COMP-009 [P2] E08-REQ-37 E08-REQ-38 a hand that trembles still cl
 });
 
 for (const problem of ["the link is lost", "the SDR is missing"] as const) {
-  // red: the click on a station is not implemented yet
-  test.skip(`8.4-COMP-010 [P1] contract: no click and no reading while ${problem}`, async ({ page }) => {
+  test(`8.4-COMP-010 [P1] contract: no click and no reading while ${problem}`, async ({ page }) => {
     const backend = await MockBackend.start(page, { ...RADIO });
     const places = [];
     for (const [ruler, hz] of [
@@ -341,8 +331,7 @@ for (const problem of ["the link is lost", "the SDR is missing"] as const) {
   });
 }
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-COMP-011 [P2] UX the whole radio fits on the screen, with its axis in MHz", async ({
+test("8.4-COMP-011 [P2] UX the whole radio fits on the screen, with its axis in MHz", async ({
   page,
 }) => {
   await MockBackend.start(page, { ...RADIO });
@@ -395,8 +384,7 @@ async function withRadio(page: Page, run: (backend: Backend, asked: number[]) =>
   }
 }
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-E2E-001 [P1] E08-REQ-36 to 40 from one signal to the next, with the mouse only", async ({
+test("8.4-E2E-001 [P1] E08-REQ-36 to 40 from one signal to the next, with the mouse only", async ({
   page,
 }) => {
   await withRadio(page, async (backend, asked) => {
@@ -427,8 +415,7 @@ test.skip("8.4-E2E-001 [P1] E08-REQ-36 to 40 from one signal to the next, with t
   });
 });
 
-// red: the click on a station is not implemented yet
-test.skip("8.4-E2E-002 [P1] E08-REQ-37 a click below the FM band keeps the station and tells why", async ({
+test("8.4-E2E-002 [P1] E08-REQ-37 a click below the FM band keeps the station and tells why", async ({
   page,
 }) => {
   await withRadio(page, async (_, asked) => {
