@@ -1,0 +1,170 @@
+$ docker run --rm --init --ipc=host -u 1000:1000 -e HOME=/tmp -v $PWD:$PWD -v $HOME/.local/share/uv:$HOME/.local/share/uv:ro -w $PWD/frontend sdrlab-browser-tests npx playwright test --reporter=list --output=/tmp/out
+
+Running 119 tests using 1 worker
+
+  ✓    1 tests/acceptance/application.e2e.ts:64:1 › 1.1-E2E-001 [P1] E01-REQ-01 E01-REQ-04 the simulated signal shows without any setting (3.4s)
+  ✓    2 tests/acceptance/application.e2e.ts:97:1 › 1.1-E2E-002 [P1] E01-REQ-06 the display comes back after the backend restarts (14.0s)
+  ✓    3 tests/acceptance/application.e2e.ts:114:1 › 1.1-E2E-003 [P1] E01-REQ-06 the display comes back after a silent link failure (12.1s)
+  ✓    4 tests/acceptance/palette.e2e.ts:100:3 › 1.4-COMP-008 [P1] E01-REQ-23 Inferno is the default with nothing stored (527ms)
+  ✓    5 tests/acceptance/palette.e2e.ts:100:3 › 1.4-COMP-008 [P1] E01-REQ-23 Inferno is the default with jet stored (532ms)
+  ✓    6 tests/acceptance/palette.e2e.ts:122:1 › 1.4-COMP-009 [P1] E01-REQ-24 each palette colours the legend and the whole history (9.1s)
+  ✓    7 tests/acceptance/palette.e2e.ts:175:1 › 1.4-COMP-010 [P1] E01-REQ-25 Viridis is still active after a reload (697ms)
+  ✓    8 tests/acceptance/palette.e2e.ts:195:1 › 1.4-COMP-011 [P1] E01-REQ-05 the palette is disabled before the first connection (278ms)
+  ✓    9 tests/acceptance/palette.e2e.ts:203:1 › 1.4-COMP-012 [P1] E01-REQ-06 the palette is disabled while the link is lost (331ms)
+  ✓   10 tests/acceptance/palette.e2e.ts:213:1 › 1.4-E2E-003 [P1] E01-REQ-24 the palette changes neither the frequency nor the level (2.1s)
+  ✓   11 tests/acceptance/palette.e2e.ts:239:1 › 1.4-E2E-004 [P1] story limits: reading and colouring never interrupt the display (13.2s)
+  ✓   12 tests/acceptance/radio-click.e2e.ts:101:1 › 8.4-COMP-001 [P1] E08-REQ-35 the radio shows the band in the palette of the Spectrum tab (551ms)
+  ✓   13 tests/acceptance/radio-click.e2e.ts:129:1 › 8.4-COMP-002 [P1] E08-REQ-36 the marker frames the station that plays (547ms)
+  ✓   14 tests/acceptance/radio-click.e2e.ts:140:1 › 8.4-COMP-003 [P1] E08-REQ-37 a click on the spectrogram asks for the nearest 0.1 MHz (920ms)
+  ✓   15 tests/acceptance/radio-click.e2e.ts:159:1 › 8.4-COMP-004 [P1] E08-REQ-38 a click on the FM scale, from one end to the other (1.1s)
+  ✓   16 tests/acceptance/radio-click.e2e.ts:173:1 › 8.4-COMP-005 [P1] E08-REQ-39 E08-REQ-40 the needle shows the station, the clear zone the band (823ms)
+  ✓   17 tests/acceptance/radio-click.e2e.ts:191:1 › 8.4-COMP-006 [P1] E08-REQ-41 the frequency under the mouse, as a click would ask for it (1.2s)
+  ✓   18 tests/acceptance/radio-click.e2e.ts:217:1 › 8.4-COMP-007 [P1] E08-REQ-42 the history keeps its frequencies when the band changes (672ms)
+  ✓   19 tests/acceptance/radio-click.e2e.ts:249:1 › 8.4-COMP-008 [P1] E08-REQ-43 dragging the spectrogram changes neither the band nor the station (6.1s)
+  ✓   20 tests/acceptance/radio-click.e2e.ts:281:1 › 8.4-COMP-009 [P2] E08-REQ-37 E08-REQ-38 a hand that trembles still clicks, a drag never does (1.6s)
+  ✓   21 tests/acceptance/radio-click.e2e.ts:309:3 › 8.4-COMP-010 [P1] contract: no click and no reading while the link is lost (985ms)
+  ✓   22 tests/acceptance/radio-click.e2e.ts:309:3 › 8.4-COMP-010 [P1] contract: no click and no reading while the SDR is missing (938ms)
+  ✓   23 tests/acceptance/radio-click.e2e.ts:334:1 › 8.4-COMP-011 [P2] UX the whole radio fits on the screen, with its axis in MHz (492ms)
+  ✓   24 tests/acceptance/radio-click.e2e.ts:358:1 › 8.4-COMP-012 [P1] regression: a simple click in the Spectrum tab does nothing (658ms)
+  ✓   25 tests/acceptance/radio-click.e2e.ts:387:1 › 8.4-E2E-001 [P1] E08-REQ-36 to 40 from one signal to the next, with the mouse only (6.2s)
+  ✓   26 tests/acceptance/radio-click.e2e.ts:418:1 › 8.4-E2E-002 [P1] E08-REQ-37 a click below the FM band keeps the station and tells why (4.1s)
+  ✓   27 tests/acceptance/reading.e2e.ts:56:3 › 1.4-E2E-001 [P1] E01-REQ-22 the carriers are read on the curve (6.3s)
+  ✓   28 tests/acceptance/reading.e2e.ts:56:3 › 1.4-E2E-001 [P1] E01-REQ-22 the carriers are read on the spectrogram (6.1s)
+  ✓   29 tests/acceptance/reading.e2e.ts:89:1 › 1.4-E2E-002 [P1] E01-REQ-22 the level follows the gain while the mouse stays still (3.0s)
+  ✓   30 tests/acceptance/reading.e2e.ts:117:1 › 1.4-COMP-001 [P1] E01-REQ-22 an old line under the mouse does not change the level (6.0s)
+  ✓   31 tests/acceptance/reading.e2e.ts:139:1 › 1.4-COMP-002 [P1] E01-REQ-22 a pixel shows the highest of its points (1.5s)
+  ✓   32 tests/acceptance/reading.e2e.ts:155:1 › 1.4-COMP-003 [P1] E01-REQ-22 the text stays whole from the first to the last pixel (898ms)
+  ✓   33 tests/acceptance/reading.e2e.ts:189:1 › 1.4-COMP-004 [P1] E01-REQ-22 the black border has no level until the new band arrives (702ms)
+  ✓   34 tests/acceptance/reading.e2e.ts:223:1 › 1.4-COMP-005 [P1] E01-REQ-22 the line and the text leave with the mouse (1.9s)
+  ✓   35 tests/acceptance/reading.e2e.ts:239:1 › 1.4-COMP-006 [P1] E01-REQ-22 nothing is read while the link is lost (1.2s)
+  ✓   36 tests/acceptance/reading.e2e.ts:258:1 › 1.4-COMP-007 [P1] E01-REQ-22 nothing is read before the first connection (539ms)
+  ✓   37 tests/acceptance/receiver.e2e.ts:57:3 › 1.2-COMP-001 [P1] E01-REQ-11 typing 100,3 then Enter changes the band (511ms)
+  ✓   38 tests/acceptance/receiver.e2e.ts:57:3 › 1.2-COMP-001 [P1] E01-REQ-11 typing 100.3 then Enter changes the band (520ms)
+  ✓   39 tests/acceptance/receiver.e2e.ts:70:1 › 1.2-COMP-002 [P1] E01-REQ-11 a text that is not a number restores the frequency (678ms)
+  ✓   40 tests/acceptance/receiver.e2e.ts:87:3 › 1.2-COMP-003 [P1] E01-REQ-12 the picture follows the mouse on the curve (4.5s)
+  ✓   41 tests/acceptance/receiver.e2e.ts:87:3 › 1.2-COMP-003 [P1] E01-REQ-12 the picture follows the mouse on the spectrogram (4.4s)
+  ✓   42 tests/acceptance/receiver.e2e.ts:131:1 › 1.2-COMP-004 [P1] E01-REQ-13 the history keeps its frequencies when the band changes (596ms)
+  ✓   43 tests/acceptance/receiver.e2e.ts:172:1 › 1.2-COMP-005 [P1] E01-REQ-14 an out-of-range frequency is explained until the next change (2.1s)
+  ✓   44 tests/acceptance/receiver.e2e.ts:195:1 › 1.2-COMP-010 [P1] E01-REQ-14 an old refusal does not come back with its band (481ms)
+  ✓   45 tests/acceptance/receiver.e2e.ts:212:1 › 1.2-COMP-011 [P1] E01-REQ-14 a refusal shows even right after an accepted change (1.3s)
+  ✓   46 tests/acceptance/receiver.e2e.ts:234:1 › 1.2-COMP-006 [P1] E01-REQ-15 the gain takes the values of the source and shows the active one (571ms)
+  ✓   47 tests/acceptance/receiver.e2e.ts:249:1 › 1.2-COMP-007 [P1] E01-REQ-17 the saturation alert follows the state (386ms)
+  ✓   48 tests/acceptance/receiver.e2e.ts:269:1 › 1.2-COMP-008 [P1] E01-REQ-05 the controls are disabled before the first connection (666ms)
+  ✓   49 tests/acceptance/receiver.e2e.ts:285:1 › 1.2-COMP-009 [P1] E01-REQ-06 the controls are disabled while the link is lost (851ms)
+  ✓   50 tests/acceptance/receiver.e2e.ts:309:1 › 1.2-E2E-001 [P1] E01-REQ-11 to 17 the whole journey, up to saturation and back (4.4s)
+  ✓   51 tests/acceptance/receiver.e2e.ts:347:1 › 1.2-E2E-002 [P1] AD-6 a second page follows the settings of the first (3.2s)
+  ✓   52 tests/acceptance/receiver.e2e.ts:369:1 › 1.2-E2E-003 [P1] story limits: the display goes on while the gain keeps moving (5.5s)
+  ✓   53 tests/acceptance/screen.e2e.ts:30:1 › 1.1-COMP-001 [P1] E01-REQ-01 the newest line is at the top (348ms)
+  ✓   54 tests/acceptance/screen.e2e.ts:46:1 › 1.1-COMP-002 [P1] E01-REQ-02 the axis and the carriers share the right frequencies (913ms)
+  ✓   55 tests/acceptance/screen.e2e.ts:109:1 › 1.1-COMP-003 [P1] E01-REQ-03 levels are drawn in Inferno on a fixed scale (433ms)
+  ✓   56 tests/acceptance/screen.e2e.ts:139:1 › 1.1-COMP-004 [P1] E01-REQ-05 the first connection is announced until it succeeds (3.1s)
+  ✓   57 tests/acceptance/screen.e2e.ts:153:1 › 8.2-COMP-001 [P2] story limits: Spectre and Radio are the only tabs (285ms)
+  ✓   58 tests/acceptance/screen.e2e.ts:158:1 › 1.1-COMP-006 [P2] frequency and gain show the state of the backend, and REC is absent (368ms)
+  ✓   59 tests/acceptance/sdr-recovery.e2e.ts:107:1 › 2.2-E2E-001 [P1] E02-REQ-18 E02-REQ-21 E02-REQ-23 the SDR is plugged after the start (3.6s)
+  ✓   60 tests/acceptance/sdr-recovery.e2e.ts:129:1 › 2.2-E2E-002 [P1] E02-REQ-19 E02-REQ-21 E02-REQ-22 the message of the SDR shows as it is (2.4s)
+  ✓   61 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-003 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes absent (3.8s)
+  ✓   62 tests/acceptance/sdr-recovery.e2e.ts:151:3 › 2.2-E2E-004 [P1] E02-REQ-20 E02-REQ-22 no gesture reaches an SDR that becomes in error (3.7s)
+  ✓   63 tests/acceptance/sdr-recovery.e2e.ts:183:1 › 2.2-E2E-005 [P1] E02-REQ-20 E02-REQ-23 an SDR that falls silent is in error, then comes back (6.1s)
+  ✓   64 tests/acceptance/sdr-recovery.e2e.ts:200:1 › 2.2-E2E-006 [P1] E02-REQ-24 E02-REQ-26 the same band comes back in an empty spectrogram, twice (11.8s)
+  ✓   65 tests/acceptance/sdr-recovery.e2e.ts:249:1 › 2.2-E2E-007 [P2] the lost link with the Raspberry Pi hides the cause of the SDR (1.7s)
+  ✓   66 tests/acceptance/sdr.e2e.ts:74:1 › 2.1-E2E-001 [P1] E02-REQ-01 E02-REQ-03 E02-REQ-04 the band shows without any setting (3.7s)
+  ✓   67 tests/acceptance/sdr.e2e.ts:108:1 › 2.1-E2E-002 [P1] E02-REQ-05 the losses add up since the start, even after a reload (1.6s)
+  ✓   68 tests/acceptance/sdr.e2e.ts:122:1 › 2.1-COMP-001 [P2] E02-REQ-05 the counter of an hour of losses stays readable (444ms)
+  ✓   69 tests/acceptance/sdr.e2e.ts:133:1 › 2.1-E2E-003 [P1] E02-REQ-09 E02-REQ-12 the band changes with the keyboard and the mouse (2.9s)
+  ✓   70 tests/acceptance/sdr.e2e.ts:161:1 › 2.1-E2E-004 [P1] E02-REQ-10 a frequency out of the limits of the SDR is explained (2.3s)
+  ✓   71 tests/acceptance/sdr.e2e.ts:185:1 › 2.1-E2E-005 [P1] E02-REQ-11 E02-REQ-12 an arrow key takes the next gain of the SDR (2.1s)
+  ✓   72 tests/acceptance/sdr.e2e.ts:204:1 › 2.1-E2E-006 [P1] E02-REQ-14 the message of the SDR shows when it refuses a setting (3.1s)
+  ✓   73 tests/acceptance/radio-rds.e2e.ts:111:1 › 8.3-E2E-001 [P1] E08-REQ-29 E08-REQ-30 the display shows the name, then the text below (6.1s)
+  ✘   74 tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.0s)
+  ✓   75 tests/acceptance/radio-rds.e2e.ts:153:1 › 8.3-E2E-003 [P1] E08-REQ-31 nothing of the former station comes back (16.0s)
+  ✓   76 tests/acceptance/radio-rds.e2e.ts:168:1 › 8.3-E2E-004 [P1] E08-REQ-32 a station without RDS plays for 30 s (32.7s)
+  ✓   77 tests/acceptance/radio-rds.e2e.ts:187:1 › 8.3-E2E-005 [P1] E08-REQ-29 E08-REQ-30 a refused station hides the text, not the name (6.5s)
+  ✓   78 tests/acceptance/radio-rds.e2e.ts:208:3 › 8.3-E2E-006 [P1] E08-REQ-29 a failure takes the place of the name: unplug (9.2s)
+  ✓   79 tests/acceptance/radio-rds.e2e.ts:208:3 › 8.3-E2E-006 [P1] E08-REQ-29 a failure takes the place of the name: fail (9.5s)
+  ✓   80 tests/acceptance/radio-rds.e2e.ts:226:1 › 8.3-E2E-007 [P1] E08-REQ-29 a lost link takes the place of the name (7.8s)
+  ✓   81 tests/acceptance/radio-sound.e2e.ts:103:1 › 8.5-COMP-001 [P1] E08-REQ-44 Mono plays both channels on each side (3.6s)
+  ✓   82 tests/acceptance/radio-sound.e2e.ts:131:1 › 8.5-COMP-002 [P1] E08-REQ-45 MONO takes the place of STEREO (1.0s)
+  ✓   83 tests/acceptance/radio-sound.e2e.ts:153:3 › 8.5-COMP-003 [P1] E08-REQ-46 Graves changes 60 Hz and not 1 kHz (5.2s)
+  ✓   84 tests/acceptance/radio-sound.e2e.ts:153:3 › 8.5-COMP-004 [P1] E08-REQ-47 Aigus changes 12000 Hz and not 1 kHz (5.0s)
+  ✓   85 tests/acceptance/radio-sound.e2e.ts:182:1 › 8.5-COMP-005 [P1] E08-REQ-48 a double click puts one setting back to 0 dB (3.4s)
+  ✓   86 tests/acceptance/radio-sound.e2e.ts:207:1 › 8.5-COMP-006 [P1] E08-REQ-49 the five settings are there after a reload (2.2s)
+  ✓   87 tests/acceptance/radio-sound.e2e.ts:261:3 › 8.5-COMP-007 [P1] E08-REQ-49 the page opens with a cut text in its memory (528ms)
+  ✓   88 tests/acceptance/radio-sound.e2e.ts:261:3 › 8.5-COMP-007 [P1] E08-REQ-49 the page opens with null in its memory (528ms)
+  ✓   89 tests/acceptance/radio-sound.e2e.ts:261:3 › 8.5-COMP-007 [P1] E08-REQ-49 the page opens with a list in its memory (526ms)
+  ✓   90 tests/acceptance/radio-sound.e2e.ts:261:3 › 8.5-COMP-007 [P1] E08-REQ-49 the page opens with wrong fields among right ones in its memory (515ms)
+  ✓   91 tests/acceptance/radio-sound.e2e.ts:261:3 › 8.5-COMP-007 [P1] E08-REQ-49 the page opens with missing and fractional fields in its memory (532ms)
+  ✓   92 tests/acceptance/radio-sound.e2e.ts:269:1 › 8.5-COMP-008 [P1] E08-REQ-49 a page that is already open keeps its settings (2.1s)
+  ✓   93 tests/acceptance/radio-sound.e2e.ts:286:1 › 8.5-COMP-009 [P1] E08-REQ-50 each sound raises its own bar, from left to right (3.0s)
+  ✓   94 tests/acceptance/radio-sound.e2e.ts:308:1 › 8.5-COMP-010 [P1] E08-REQ-51 the peak stays above, then comes down (6.3s)
+  ✓   95 tests/acceptance/radio-sound.e2e.ts:342:1 › 8.5-COMP-011 [P1] E08-REQ-52 the bars follow Graves, and neither Muet nor Volume (6.7s)
+  ✓   96 tests/acceptance/radio-sound.e2e.ts:373:1 › 8.5-COMP-012 [P1] E08-REQ-53 no bar without any sound (4.3s)
+  ✓   97 tests/acceptance/radio-sound.e2e.ts:383:1 › 8.5-COMP-013 [P1] E08-REQ-53 no bar while the browser blocks the sound (1.7s)
+  ✓   98 tests/acceptance/radio-sound.e2e.ts:393:1 › 8.5-COMP-014 [P1] E08-REQ-54 the line shows Graves on the left and Aigus on the right (908ms)
+  ✓   99 tests/acceptance/radio-sound.e2e.ts:426:1 › 8.5-COMP-015 [P1] E08-REQ-55 the whole tab shows without scrolling (743ms)
+  ✓  100 tests/acceptance/radio-sound.e2e.ts:465:3 › 8.5-COMP-016 [P1] contract: the sound settings still work while the link is lost (873ms)
+  ✓  101 tests/acceptance/radio-sound.e2e.ts:465:3 › 8.5-COMP-016 [P1] contract: the sound settings still work while the SDR is missing (942ms)
+  ✓  102 tests/acceptance/radio-sound.e2e.ts:484:1 › 8.5-E2E-001 [P1] E08-REQ-44 E08-REQ-45 E08-REQ-50 E08-REQ-53 a real backend, and an SDR that leaves (8.4s)
+  ✓  103 tests/acceptance/radio.e2e.ts:135:1 › 8.2-E2E-001 [P1] E08-REQ-05 E08-REQ-08 E08-REQ-14 the last station plays when the radio opens (6.9s)
+  ✓  104 tests/acceptance/radio.e2e.ts:165:1 › 8.2-E2E-002 [P1] E08-REQ-07 every page shows the tab of the active mode (4.9s)
+  ✓  105 tests/acceptance/radio.e2e.ts:182:3 › 8.2-E2E-003 [P1] E08-REQ-10 the radio is refused without SDR (1.6s)
+  ✓  106 tests/acceptance/radio.e2e.ts:182:3 › 8.2-E2E-003 [P1] E08-REQ-10 the radio is refused when the SDR refuses the band (2.5s)
+  ✓  107 tests/acceptance/radio.e2e.ts:182:3 › 8.2-E2E-003 [P1] E08-REQ-10 the radio is refused at another sample rate (2.1s)
+  ✓  108 tests/acceptance/radio.e2e.ts:201:1 › 8.2-E2E-004 [P1] E08-REQ-11 a typed station plays at the nearest 0.1 MHz (8.3s)
+  ✓  109 tests/acceptance/radio.e2e.ts:222:1 › 8.2-E2E-005 [P1] E08-REQ-12 a frequency out of the FM band keeps the station (5.7s)
+  ✓  110 tests/acceptance/radio.e2e.ts:239:1 › 8.2-E2E-006 [P1] E08-REQ-15 the STEREO lamp follows the station (3.1s)
+  ✓  111 tests/acceptance/radio.e2e.ts:250:1 › 8.2-E2E-007 [P1] E08-REQ-16 the volume goes from silence to the highest level (5.1s)
+  ✓  112 tests/acceptance/radio.e2e.ts:268:1 › 8.2-E2E-008 [P1] E08-REQ-17 E08-REQ-18 mute keeps the volume (6.5s)
+  ✓  113 tests/acceptance/radio.e2e.ts:292:1 › 8.2-E2E-009 [P1] E08-REQ-19 a click starts the sound that the browser blocks (6.0s)
+  ✓  114 tests/acceptance/radio.e2e.ts:313:1 › 8.2-E2E-010 [P1] E08-REQ-20 the gain takes the next value of the SDR (2.4s)
+  ✓  115 tests/acceptance/radio.e2e.ts:326:1 › 8.2-E2E-011 [P1] E08-REQ-21 the tab shows the source, the losses and the saturation (4.6s)
+  ✓  116 tests/acceptance/radio.e2e.ts:381:3 › 8.2-E2E-012 [P1] E08-REQ-22 E08-REQ-24 E08-REQ-25 E08-REQ-26 the SDR fails and returns: unplug (8.4s)
+  ✓  117 tests/acceptance/radio.e2e.ts:381:3 › 8.2-E2E-012 [P1] E08-REQ-22 E08-REQ-24 E08-REQ-25 E08-REQ-26 the SDR fails and returns: fail (7.8s)
+  ✓  118 tests/acceptance/radio.e2e.ts:394:1 › 8.2-E2E-013 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 E08-REQ-26 the link fails and returns (8.6s)
+  ✓  119 tests/acceptance/radio.e2e.ts:419:1 › 8.2-E2E-014 [P1] E08-REQ-23 E08-REQ-24 E08-REQ-25 the backend stops during the sound (4.7s)
+
+
+  1) tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('group', { name: 'Texte de la station', exact: true })
+    Expected: "Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."
+    Received: ""
+    Timeout:  20000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('group', { name: 'Texte de la station', exact: true }) with timeout 20000ms
+      - waiting for getByRole('group', { name: 'Texte de la station', exact: true })
+        41 × locator resolved to <div role="group" aria-label="Texte de la station" class="min-h-7 text-[17px] whitespace-pre-wrap"></div>
+           - unexpected value ""
+
+
+      132 |     const recorded = await record(page);
+      133 |     broadcast(backend, { name: NAME, text: TEXT });
+    > 134 |     await expect(stationText(page)).toHaveText(TEXT, RDS_LIMIT);
+          |                                     ^
+      135 |     // The longest text fits: nothing is cut, and the page does not scroll.
+      136 |     const overflow = await stationText(page).evaluate((text) => {
+      137 |       const root = document.scrollingElement!;
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:134:37
+        at withRadio (/home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:60:5)
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:130:3
+
+    Error Context: ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+  118 passed (7.7m)
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

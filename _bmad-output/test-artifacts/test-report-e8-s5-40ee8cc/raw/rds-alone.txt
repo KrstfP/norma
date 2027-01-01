@@ -1,0 +1,129 @@
+$ docker run --rm --init --ipc=host -u 1000:1000 -e HOME=/tmp -v $PWD:$PWD -v $HOME/.local/share/uv:$HOME/.local/share/uv:ro -w $PWD/frontend sdrlab-browser-tests npx playwright test --reporter=list --output=/tmp/out radio-rds -g 8.3-E2E-002 --repeat-each=3
+
+Running 3 tests using 1 worker
+
+  ✘  1 tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.4s)
+  ✘  2 tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.6s)
+  ✘  3 tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.1s)
+
+
+  1) tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('group', { name: 'Texte de la station', exact: true })
+    Expected: "Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."
+    Received: ""
+    Timeout:  20000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('group', { name: 'Texte de la station', exact: true }) with timeout 20000ms
+      - waiting for getByRole('group', { name: 'Texte de la station', exact: true })
+        41 × locator resolved to <div role="group" aria-label="Texte de la station" class="min-h-7 text-[17px] whitespace-pre-wrap"></div>
+           - unexpected value ""
+
+
+      132 |     const recorded = await record(page);
+      133 |     broadcast(backend, { name: NAME, text: TEXT });
+    > 134 |     await expect(stationText(page)).toHaveText(TEXT, RDS_LIMIT);
+          |                                     ^
+      135 |     // The longest text fits: nothing is cut, and the page does not scroll.
+      136 |     const overflow = await stationText(page).evaluate((text) => {
+      137 |       const root = document.scrollingElement!;
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:134:37
+        at withRadio (/home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:60:5)
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:130:3
+
+    Error Context: ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('group', { name: 'Texte de la station', exact: true })
+    Expected: "Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."
+    Received: ""
+    Timeout:  20000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('group', { name: 'Texte de la station', exact: true }) with timeout 20000ms
+      - waiting for getByRole('group', { name: 'Texte de la station', exact: true })
+        41 × locator resolved to <div role="group" aria-label="Texte de la station" class="min-h-7 text-[17px] whitespace-pre-wrap"></div>
+           - unexpected value ""
+
+
+      132 |     const recorded = await record(page);
+      133 |     broadcast(backend, { name: NAME, text: TEXT });
+    > 134 |     await expect(stationText(page)).toHaveText(TEXT, RDS_LIMIT);
+          |                                     ^
+      135 |     // The longest text fits: nothing is cut, and the page does not scroll.
+      136 |     const overflow = await stationText(page).evaluate((text) => {
+      137 |       const root = document.scrollingElement!;
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:134:37
+        at withRadio (/home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:60:5)
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:130:3
+
+    Error Context: ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('group', { name: 'Texte de la station', exact: true })
+    Expected: "Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."
+    Received: ""
+    Timeout:  20000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('group', { name: 'Texte de la station', exact: true }) with timeout 20000ms
+      - waiting for getByRole('group', { name: 'Texte de la station', exact: true })
+        41 × locator resolved to <div role="group" aria-label="Texte de la station" class="min-h-7 text-[17px] whitespace-pre-wrap"></div>
+           - unexpected value ""
+
+
+      132 |     const recorded = await record(page);
+      133 |     broadcast(backend, { name: NAME, text: TEXT });
+    > 134 |     await expect(stationText(page)).toHaveText(TEXT, RDS_LIMIT);
+          |                                     ^
+      135 |     // The longest text fits: nothing is cut, and the page does not scroll.
+      136 |     const overflow = await stationText(page).evaluate((text) => {
+      137 |       const root = document.scrollingElement!;
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:134:37
+        at withRadio (/home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:60:5)
+        at /home/christophe/norma/frontend/tests/acceptance/radio-rds.e2e.ts:130:3
+
+    Error Context: ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+    tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+    tests/acceptance/radio-rds.e2e.ts:127:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone 
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

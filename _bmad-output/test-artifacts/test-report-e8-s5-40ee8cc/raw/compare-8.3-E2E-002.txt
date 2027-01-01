@@ -1,0 +1,52 @@
+== round 1, before84
+  ✓  1 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (21.6s)
+  ✓  2 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (21.5s)
+  2 passed (44.8s)
+ 19:42:24 up 12:04,  2 users,  load average: 1.38, 1.05, 1.42
+sdrlab 29.31%
+== round 1, before85
+  ✘  1 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (23.9s)
+  ✘  2 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (23.8s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/error-context.md
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/error-context.md
+  2 failed
+ 19:43:19 up 12:05,  2 users,  load average: 3.76, 1.80, 1.66
+sdrlab 28.83%
+== round 1, story85
+  ✘  1 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.2s)
+  ✘  2 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.2s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/error-context.md
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/error-context.md
+  2 failed
+ 19:44:14 up 12:06,  2 users,  load average: 5.45, 2.63, 1.95
+sdrlab 29.43%
+== round 2, before84
+  ✓  1 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (22.1s)
+  ✓  2 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (21.7s)
+  2 passed (45.5s)
+ 19:45:03 up 12:07,  2 users,  load average: 4.17, 2.68, 2.01
+sdrlab 28.86%
+== round 2, before85
+  ✘  1 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.1s)
+  ✘  2 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.1s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/error-context.md
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/error-context.md
+  2 failed
+ 19:45:57 up 12:08,  2 users,  load average: 5.04, 3.17, 2.21
+sdrlab 29.29%
+== round 2, story85
+  ✘  1 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.5s)
+  ✘  2 tests/acceptance/radio-rds.e2e.ts:141:1 › 8.3-E2E-002 [P1] E08-REQ-30 a text of 64 characters, then the next one alone (24.3s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone/error-context.md
+    Error: expect(locator).toHaveText(expected) failed
+    Error Context: ../../../../../../out/radio-rds.e2e.ts-8-3-E2E-0-3dda7-ers-then-the-next-one-alone-repeat1/error-context.md
+  2 failed
+ 19:46:52 up 12:09,  2 users,  load average: 6.30, 3.81, 2.48
+sdrlab 29.19%
