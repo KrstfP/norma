@@ -42,6 +42,8 @@ export interface ReceiverState {
   lostSamples?: number;
   /** Station of the radio: the mode is then `fm_radio`. */
   stationHz?: number;
+  /** Whether this station broadcasts in stereo. */
+  stereo?: boolean;
   /** Why the SDR does not work. */
   error?: { code: "absent" | "failed"; message: string } | null;
 }
@@ -55,6 +57,12 @@ export interface Command {
   gain_db?: number;
 }
 
+/** Frequency in Hz and amplitude, where 1 is full scale. */
+export type Tone = [hz: number, amplitude: number];
+
+const SOUND_RATE_HZ = 48_000;
+const PACKET_FRAMES = 2_400; // 50 ms
+
 /** A backend that sends its state every second, and only the lines a test chooses.
  *
  * It accepts every command, but a test decides when the state changes. */
@@ -66,6 +74,9 @@ export class MockBackend {
   readonly stations: number[] = [];
   private lineNumber = 0;
   private socket?: WebSocketRoute;
+  private soundSocket?: WebSocketRoute;
+  private tones: Tone[][] | null = null;
+  private packetNumber = 0;
 
   private constructor(private readonly state: ReceiverState) {}
 
@@ -78,9 +89,20 @@ export class MockBackend {
       backend.socket = socket;
       backend.sendState();
     });
-    await page.routeWebSocket(/\/ws\/audio$/, () => {}); // open, and silent
+    // Silent until `play`.
+    await page.routeWebSocket(/\/ws\/audio$/, (socket) => {
+      backend.soundSocket = socket;
+    });
     const heartbeat = setInterval(() => backend.sendState(), 1000);
-    page.once("close", () => clearInterval(heartbeat));
+    const started = Date.now();
+    const sound = setInterval(() => {
+      // By the clock: a late timer sends what it owes, and the sound never drifts.
+      while (backend.packetNumber < (Date.now() - started) / 50) backend.sendSound();
+    }, 25);
+    page.once("close", () => {
+      clearInterval(heartbeat);
+      clearInterval(sound);
+    });
     await openInterface(page);
     // Playwright asks the latest route first: this one must come after those of the page.
     await page.route("**/api/receiver", async (route) => {
@@ -121,6 +143,29 @@ export class MockBackend {
     this.sendState();
   }
 
+  /** Send these tones from now on, or no sound at all for null. */
+  play(left: Tone[] | null, right = left): void {
+    this.tones = left && [left, right!];
+  }
+
+  private sendSound(): void {
+    const number = this.packetNumber++;
+    if (!this.tones) return;
+    const packet = Buffer.alloc(8 + 4 * PACKET_FRAMES);
+    packet.writeUInt8(1, 0);
+    packet.writeUInt8(2, 1);
+    packet.writeUInt16LE(PACKET_FRAMES, 2);
+    packet.writeUInt32LE(number, 4);
+    this.tones.forEach((tones, side) => {
+      for (let i = 0; i < PACKET_FRAMES; i++) {
+        const seconds = (number * PACKET_FRAMES + i) / SOUND_RATE_HZ;
+        const value = tones.reduce((sum, [hz, a]) => sum + a * Math.sin(2 * Math.PI * hz * seconds), 0);
+        packet.writeInt16LE(Math.round(32767 * value), 8 + 4 * i + 2 * side);
+      }
+    });
+    this.soundSocket?.send(packet);
+  }
+
   /** Drop the connection. The page then tries to connect again. */
   async cutLink(page: Page): Promise<void> {
     await page.routeWebSocket(/\/ws\?/, (socket) => socket.close());
@@ -147,7 +192,7 @@ export class MockBackend {
         radio: stationHz
           ? {
               station_frequency_hz: stationHz,
-              stereo_pilot: false,
+              stereo_pilot: this.state.stereo ?? false,
               rds: { name: null, text: null },
             }
           : null,

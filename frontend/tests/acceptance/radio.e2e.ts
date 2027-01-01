@@ -3,8 +3,9 @@
 // The station plays 1 kHz on the left and 3 kHz on the right. The page is served under a plain-HTTP
 // name, like on the Raspberry Pi: what the browser keeps for secure contexts is missing (AD-18).
 
-import { type BrowserContext, expect, type Page, test, type WebSocket } from "@playwright/test";
+import { expect, type Page, test, type WebSocket } from "@playwright/test";
 import { Backend, freePort, LOST_MESSAGE, PLAIN_HOST, Relay } from "./harness";
+import { blockSound, tapLoudspeakers } from "./sound";
 
 test.use({
   actionTimeout: 5_000, // a missing control fails now, not at the end of the test
@@ -41,55 +42,6 @@ const shown = (page: Page, text: string) => page.getByText(text, { exact: true }
 /** Value of a slider, made of an input or of any element with its ARIA attributes. */
 const valueOf = (page: Page) =>
   volume(page).evaluate((e) => Number(e.getAttribute("aria-valuenow") ?? (e as HTMLInputElement).value));
-
-/** Listen to what the page sends to the loudspeakers, whatever comes before. */
-async function tapLoudspeakers(context: BrowserContext): Promise<void> {
-  await context.addInitScript(() => {
-    const taps = new Map<BaseAudioContext, AnalyserNode[]>();
-    const connect = AudioNode.prototype.connect as (...args: unknown[]) => unknown;
-    function patched(this: AudioNode, target: unknown, ...rest: unknown[]) {
-      if (target instanceof AudioDestinationNode) {
-        const audio = target.context;
-        if (!taps.has(audio)) {
-          const both = new GainNode(audio, { channelCount: 2, channelCountMode: "explicit" });
-          const split = new ChannelSplitterNode(audio, { numberOfOutputs: 2 });
-          connect.call(both, split);
-          const ears = [0, 1].map((side) => {
-            const ear = new AnalyserNode(audio, { fftSize: 32768 });
-            connect.call(split, ear, side);
-            return ear;
-          });
-          taps.set(audio, ears);
-          Object.assign(ears, { both });
-        }
-        connect.call(this, (taps.get(audio) as unknown as { both: GainNode }).both);
-      }
-      return connect.call(this, target, ...rest);
-    }
-    AudioNode.prototype.connect = patched as typeof AudioNode.prototype.connect;
-    Object.assign(window, { taps });
-  });
-}
-
-/** Block the sound until a real click or key, as a browser does on a page that nobody touched.
- *
- * Chromium cannot show its own rule here: Playwright reads a page with a simulated gesture. */
-async function blockSound(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    let touched = false;
-    for (const event of ["pointerdown", "keydown"])
-      addEventListener(event, () => (touched = true), { capture: true });
-    window.AudioContext = class extends AudioContext {
-      constructor(options?: AudioContextOptions) {
-        super(options);
-        if (!touched) void super.suspend();
-      }
-      resume(): Promise<void> {
-        return touched ? super.resume() : new Promise(() => {}); // it waits, without any error
-      }
-    };
-  });
-}
 
 interface Sound {
   contexts: number;
