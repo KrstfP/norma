@@ -1,22 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import type { RadioState } from "@/signal/messages";
+import { loadSettings, type SoundSettings, saveSettings } from "./settings";
 import { RadioSound } from "./sound";
-
-const FIRST_VOLUME = 60;
 
 /**
  * The sound of this page. `radio` is null when the radio does not show, or cannot be reached.
  * `failed` tells that the receiver does not work.
  */
 export function useRadioSound(radio: RadioState | null, failed: boolean) {
-  const [volume, setVolume] = useState(FIRST_VOLUME);
-  const [muted, setMuted] = useState(false);
+  // Read once: another page may change what the browser keeps.
+  const [settings, setSettings] = useState(loadSettings);
   const [blocked, setBlocked] = useState(false);
-  const [sound] = useState(() => new RadioSound(setBlocked));
+  const [sound] = useState(() => new RadioSound(settings, setBlocked));
   const stationHz = radio?.station_frequency_hz;
   const open = radio !== null;
 
-  useEffect(() => sound.setVolume(volume, muted), [sound, volume, muted]);
+  useEffect(() => sound.apply(settings), [sound, settings]);
 
   useEffect(() => {
     if (!open) return;
@@ -31,14 +30,17 @@ export function useRadioSound(radio: RadioState | null, failed: boolean) {
   }, [sound, stationHz, failed]);
 
   return {
-    volume,
-    setVolume,
-    muted,
-    setMuted,
+    settings,
+    change: (changed: Partial<SoundSettings>) => {
+      const next = { ...settings, ...changed };
+      setSettings(next);
+      saveSettings(next);
+    },
     blocked,
     /** To call from a click, which allows the sound. */
     unlock: () => sound.unlock(),
+    listen: () => sound.listen(),
   };
 }
 
-export type SoundSettings = ReturnType<typeof useRadioSound>;
+export type PageSound = ReturnType<typeof useRadioSound>;

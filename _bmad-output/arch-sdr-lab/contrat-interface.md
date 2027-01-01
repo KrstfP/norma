@@ -2,12 +2,12 @@
 title: "Contrat d'interface de SDR Lab"
 status: final
 created: "2026-12-25"
-updated: "2026-12-31"
+updated: "2027-01-01"
 ---
 
 # Contrat d'interface de SDR Lab
 
-Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et les stories 2 à 4 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
+Ce contrat permet d'écrire les tests, le backend et le frontend séparément. Il couvre les stories 1, 2 et 4 de E01, les stories 1 et 2 de E02, et les stories 2 à 5 de E08 (radio FM). Les stories suivantes ajoutent leurs champs ici ; un lecteur ignore les champs qu'il ne connaît pas. Les règles viennent de l'[architecture](arch-spine-sdr-lab.md).
 
 ## Configuration
 
@@ -343,6 +343,43 @@ Ces éléments sont dans l'onglet Radio. Le backend ne reçoit rien de plus que 
 - **Clic :** un appui puis un relâchement du bouton principal, sans que la souris s'éloigne de plus de 3 pixels CSS du point d'appui. Le clic vaut au point d'appui. Tout autre geste est un glissement : il n'envoie aucune commande et ne déplace pas l'image, même s'il revient à son départ.
 - Un clic sous 87,5 MHz ou au-dessus de 108 MHz sur le spectrogramme envoie la demande. Le refus du backend s'affiche comme celui d'une fréquence saisie.
 - Quand la source est absente ou en erreur, ou que la liaison est perdue, un clic n'envoie rien et la lecture est invisible.
+
+### Réglages et analyseur du son
+
+Ces éléments sont dans l'onglet Radio. Tout se passe dans le navigateur : le backend ne change pas (AD-19).
+
+**Réglages**
+
+- « Graves » et « Aigus » sont deux curseurs (rôle `slider`) portant ces noms, de -10 à 10 par pas de 1. Leur valeur s'affiche à côté, avec son signe : `+4 dB`, `0 dB`, `-3 dB`. Un double-clic sur un curseur le remet à 0.
+- « Mono » est un bouton dont `aria-pressed` donne l'état.
+- Le témoin « MONO » suit les règles des deux autres. Mono activé l'allume et éteint « STEREO », quelle que soit la station.
+- En mono, chaque haut-parleur reçoit la moyenne des deux voies.
+- Les graves agissent au-dessous de 200 Hz environ et les aigus au-dessus de 3 kHz environ. Un son de 1 kHz change de 1 dB au plus.
+- Ces réglages, le volume et Muet restent actifs quand la source ou la liaison manque.
+
+**Mémoire**
+
+- Le navigateur garde les cinq réglages dans `localStorage`, clé `sdrlab.sound`, en JSON :
+
+  ```json
+  {"volume": 60, "bass": 0, "treble": 0, "muted": false, "mono": false}
+  ```
+
+- Ces valeurs sont aussi celles de départ. Un champ absent, d'un autre type, hors de sa plage ou non entier prend la sienne ; les autres champs sont gardés. Un texte illisible donne les cinq valeurs de départ.
+- Une page lit cette clé à son ouverture seulement : elle ne suit pas les réglages d'une autre page ouverte.
+
+**Analyseur**
+
+- L'analyseur est un `canvas` (rôle `img`) nommé « Analyseur du son ». Les repères de fréquence sont en texte HTML, hors du `canvas`.
+- Il est divisé en 28 colonnes de même largeur, une par barre, et en 16 rangées de même hauteur, une par segment. Le centre de la barre `i`, de 0 à 27, vaut `40 × 375^(i / 27)` Hz, soit de 40 Hz à 15 kHz. Chaque barre couvre les fréquences plus proches de son centre que des autres, sur une échelle logarithmique.
+- Une barre montre le niveau le plus haut de ses fréquences, sur 60 dB, du bas vers le haut.
+- Au centre de chaque segment, hors du trait : `#5FF2D2` s'il est allumé, `#D6FFF6` pour la crête au-dessus de la barre, sombre s'il est éteint.
+- La crête suit la barre vers le haut, puis redescend d'environ 27 dB par seconde.
+- Sans son reçu, ou quand le navigateur bloque le son, aucun segment n'est allumé et les crêtes disparaissent, en 3 s au plus.
+- Le trait est `#FFB347`, cerné de noir. À 0 dB, il est horizontal. Il monte à gauche avec les graves et à droite avec les aigus, et descend avec des valeurs négatives. Il reste visible sans son.
+- Mesure : après Mono, Graves et Aigus, avant Volume et Muet.
+
+**Écran :** à 1280 × 720, tout l'onglet tient sans défilement, avec 170 px de spectrogramme au moins.
 
 ### Palette
 

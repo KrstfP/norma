@@ -67,6 +67,7 @@ function Lamp({ name, lit }: { name: string; lit: boolean }) {
 interface StationDisplayProps {
   frequencyHz: number;
   stereo: boolean;
+  mono: boolean;
   muted: boolean;
   name: string | null;
   text: string | null;
@@ -74,22 +75,26 @@ interface StationDisplayProps {
   refusal: string | null;
   /** Why the radio does not play, in place of the name and of the text. */
   problem: ReactNode;
+  /** What fills the space on the right of the lamps. */
+  analyser: ReactNode;
   /** What comes below the text. */
   children: ReactNode;
 }
 
 /** The front of a car radio. */
 export function StationDisplay(props: StationDisplayProps) {
-  const { frequencyHz, stereo, muted, name, text, refusal, problem, children } = props;
+  const { frequencyHz, stereo, mono, muted, name, text, refusal, problem, analyser, children } = props;
   return (
     <div className="min-w-0 bg-[repeating-linear-gradient(0deg,#0000_0_2px,#5ff2d206_2px_3px)] px-7.5 py-6 text-display-lit">
       <div className="flex items-end gap-4">
         <FrequencyDigits frequencyHz={frequencyHz} />
         <div className="grid gap-2 font-mono text-[15px] font-semibold">
           <Lamp name="STEREO" lit={stereo} />
+          <Lamp name="MONO" lit={mono} />
           <Lamp name="MUET" lit={muted} />
           <span aria-hidden>MHz</span>
         </div>
+        {analyser}
       </div>
       <div role="status" className="mt-5 min-h-18 font-mono text-xl text-display-text">
         {problem || (
