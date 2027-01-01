@@ -21,7 +21,7 @@ services:
     environment:
       SDRLAB_SOURCE: rtlsdr
       # Values typed in the browser address bar, separated by commas.
-      SDRLAB_ALLOWED_HOSTS: ${SDRLAB_ALLOWED_HOSTS:-pi5-rf.local:8000,pi5-rf:8000,192.168.1.54:8000,localhost:8000}
+      SDRLAB_ALLOWED_HOSTS: ${SDRLAB_ALLOWED_HOSTS:-pi5-rf.local:8000,pi5-rf:8000,192.168.1.54:8000,localhost:8000,100.105.67.6:8000}
     logging:
       driver: local
       options:
