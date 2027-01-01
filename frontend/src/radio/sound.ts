@@ -1,6 +1,8 @@
 // Sound of the radio, from the backend to the loudspeakers (AD-18, AD-19).
 // Format: _bmad-output/arch-sdr-lab/contrat-interface.md
 
+import type { SoundSettings } from "./settings";
+
 const HEADER_BYTES = 8;
 const FORMAT_VERSION = 1;
 const SOUND = 2;
@@ -10,6 +12,12 @@ const LEAD_S = 0.3;
 const MIN_LEAD_S = 0.1;
 const MAX_LEAD_S = 0.6;
 const FADE_S = 0.005; // time constant: a sudden change of level clicks
+
+/** Middle of the slope of each tone setting: it is complete about one octave further. */
+export const BASS_HZ = 200;
+export const TREBLE_HZ = 3_000;
+/** About 6 Hz per point: the first bar of the analyser is only 9 Hz wide. */
+const SPECTRUM_SIZE = 8192;
 
 const RETRY_INTERVAL_MS = 1000;
 const ATTEMPT_LIMIT_MS = 2000;
@@ -63,18 +71,66 @@ export class Schedule {
 /** The ear hears ratios: a plain proportion would act mostly near 0. */
 const levelOf = (volume: number) => (volume / 100) ** 2;
 
+export interface SoundSpectrum {
+  /** In dB, from 0 Hz up. */
+  levels: Float32Array;
+  /** Between two levels. */
+  stepHz: number;
+}
+
+/** What the sound goes through, in this order. */
+interface Chain {
+  mixer: GainNode;
+  bass: BiquadFilterNode;
+  treble: BiquadFilterNode;
+  /** After the tone and before the volume: it still shows a muted sound (AD-19). */
+  analyser: AnalyserNode;
+  output: GainNode;
+}
+
+function buildChain(context: AudioContext): Chain {
+  const chain = {
+    mixer: new GainNode(context, { channelCountMode: "explicit" }),
+    // Always two channels: going from one to two would reset the filters, with a click.
+    bass: new BiquadFilterNode(context, {
+      type: "lowshelf",
+      frequency: BASS_HZ,
+      channelCountMode: "explicit",
+    }),
+    treble: new BiquadFilterNode(context, { type: "highshelf", frequency: TREBLE_HZ }),
+    analyser: new AnalyserNode(context, { fftSize: SPECTRUM_SIZE, smoothingTimeConstant: 0 }),
+    output: new GainNode(context, { gain: 0 }),
+  };
+  chain.mixer
+    .connect(chain.bass)
+    .connect(chain.treble)
+    .connect(chain.analyser)
+    .connect(chain.output)
+    .connect(context.destination);
+  return chain;
+}
+
+/** Change a level without a click. */
+function glide(param: AudioParam, value: number, now: number): void {
+  param.cancelScheduledValues(now);
+  // It starts from the current level by itself: not every browser tells it in `param.value`.
+  param.setTargetAtTime(value, now, FADE_S);
+}
+
 /** Plays the radio of the backend in this page. */
 export class RadioSound {
   private context: AudioContext | null = null;
-  private output: GainNode | null = null;
-  private level = 0;
+  private chain: Chain | null = null;
+  private settings: SoundSettings;
+  private readonly spectrum = new Float32Array(SPECTRUM_SIZE / 2);
   private readonly schedule = new Schedule();
   private readonly placed = new Set<AudioBufferSourceNode>();
   private stopLink: (() => void) | null = null;
   private startLimit: ReturnType<typeof setTimeout> | undefined;
   private readonly onBlocked: (blocked: boolean) => void;
 
-  constructor(onBlocked: (blocked: boolean) => void) {
+  constructor(settings: SoundSettings, onBlocked: (blocked: boolean) => void) {
+    this.settings = settings;
     this.onBlocked = onBlocked;
   }
 
@@ -82,8 +138,8 @@ export class RadioSound {
   unlock(): void {
     if (!this.context) {
       this.context = new AudioContext({ sampleRate: SAMPLE_RATE_HZ });
-      this.output = new GainNode(this.context, { gain: this.level });
-      this.output.connect(this.context.destination);
+      this.chain = buildChain(this.context);
+      this.apply(this.settings);
       this.context.onstatechange = () => this.watch();
     }
     if (this.context.state !== "running") void this.context.resume().catch(() => {});
@@ -117,14 +173,22 @@ export class RadioSound {
     this.schedule.reset();
   }
 
-  /** `volume` goes from 0 to 100. */
-  setVolume(volume: number, muted: boolean): void {
-    this.level = muted ? 0 : levelOf(volume);
-    if (!this.output) return;
-    const { gain, context } = this.output;
-    gain.cancelScheduledValues(context.currentTime);
-    // It starts from the current level by itself: not every browser tells it in `gain.value`.
-    gain.setTargetAtTime(this.level, context.currentTime, FADE_S);
+  apply(settings: SoundSettings): void {
+    this.settings = settings;
+    if (!this.chain) return;
+    const { mixer, bass, treble, output } = this.chain;
+    const now = this.context!.currentTime;
+    mixer.channelCount = settings.mono ? 1 : 2; // one channel is the average of both
+    glide(bass.gain, settings.bass, now);
+    glide(treble.gain, settings.treble, now);
+    glide(output.gain, settings.muted ? 0 : levelOf(settings.volume), now);
+  }
+
+  /** Return the sound being played, before the volume, or null while the browser blocks it. */
+  listen(): SoundSpectrum | null {
+    if (this.context?.state !== "running") return null; // the last sound would stay there
+    this.chain!.analyser.getFloatFrequencyData(this.spectrum);
+    return { levels: this.spectrum, stepHz: SAMPLE_RATE_HZ / SPECTRUM_SIZE };
   }
 
   private play({ left, right }: SoundPacket): void {
@@ -136,7 +200,7 @@ export class RadioSound {
     buffer.copyToChannel(left, 0);
     buffer.copyToChannel(right, 1);
     const node = new AudioBufferSourceNode(context, { buffer });
-    node.connect(this.output!);
+    node.connect(this.chain!.mixer);
     node.onended = () => this.placed.delete(node);
     node.start(start);
     this.placed.add(node);
