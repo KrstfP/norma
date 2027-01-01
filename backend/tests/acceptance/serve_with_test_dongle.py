@@ -275,7 +275,9 @@ class TestSource(RtlSdrSource):
 
 
 def report(**fields: object) -> None:
-    print(f"dongle {json.dumps(fields)}", file=sys.stderr, flush=True)
+    # One write for the whole line: print() makes two, and the server can write between them.
+    sys.stderr.write(f"dongle {json.dumps(fields)}\n")
+    sys.stderr.flush()
 
 
 if __name__ == "__main__":
