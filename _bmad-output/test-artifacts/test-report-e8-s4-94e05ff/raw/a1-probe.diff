@@ -1,0 +1,48 @@
+--- frontend/tests/acceptance/harness.ts	2026-12-31 21:12:32.359203114 +0100
++++ SCRATCH/after/frontend/tests/acceptance/harness.ts	2027-01-01 07:55:03.614392349 +0100
+@@ -1,6 +1,7 @@
+ // Black-box tools for the browser acceptance tests.
+ // Everything here follows _bmad-output/arch-sdr-lab/contrat-interface.md, never the product code.
+ 
++import { appendFileSync } from "node:fs";
+ import { expect, type Locator, type Page, test, type WebSocketRoute } from "@playwright/test";
+ import { type ChildProcess, spawn } from "node:child_process";
+ import { existsSync } from "node:fs";
+@@ -326,7 +327,7 @@
+     });
+     this.process = child;
+     child.on("error", (error) => (this.errors += error.message));
+-    child.stdout!.on("data", (chunk) => (this.output += chunk));
++    child.stdout!.on("data", (chunk) => { this.output += chunk; appendFileSync(process.env.MLOG!, `${Date.now()} J ${chunk}`); });
+     child.stderr!.on("data", (chunk) => (this.errors += chunk));
+     const deadline = Date.now() + 15_000;
+     let ready = false;
+--- frontend/tests/acceptance/radio-rds.e2e.ts	2026-12-31 18:34:44.007002787 +0100
++++ SCRATCH/after/frontend/tests/acceptance/radio-rds.e2e.ts	2027-01-01 07:55:03.616522317 +0100
+@@ -1,5 +1,6 @@
+ // Epic 8, story 3: the name and the text of the station (RDS) in the Radio tab.
+ 
++import { appendFileSync } from "node:fs";
+ import { expect, type Page, test, type WebSocket } from "@playwright/test";
+ import { Backend, freePort, LOST_MESSAGE, PLAIN_HOST, Relay } from "./harness";
+ 
+@@ -50,6 +51,19 @@
+   const port = ports?.port ?? (await freePort());
+   const browserPort = ports?.browserPort ?? port;
+   const backend = new Backend(port, browserPort, STATION);
++  const log = (t: string) => appendFileSync(process.env.MLOG!, `${Date.now()} ${t}\n`);
++  log("TEST");
++  page.on("websocket", (w) => {
++    log(`WS ${w.url()}`);
++    let n = 0, last = -1, miss = 0;
++    const timer = setInterval(() => { log(`${new URL(w.url()).pathname} binary=${n} missing=${miss}`); n = 0; miss = 0; }, 2000);
++    w.on("close", () => clearInterval(timer));
++    w.on("framereceived", ({ payload }) => {
++      if (typeof payload === "string") { const m = JSON.parse(payload); if (m.type === "state") log(`S lost=${m.lost_samples} ${JSON.stringify(m.radio)}`); return; }
++      n++;
++      if (w.url().includes("/ws/audio")) { const k = payload.readUInt32LE(4); if (last >= 0) miss += k - last - 1; last = k; }
++    });
++  });
+   try {
+     await backend.start();
+     if (rds) broadcast(backend, rds);

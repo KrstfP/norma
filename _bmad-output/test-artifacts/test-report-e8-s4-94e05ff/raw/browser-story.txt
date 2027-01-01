@@ -1,0 +1,25 @@
+
+Running 15 tests using 1 worker
+
+  ✓   1 tests/acceptance/radio-click.e2e.ts:101:1 › 8.4-COMP-001 [P1] E08-REQ-35 the radio shows the band in the palette of the Spectrum tab (1.7s)
+  ✓   2 tests/acceptance/radio-click.e2e.ts:129:1 › 8.4-COMP-002 [P1] E08-REQ-36 the marker frames the station that plays (629ms)
+  ✓   3 tests/acceptance/radio-click.e2e.ts:140:1 › 8.4-COMP-003 [P1] E08-REQ-37 a click on the spectrogram asks for the nearest 0.1 MHz (976ms)
+  ✓   4 tests/acceptance/radio-click.e2e.ts:159:1 › 8.4-COMP-004 [P1] E08-REQ-38 a click on the FM scale, from one end to the other (1.1s)
+  ✓   5 tests/acceptance/radio-click.e2e.ts:173:1 › 8.4-COMP-005 [P1] E08-REQ-39 E08-REQ-40 the needle shows the station, the clear zone the band (820ms)
+  ✓   6 tests/acceptance/radio-click.e2e.ts:191:1 › 8.4-COMP-006 [P1] E08-REQ-41 the frequency under the mouse, as a click would ask for it (1.2s)
+  ✓   7 tests/acceptance/radio-click.e2e.ts:217:1 › 8.4-COMP-007 [P1] E08-REQ-42 the history keeps its frequencies when the band changes (692ms)
+  ✓   8 tests/acceptance/radio-click.e2e.ts:249:1 › 8.4-COMP-008 [P1] E08-REQ-43 dragging the spectrogram changes neither the band nor the station (5.8s)
+  ✓   9 tests/acceptance/radio-click.e2e.ts:281:1 › 8.4-COMP-009 [P2] E08-REQ-37 E08-REQ-38 a hand that trembles still clicks, a drag never does (1.5s)
+  ✓  10 tests/acceptance/radio-click.e2e.ts:309:3 › 8.4-COMP-010 [P1] contract: no click and no reading while the link is lost (929ms)
+  ✓  11 tests/acceptance/radio-click.e2e.ts:309:3 › 8.4-COMP-010 [P1] contract: no click and no reading while the SDR is missing (933ms)
+  ✓  12 tests/acceptance/radio-click.e2e.ts:334:1 › 8.4-COMP-011 [P2] UX the whole radio fits on the screen, with its axis in MHz (479ms)
+  ✓  13 tests/acceptance/radio-click.e2e.ts:358:1 › 8.4-COMP-012 [P1] regression: a simple click in the Spectrum tab does nothing (690ms)
+  ✓  14 tests/acceptance/radio-click.e2e.ts:387:1 › 8.4-E2E-001 [P1] E08-REQ-36 to 40 from one signal to the next, with the mouse only (5.7s)
+  ✓  15 tests/acceptance/radio-click.e2e.ts:418:1 › 8.4-E2E-002 [P1] E08-REQ-37 a click below the FM band keeps the station and tells why (3.5s)
+
+  15 passed (29.7s)
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

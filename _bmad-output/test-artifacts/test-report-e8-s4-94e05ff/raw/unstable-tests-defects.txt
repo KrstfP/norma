@@ -1,0 +1,4 @@
+API-017 before: written - declared = -0.700 ms
+API-017 after:  written - declared = +0.000 ms
+API-001 before: 5006 mixed lines out of 40000
+API-001 after: 0 mixed lines out of 40000

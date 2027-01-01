@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefCallback } from "react";
+import { FmScale } from "@/components/FmScale";
 import { FrequencyField } from "@/components/FrequencyField";
+import { RadioSpectrogram } from "@/components/RadioSpectrogram";
 import { GainControl, ReceptionStatus } from "@/components/Reception";
 import { StationDisplay } from "@/components/StationDisplay";
 import { Slider } from "@/components/ui/slider";
@@ -19,6 +21,8 @@ interface RadioViewProps {
   /** Values asked for, while the receiver does not follow yet. */
   wantedStationHz: number | null;
   wantedGainDb: number | null;
+  /** Hands over the canvas of the spectrogram, which is drawn outside of React (AD-10). */
+  spectrogramRef: RefCallback<HTMLCanvasElement>;
   onStation(frequencyHz: number): void;
   onGain(gainDb: number): void;
 }
@@ -26,19 +30,26 @@ interface RadioViewProps {
 /** The radio. The volume and mute belong to this page, the rest to the backend (AD-19). */
 export function RadioView(props: RadioViewProps) {
   const { radio, receiver, live, sound, problem, refusal } = props;
-  const { wantedStationHz, wantedGainDb, onStation, onGain } = props;
+  const { wantedStationHz, wantedGainDb, spectrogramRef, onStation, onGain } = props;
+  const stationHz = radio.station_frequency_hz;
+  const received = receiver && {
+    lowHz: receiver.center_frequency_hz - receiver.sample_rate_hz / 2,
+    highHz: receiver.center_frequency_hz + receiver.sample_rate_hz / 2,
+  };
   return (
-    <div className="flex flex-col gap-3 p-3">
+    <div className="flex flex-1 flex-col gap-3 p-3">
       <div className="grid grid-cols-[1fr_300px] rounded-lg border bg-display-surface">
         <StationDisplay
-          frequencyHz={radio.station_frequency_hz}
+          frequencyHz={stationHz}
           stereo={live && radio.stereo_pilot}
           muted={live && sound.muted}
           name={radio.rds.name}
           text={radio.rds.text}
           refusal={refusal}
           problem={problem}
-        />
+        >
+          <FmScale stationHz={stationHz} received={received} live={live} onStation={onStation} />
+        </StationDisplay>
         <div className="grid content-center gap-4 border-l p-5.5">
           <div
             onKeyDown={(event) => {
@@ -50,7 +61,7 @@ export function RadioView(props: RadioViewProps) {
               label="Station"
               name="Fréquence de la station en MHz"
               digits={1}
-              frequencyHz={wantedStationHz ?? radio.station_frequency_hz}
+              frequencyHz={wantedStationHz ?? stationHz}
               disabled={!live}
               onRequest={onStation}
             />
@@ -89,11 +100,24 @@ export function RadioView(props: RadioViewProps) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        {live && receiver && <ReceptionStatus receiver={receiver} />}
+        {live && receiver && (
+          <>
+            <p className="text-muted-foreground">Clique sur un signal pour l'écouter</p>
+            <ReceptionStatus receiver={receiver} />
+          </>
+        )}
         <div className="ml-auto">
           <GainControl receiver={receiver} live={live} wantedDb={wantedGainDb} onGain={onGain} />
         </div>
       </div>
+      <RadioSpectrogram
+        canvasRef={spectrogramRef}
+        stationHz={stationHz}
+        receiver={receiver}
+        received={received}
+        live={live}
+        onStation={onStation}
+      />
     </div>
   );
 }

@@ -87,7 +87,8 @@ def test_1_1_api_017_lost_samples_are_counted() -> None:
     """[P1] E01-REQ-10"""
     with SdrLab(test_source=True) as app:
         time.sleep(1)
-        declared_s = time.time()
+        # The journal cuts its times to the millisecond: cut this one too before comparing.
+        declared_s = time.time_ns() // 1_000_000 / 1000
         app.command("lose 1000")
         time.sleep(3)
         entries = [e for e in app.journal("samples_lost") if e["stage"] == "source"]

@@ -40,6 +40,10 @@ export interface ReceiverState {
   gainDb: number;
   saturated?: boolean;
   lostSamples?: number;
+  /** Station of the radio: the mode is then `fm_radio`. */
+  stationHz?: number;
+  /** Why the SDR does not work. */
+  error?: { code: "absent" | "failed"; message: string } | null;
 }
 
 // Uneven steps, like a real receiver: the interface must read them, not assume them (AD-3).
@@ -58,6 +62,8 @@ export class MockBackend {
   readonly commands: Command[] = [];
   /** Message of the refusal given to the next commands, or null to accept them. */
   refusal: string | null = null;
+  /** Stations asked for, oldest first. */
+  readonly stations: number[] = [];
   private lineNumber = 0;
   private socket?: WebSocketRoute;
 
@@ -72,6 +78,7 @@ export class MockBackend {
       backend.socket = socket;
       backend.sendState();
     });
+    await page.routeWebSocket(/\/ws\/audio$/, () => {}); // open, and silent
     const heartbeat = setInterval(() => backend.sendState(), 1000);
     page.once("close", () => clearInterval(heartbeat));
     await openInterface(page);
@@ -93,6 +100,17 @@ export class MockBackend {
             },
           }));
     });
+    await page.route("**/api/radio/station", async (route) => {
+      expect(route.request().method()).toBe("PUT");
+      const command: { frequency_hz: number } = route.request().postDataJSON();
+      backend.stations.push(command.frequency_hz);
+      await (backend.refusal
+        ? route.fulfill({
+            status: 422,
+            json: { code: "frequency_out_of_range", message: backend.refusal },
+          })
+        : route.fulfill({ json: command }));
+    });
     await expect.poll(() => backend.socket !== undefined, "the page opens /ws").toBe(true);
     return backend;
   }
@@ -110,10 +128,11 @@ export class MockBackend {
   }
 
   private sendState(): void {
+    const { stationHz, error = null } = this.state;
     this.socket?.send(
       JSON.stringify({
         type: "state",
-        source: { kind: "simulated", error: null },
+        source: { kind: "simulated", error },
         center_frequency_hz: this.state.centerFrequencyHz,
         sample_rate_hz: 2_400_000,
         gain_db: this.state.gainDb,
@@ -124,8 +143,14 @@ export class MockBackend {
         },
         saturated: this.state.saturated ?? false,
         lost_samples: this.state.lostSamples ?? 0,
-        mode: "spectrum",
-        radio: null,
+        mode: stationHz ? "fm_radio" : "spectrum",
+        radio: stationHz
+          ? {
+              station_frequency_hz: stationHz,
+              stereo_pilot: false,
+              rds: { name: null, text: null },
+            }
+          : null,
       }),
     );
   }

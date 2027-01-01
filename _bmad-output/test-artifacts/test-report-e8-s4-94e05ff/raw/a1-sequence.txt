@@ -1,0 +1,9 @@
+Results of: npx playwright test radio-rds -g '8.3-E2E-00[12]'   (001, then 002, same browser worker)
+Transcribed from the terminal, 2027-01-01, 06:51 to 06:56 UTC.
+after story 8.4, as is                       001 passed (5.7s)   002 FAILED (23.8s)
+after story 8.4, radio-click before          001 passed (5.8s)   002 FAILED (23.8s)
+after story 8.4, sdr and sdr-recovery after  001 passed (5.7s)   002 FAILED (24.1s)
+after story 8.4, with the probe              001 passed (5.4s)   002 FAILED (23.9s)
+before story 8.4 (005461f), run 1            001 passed (4.0s)   002 passed (21.5s)
+before story 8.4 (005461f), run 2            001 passed (4.3s)   002 passed (21.3s)
+before story 8.4 (005461f), with the probe   001 passed (4.3s)   002 passed (21.5s)

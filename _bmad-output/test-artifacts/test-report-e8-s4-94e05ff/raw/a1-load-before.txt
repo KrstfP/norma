@@ -1,0 +1,111 @@
+== messages and journal
+1798786540274 TEST
+1798786540963 J {"time": "2027-01-01T06:55:40.962Z", "event": "app_started", "source": "simulated"}
+1798786541293 WS ws://sdrlab.test:38985/ws?page=537ec47ca98e5514c03d3af0c6ab948f&attempt=0
+1798786541294 S lost=0 null
+1798786541325 J {"time": "2027-01-01T06:55:41.311Z", "event": "display_opened", "page": "537ec47ca98e5514c03d3af0c6ab948f"}
+1798786541477 S lost=0 null
+1798786541684 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":false,"rds":{"name":null,"text":null}}
+1798786541779 WS ws://sdrlab.test:38985/ws/audio
+1798786541780 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":false,"rds":{"name":null,"text":null}}
+1798786541867 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786541989 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786542477 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786542976 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786543294 /ws binary=40 missing=0
+1798786543476 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786543558 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786543779 /ws/audio binary=42 missing=0
+1798786543978 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786544014 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Bonjour a tous"}}
+1798786544235 J {"time": "2027-01-01T06:55:44.231Z", "event": "display_interrupted", "page": "537ec47ca98e5514c03d3af0c6ab948f", "since": "2027-01-01T06:55:44.211Z"}
+1798786544244 WS ws://sdrlab.test:38985/ws?page=537ec47ca98e5514c03d3af0c6ab948f&attempt=1
+1798786544480 TEST
+1798786545153 J {"time": "2027-01-01T06:55:45.153Z", "event": "app_started", "source": "simulated"}
+1798786545507 WS ws://sdrlab.test:40165/ws?page=6d237569bfbc1c49788402cc493368a7&attempt=0
+1798786545521 S lost=0 null
+1798786545575 J {"time": "2027-01-01T06:55:45.573Z", "event": "display_opened", "page": "6d237569bfbc1c49788402cc493368a7"}
+1798786545708 S lost=0 null
+1798786546073 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":false,"rds":{"name":null,"text":null}}
+1798786546210 WS ws://sdrlab.test:40165/ws/audio
+1798786546210 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":false,"rds":{"name":null,"text":null}}
+1798786546211 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":false,"rds":{"name":null,"text":null}}
+1798786546395 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786546661 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":null,"text":null}}
+1798786546902 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786547164 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786547508 /ws binary=40 missing=0
+1798786547669 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786548166 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786548211 /ws/audio binary=43 missing=0
+1798786548667 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786549174 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786549507 /ws binary=40 missing=0
+1798786549672 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786550176 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786550211 /ws/audio binary=39 missing=0
+1798786550681 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786551175 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786551507 /ws binary=40 missing=0
+1798786551677 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786552184 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786552212 /ws/audio binary=41 missing=0
+1798786552678 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786553176 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786553508 /ws binary=40 missing=0
+1798786553681 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786554177 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":null}}
+1798786554212 /ws/audio binary=39 missing=0
+1798786554674 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786554689 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786555182 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786555509 /ws binary=40 missing=0
+1798786555681 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786556183 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786556212 /ws/audio binary=41 missing=0
+1798786556687 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786557185 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786557509 /ws binary=40 missing=0
+1798786557688 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786558187 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786558212 /ws/audio binary=40 missing=0
+1798786558688 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786559189 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786559510 /ws binary=40 missing=0
+1798786559690 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786560190 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786560212 /ws/audio binary=39 missing=0
+1798786560692 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786561190 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786561509 /ws binary=40 missing=0
+1798786561690 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786562194 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Les tests de SDR Lab envoient ce texte de 64 caracteres, entier."}}
+1798786562213 /ws/audio binary=41 missing=0
+1798786562374 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786562692 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786563193 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786563509 /ws binary=40 missing=0
+1798786563694 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786564194 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786564214 /ws/audio binary=39 missing=0
+1798786564695 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786565196 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786565509 /ws binary=40 missing=0
+1798786565697 S lost=0 {"station_frequency_hz":100000000,"stereo_pilot":true,"rds":{"name":"SDR LAB","text":"Voici un second message, aussi long, dont chaque partie differe!"}}
+1798786565784 J {"time": "2027-01-01T06:56:05.771Z", "event": "display_interrupted", "page": "6d237569bfbc1c49788402cc493368a7", "since": "2027-01-01T06:56:05.726Z"}
+1798786565806 WS ws://sdrlab.test:40165/ws?page=6d237569bfbc1c49788402cc493368a7&attempt=1
+== processor, top every 2 s
+1798786537 python=36.4% 
+1798786538 node-MainThread=130.0% python=40.0% 
+1798786540 python=100.0% python=40.0% node-MainThread=10.0% top=10.0% 
+1798786542 python=90.0% python=40.0% chrome-headless=40.0% claude=20.0% kworker/0:0-events=10.0% chrome-headless=10.0% top=10.0% 
+1798786544 python=100.0% python=54.5% chrome-headless=45.5% node-MainThread=36.4% chrome-headless=36.4% chrome-headless=18.2% top=9.1% 
+1798786545 python=109.1% python=81.8% chrome-headless=81.8% chrome-headless=63.6% chrome-headless=27.3% node-MainThread=9.1% chrome-headless=9.1% top=9.1% 
+1798786547 python=90.9% python=63.6% chrome-headless=45.5% node-MainThread=9.1% chrome-headless=9.1% chrome-headless=9.1% chrome-headless=9.1% 
+1798786549 python=72.7% python=63.6% ksoftirqd/2=9.1% chrome-headless=9.1% 
+1798786550 python=70.0% python=40.0% chrome-headless=20.0% node-MainThread=10.0% chrome-headless=10.0% chrome-headless=10.0% 
+1798786552 python=63.6% python=36.4% chrome-headless=18.2% chrome-headless=9.1% 
+1798786554 python=72.7% python=45.5% kworker/u17:0-brcmf_wq/mmc1:0001:1=9.1% chrome-headless=9.1% chrome-headless=9.1% 
+1798786556 python=80.0% python=60.0% chrome-headless=30.0% claude=10.0% chrome-headless=10.0% 
+1798786557 python=90.9% python=54.5% chrome-headless=9.1% top=9.1% 
+1798786559 python=63.6% python=45.5% node-MainThread=9.1% chrome-headless=9.1% chrome-headless=9.1% 

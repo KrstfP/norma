@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { FrequencyAxis } from "@/components/FrequencyAxis";
+import { besideMouse, type Hover, hoverOf } from "@/signal/hover";
 import type { ReceiverState, SpectrumLine } from "@/signal/messages";
 import type { Palette } from "@/signal/palettes";
 import { SignalPlot } from "@/signal/plot";
@@ -16,6 +17,8 @@ export interface SignalViewHandle {
   addLine(line: SpectrumLine): void;
   /** Forget every line: the next one starts a new picture. */
   clear(): void;
+  /** Show the history there too, until the returned function is called. */
+  addSpectrogram(canvas: HTMLCanvasElement): () => void;
 }
 
 interface SignalViewProps {
@@ -33,12 +36,6 @@ interface Drag {
   /** Frequency that the picture is centred on. */
   centerHz: number;
   released: boolean;
-}
-
-/** Place of the mouse, in whole CSS pixels from the left of the picture. */
-interface Hover {
-  pixel: number;
-  width: number;
 }
 
 /** The curve, the axis and the spectrogram. Dragging them changes the band on release. */
@@ -60,6 +57,7 @@ export function SignalView(props: SignalViewProps) {
     () => ({
       addLine: (line) => plot.current!.addLine(line),
       clear: () => plot.current!.clear(),
+      addSpectrogram: (canvas) => plot.current!.addSpectrogram(canvas),
     }),
     [],
   );
@@ -80,15 +78,7 @@ export function SignalView(props: SignalViewProps) {
     );
   }, [shownHover, centerFrequencyHz, sampleRateHz]);
 
-  const follow = (event: PointerEvent<HTMLElement>) => {
-    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    const pixel = Math.floor(event.clientX - left);
-    const y = event.clientY - top;
-    // While dragging, the mouse is still followed outside of the picture.
-    const inside = pixel >= 0 && pixel < width && y >= 0 && y < height;
-    setHover(inside ? { pixel, width } : null);
-  };
-
+  const follow = (event: PointerEvent<HTMLElement>) => setHover(hoverOf(event));
   const start = (event: PointerEvent<HTMLElement>) => {
     if (!live || !receiver || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -165,14 +155,8 @@ export function SignalView(props: SignalViewProps) {
         aria-label="Lecture"
         hidden={!shownHover}
         className="pointer-events-none absolute top-1.5 rounded bg-black/85 px-2 py-1 text-sm whitespace-nowrap tabular-nums"
-        style={shownHover ? besideLine(shownHover) : undefined}
+        style={shownHover ? besideMouse(shownHover) : undefined}
       />
     </div>
   );
-}
-
-/** Put the text on the side of the line that has the most room. */
-function besideLine({ pixel, width }: Hover) {
-  const gap = 8;
-  return pixel < width / 2 ? { left: pixel + 1 + gap } : { right: width - pixel + gap };
 }
