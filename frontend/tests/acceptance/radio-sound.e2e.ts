@@ -100,8 +100,7 @@ const expectEmpty = (page: Page, limit = EMPTY_LIMIT) =>
     )
     .toBe(0);
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-001 [P1] E08-REQ-44 Mono plays both channels on each side", async ({ page }) => {
+test("8.5-COMP-001 [P1] E08-REQ-44 Mono plays both channels on each side", async ({ page }) => {
   await listen(page, [[1_000, 0.2]], [[3_000, 0.2]]);
   await expect(button(page, "Mono")).toHaveAttribute("aria-pressed", "false");
   await steadyLevels(page, [1_000]);
@@ -129,8 +128,7 @@ test.skip("8.5-COMP-001 [P1] E08-REQ-44 Mono plays both channels on each side", 
   await expect.poll(separated, SETTING_LIMIT).toBe(true);
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-002 [P1] E08-REQ-45 MONO takes the place of STEREO", async ({ page }) => {
+test("8.5-COMP-002 [P1] E08-REQ-45 MONO takes the place of STEREO", async ({ page }) => {
   const backend = await listen(page, null);
   await expect(lamp(page, "STEREO")).toBeVisible();
   await expect(lamp(page, "MONO")).toBeHidden();
@@ -152,8 +150,7 @@ for (const [id, requirement, name, hz] of [
   ["003", "E08-REQ-46", "Graves", 60],
   ["004", "E08-REQ-47", "Aigus", 12_000],
 ] as const) {
-  // red: the sound settings are not implemented yet
-  test.skip(`8.5-COMP-${id} [P1] ${requirement} ${name} changes ${hz} Hz and not 1 kHz`, async ({
+  test(`8.5-COMP-${id} [P1] ${requirement} ${name} changes ${hz} Hz and not 1 kHz`, async ({
     page,
   }) => {
     const tones = [hz, 1_000];
@@ -182,8 +179,7 @@ for (const [id, requirement, name, hz] of [
   });
 }
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-005 [P1] E08-REQ-48 a double click puts one setting back to 0 dB", async ({
+test("8.5-COMP-005 [P1] E08-REQ-48 a double click puts one setting back to 0 dB", async ({
   page,
 }) => {
   await listen(page, [[60, 0.1], [12_000, 0.1]]);
@@ -208,8 +204,7 @@ test.skip("8.5-COMP-005 [P1] E08-REQ-48 a double click puts one setting back to 
     .toBeLessThanOrEqual(SAME_DB);
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-006 [P1] E08-REQ-49 the five settings are there after a reload", async ({ page }) => {
+test("8.5-COMP-006 [P1] E08-REQ-49 the five settings are there after a reload", async ({ page }) => {
   await listen(page, [[60, 0.1]], [[12_000, 0.1]]);
   await expect(slider(page, "Graves")).toBeVisible();
   await expectSettings(page, START);
@@ -263,8 +258,7 @@ for (const [what, stored, expected] of [
     { ...START, bass: -10, muted: true },
   ],
 ] as const) {
-  // red: the sound settings are not implemented yet
-  test.skip(`8.5-COMP-007 [P1] E08-REQ-49 the page opens with ${what} in its memory`, async ({ page }) => {
+  test(`8.5-COMP-007 [P1] E08-REQ-49 the page opens with ${what} in its memory`, async ({ page }) => {
     await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORE, stored]);
     await listen(page, null);
     await expect(slider(page, "Graves")).toBeVisible();
@@ -272,8 +266,7 @@ for (const [what, stored, expected] of [
   });
 }
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-008 [P1] E08-REQ-49 a page that is already open keeps its settings", async ({
+test("8.5-COMP-008 [P1] E08-REQ-49 a page that is already open keeps its settings", async ({
   page,
 }) => {
   await listen(page, null);
@@ -290,8 +283,7 @@ test.skip("8.5-COMP-008 [P1] E08-REQ-49 a page that is already open keeps its se
   await expectSettings(other, { ...START, bass: 10, mono: true });
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-009 [P1] E08-REQ-50 each sound raises its own bar, from left to right", async ({
+test("8.5-COMP-009 [P1] E08-REQ-50 each sound raises its own bar, from left to right", async ({
   page,
 }) => {
   const backend = await listen(page, [[100, 0.2]]);
@@ -313,8 +305,7 @@ test.skip("8.5-COMP-009 [P1] E08-REQ-50 each sound raises its own bar, from left
   }
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-010 [P1] E08-REQ-51 the peak stays above, then comes down", async ({ page }) => {
+test("8.5-COMP-010 [P1] E08-REQ-51 the peak stays above, then comes down", async ({ page }) => {
   const bar = barOf(1_000);
   // Loud enough to hold the peak above the line of the settings, which could hide it.
   const backend = await listen(page, [[1_000, 0.9]]);
@@ -348,8 +339,7 @@ test.skip("8.5-COMP-010 [P1] E08-REQ-51 the peak stays above, then comes down", 
   expect(peaks[bar] - heights[bar], "the peak is back on its bar").toBeLessThanOrEqual(1);
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-011 [P1] E08-REQ-52 the bars follow Graves, and neither Muet nor Volume", async ({
+test("8.5-COMP-011 [P1] E08-REQ-52 the bars follow Graves, and neither Muet nor Volume", async ({
   page,
 }) => {
   await listen(page, [[60, 0.1], [3_000, 0.1]]);
@@ -380,8 +370,7 @@ test.skip("8.5-COMP-011 [P1] E08-REQ-52 the bars follow Graves, and neither Muet
   expect(Math.abs((await heightOf(page, 3_000)) - before[1])).toBeLessThanOrEqual(1);
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-012 [P1] E08-REQ-53 no bar without any sound", async ({ page }) => {
+test("8.5-COMP-012 [P1] E08-REQ-53 no bar without any sound", async ({ page }) => {
   const backend = await listen(page, [[1_000, 0.5]]);
   await expect(analyser(page)).toBeVisible();
   await expect.poll(() => heightOf(page, 1_000), SETTING_LIMIT).toBeGreaterThan(3);
@@ -391,8 +380,7 @@ test.skip("8.5-COMP-012 [P1] E08-REQ-53 no bar without any sound", async ({ page
   await expectEmpty(page);
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-013 [P1] E08-REQ-53 no bar while the browser blocks the sound", async ({ page }) => {
+test("8.5-COMP-013 [P1] E08-REQ-53 no bar while the browser blocks the sound", async ({ page }) => {
   await blockSound(page);
   await listen(page, [[1_000, 0.5]]);
   await expect(button(page, LISTEN)).toBeVisible();
@@ -402,8 +390,7 @@ test.skip("8.5-COMP-013 [P1] E08-REQ-53 no bar while the browser blocks the soun
   await expect.poll(() => heightOf(page, 1_000), SETTING_LIMIT).toBeGreaterThan(3);
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-014 [P1] E08-REQ-54 the line shows Graves on the left and Aigus on the right", async ({
+test("8.5-COMP-014 [P1] E08-REQ-54 the line shows Graves on the left and Aigus on the right", async ({
   page,
 }) => {
   await listen(page, null); // it shows without any sound
@@ -436,8 +423,7 @@ test.skip("8.5-COMP-014 [P1] E08-REQ-54 the line shows Graves on the left and Ai
   await expectMoves([0, 0, -1], "Aigus -10");
 });
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-COMP-015 [P1] E08-REQ-55 the whole tab shows without scrolling", async ({ page }) => {
+test("8.5-COMP-015 [P1] E08-REQ-55 the whole tab shows without scrolling", async ({ page }) => {
   await listen(page, null);
   await expect(analyser(page)).toBeVisible();
   const seen = [
@@ -476,8 +462,7 @@ test.skip("8.5-COMP-015 [P1] E08-REQ-55 the whole tab shows without scrolling", 
 });
 
 for (const problem of ["the link is lost", "the SDR is missing"] as const) {
-  // red: the sound settings are not implemented yet
-  test.skip(`8.5-COMP-016 [P1] contract: the sound settings still work while ${problem}`, async ({
+  test(`8.5-COMP-016 [P1] contract: the sound settings still work while ${problem}`, async ({
     page,
   }) => {
     const backend = await listen(page, null);
@@ -496,8 +481,7 @@ for (const problem of ["the link is lost", "the SDR is missing"] as const) {
   });
 }
 
-// red: the sound settings are not implemented yet
-test.skip("8.5-E2E-001 [P1] E08-REQ-44 E08-REQ-45 E08-REQ-50 E08-REQ-53 a real backend, and an SDR that leaves", async ({
+test("8.5-E2E-001 [P1] E08-REQ-44 E08-REQ-45 E08-REQ-50 E08-REQ-53 a real backend, and an SDR that leaves", async ({
   page,
 }) => {
   const backend = new Backend(await freePort(), undefined, STATION);
