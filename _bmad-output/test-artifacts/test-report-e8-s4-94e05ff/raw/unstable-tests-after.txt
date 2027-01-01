@@ -1,0 +1,91 @@
+All checks passed!
+62 files already formatted
+3 passed, 19 deselected in 15.63s
+3 passed, 19 deselected in 15.64s
+3 passed, 19 deselected in 15.63s
+3 passed, 19 deselected in 15.57s
+3 passed, 19 deselected in 15.63s
+3 passed, 19 deselected in 15.57s
+3 passed, 19 deselected in 15.60s
+3 passed, 19 deselected in 15.13s
+3 passed, 19 deselected in 15.64s
+3 passed, 19 deselected in 15.59s
+== whole files that read the corrected code
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /home/christophe/norma/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/christophe/norma/backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 68 items
+
+tests/acceptance/test_journal.py::test_1_1_api_014_an_interruption_is_recorded_while_it_lasts PASSED [  1%]
+tests/acceptance/test_journal.py::test_1_1_api_015_the_resumption_is_recorded PASSED [  2%]
+tests/acceptance/test_journal.py::test_1_1_api_016_closing_the_page_is_not_an_interruption PASSED [  4%]
+tests/acceptance/test_journal.py::test_1_1_api_017_lost_samples_are_counted PASSED [  5%]
+tests/acceptance/test_sdr.py::test_2_1_api_001_the_fm_band_is_received_from_the_start_with_the_lowest_gain PASSED [  7%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[98850400] PASSED [  8%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[99999000] PASSED [ 10%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[100600000] PASSED [ 11%]
+tests/acceptance/test_sdr.py::test_2_1_api_002_a_carrier_is_shown_at_its_frequency[101150700] PASSED [ 13%]
+tests/acceptance/test_sdr.py::test_2_1_api_003_one_percent_of_losses_during_60_s_is_counted PASSED [ 14%]
+tests/acceptance/test_sdr.py::test_2_1_api_004_a_late_delivery_that_is_caught_up_is_not_a_loss PASSED [ 16%]
+tests/acceptance/test_sdr.py::test_2_1_api_005_a_new_band_tunes_the_sdr_and_keeps_the_station_in_place PASSED [ 17%]
+tests/acceptance/test_sdr.py::test_2_1_api_006_a_frequency_just_out_of_the_limits_of_the_sdr_is_refused PASSED [ 19%]
+tests/acceptance/test_sdr.py::test_2_1_api_007_the_gain_is_one_of_those_of_the_sdr PASSED [ 20%]
+tests/acceptance/test_sdr.py::test_2_1_api_008_the_frequency_shown_is_the_active_one_not_the_one_asked PASSED [ 22%]
+tests/acceptance/test_sdr.py::test_2_1_api_009_no_line_mixes_two_settings_even_with_samples_still_waiting PASSED [ 23%]
+tests/acceptance/test_sdr.py::test_2_1_api_010_a_setting_refused_by_the_sdr_keeps_the_former_one[command0] PASSED [ 25%]
+tests/acceptance/test_sdr.py::test_2_1_api_010_a_setting_refused_by_the_sdr_keeps_the_former_one[command1] PASSED [ 26%]
+tests/acceptance/test_sdr.py::test_2_1_api_011_the_alert_starts_at_one_percent_of_the_raw_samples_of_the_sdr PASSED [ 27%]
+tests/acceptance/test_sdr.py::test_2_1_api_012_the_fallback_rate_gives_right_frequencies PASSED [ 29%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_001_the_application_starts_without_a_working_sdr[unplug-error0] PASSED [ 30%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_001_the_application_starts_without_a_working_sdr[fail <LIBUSB_ERROR_BUSY (-6)>: "Resource busy" \xe9 & 100 %-error1] PASSED [ 32%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_002_an_sdr_that_sends_nothing_more_is_in_error PASSED [ 33%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_003_an_sdr_unplugged_during_the_reception_is_announced[unplug] PASSED [ 35%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_003_an_sdr_unplugged_during_the_reception_is_announced[unplug silently] PASSED [ 36%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_004_a_command_without_sdr_is_refused_and_changes_nothing[unplug] PASSED [ 38%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_004_a_command_without_sdr_is_refused_and_changes_nothing[fail <LIBUSB_ERROR_BUSY (-6)>: "Resource busy" \xe9 & 100 %] PASSED [ 39%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_005_the_sdr_comes_back_with_its_last_settings_twice[unplug] PASSED [ 41%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_005_the_sdr_comes_back_with_its_last_settings_twice[unplug silently] PASSED [ 42%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_005_the_sdr_comes_back_with_its_last_settings_twice[fail <LIBUSB_ERROR_BUSY (-6)>: "Resource busy" \xe9 & 100 %] PASSED [ 44%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_005_the_sdr_comes_back_with_its_last_settings_twice[mute] PASSED [ 45%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_006_each_new_cause_is_written_once PASSED [ 47%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_007_an_outage_of_30_s_is_two_events_of_the_source[absent] PASSED [ 48%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_008_an_outage_interrupts_the_display_once[absent] PASSED [ 50%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_009_the_time_without_sdr_is_not_a_loss[absent] PASSED [ 51%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_007_an_outage_of_30_s_is_two_events_of_the_source[failed] PASSED [ 52%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_008_an_outage_interrupts_the_display_once[failed] PASSED [ 54%]
+tests/acceptance/test_sdr_recovery.py::test_2_2_api_009_the_time_without_sdr_is_not_a_loss[failed] PASSED [ 55%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_001_the_application_starts_with_the_spectrum PASSED [ 57%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_002_the_radio_opens_on_the_last_station PASSED [ 58%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_003_every_page_follows_the_mode PASSED [ 60%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_004_asking_for_the_active_mode_changes_nothing PASSED [ 61%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_005_the_radio_is_refused_without_sdr PASSED [ 63%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_006_the_radio_is_refused_when_the_sdr_refuses_the_band PASSED [ 64%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_007_the_radio_is_refused_at_another_sample_rate[2048000] PASSED [ 66%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_007_the_radio_is_refused_at_another_sample_rate[960000] PASSED [ 67%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_008_a_station_out_of_the_fm_band_is_refused PASSED [ 69%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[150000-False] PASSED [ 70%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-150000-False] PASSED [ 72%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[1000000-False] PASSED [ 73%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-1000000-False] PASSED [ 75%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[0-True] PASSED [ 76%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[149999-True] PASSED [ 77%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-149999-True] PASSED [ 79%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[1000001-True] PASSED [ 80%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[-1000001-True] PASSED [ 82%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_009_the_band_moves_only_when_the_station_needs_it[3000000-True] PASSED [ 83%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_010_a_new_station_in_the_band_keeps_it PASSED [ 85%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_011_the_radio_chooses_the_band_alone PASSED [ 86%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_012_a_station_needs_the_radio PASSED [ 88%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_013_the_radio_applies_a_gain_of_the_sdr PASSED [ 89%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_014_a_malformed_command_is_refused PASSED [ 91%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_015_the_sound_goes_only_to_known_origins PASSED [ 92%]
+tests/acceptance/test_radio_commands.py::test_8_2_api_016_no_sound_without_the_radio PASSED [ 94%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_030_the_station_returns_with_the_sdr[unplug-error0] PASSED [ 95%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_030_the_station_returns_with_the_sdr[fail <LIBUSB_ERROR_PIPE (-9)>: "Pipe error" \xe9 & 100 %-error1] PASSED [ 97%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_031_commands_while_the_sdr_is_missing PASSED [ 98%]
+tests/acceptance/test_radio_failures.py::test_8_2_api_032_a_refused_station_keeps_the_former_one PASSED [100%]
+
+======================== 68 passed in 428.20s (0:07:08) ========================

@@ -1,0 +1,14 @@
+Thu 31 Dec 21:17:48 UTC 2026
+Linux pi5-rf 6.18.65+rpt-rpi-2712 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+94e05ff09171ec9533a84b7c3049ad7c4f20501a
+ 22:17:48 up 10 min,  2 users,  load average: 0.61, 0.36, 0.17
+temp=51.0'C
+throttled=0x0
+sdrlab 572ed70f813c Up 7 minutes
+SDRLAB_ALLOWED_HOSTS=pi5-rf.local:8000,pi5-rf:8000,192.168.1.54:8000,localhost:8000
+SDRLAB_SOURCE=rtlsdr
+SDRLAB_STATIC_DIR=/app/static
+Thu 31 Dec 21:39:57 UTC 2026
+ 22:39:57 up 33 min,  3 users,  load average: 0.38, 0.78, 1.21
+temp=49.9'C
+throttled=0x0
