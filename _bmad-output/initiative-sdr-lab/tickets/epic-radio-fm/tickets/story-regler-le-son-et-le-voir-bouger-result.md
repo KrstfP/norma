@@ -1,7 +1,7 @@
 ---
 title: "Régler le son et le voir bouger"
 ticket: 5
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "270556738e6bc1c79edfbd52405debf664fdbf3e"
@@ -10,6 +10,8 @@ baseline_revision: "270556738e6bc1c79edfbd52405debf664fdbf3e"
 # Régler le son et le voir bouger : compte rendu
 
 L'onglet Radio a les réglages Graves, Aigus et Mono, et l'analyseur du son. Le navigateur garde les cinq réglages. Le backend ne change pas.
+
+Le sponsor a accepté la story après son essai du 2027-01-01 (« tout est bon », sans relevé détaillé), et l'a close le 2027-01-02. [Rapport de Tess](../../../../test-artifacts/test-report-e8-s5-40ee8cc/test-report-e8-s5-40ee8cc.md) sur le commit `40ee8cc` : toutes les exigences de la story réussissent. `8.3-E2E-002` échoue quand le navigateur tourne sur le Pi : c'est l'anomalie `e8-s4-94e05ff-A1`, déjà classée sans correction.
 
 ## Verification & AC Proof
 
@@ -30,8 +32,8 @@ Exécutions du 2027-01-01 sur le Pi 5, sur le code final. Les tests cités sont 
 | E08-REQ-54 | `radio/analyser.ts:52`, `radio/analyser.ts:102` | 8.5-COMP-014 | Réussi |
 | E08-REQ-55 | `components/StationDisplay.tsx:97` | 8.5-COMP-015 | Réussi |
 | Contrat : sans liaison ou sans SDR | `components/RadioView.tsx:66` | 8.5-COMP-016 (deux cas) | Réussi |
-| INV-4 | Frontend seul | Toutes les suites, sans SDR ni pilote | 8.3-E2E-002 échoue sur le Pi, voir plus bas. CI NOT VERIFIED : branche non poussée |
-| Verify | Chaîne complète | Vraie clé et vraies stations, à l'oreille | NOT VERIFIED : essai du sponsor |
+| INV-4 | Frontend seul | Toutes les suites, sans SDR ni pilote | 8.3-E2E-002 échoue sur le Pi, voir plus bas. CI réussie sur `main`, déclarée par le sponsor le 2027-01-02 |
+| Verify | Chaîne complète | Vraie clé et vraies stations, à l'oreille | Accepté par le sponsor le 2027-01-01, sans relevé détaillé |
 
 | Suite | Résultat |
 |---|---|
@@ -49,7 +51,7 @@ Le texte RDS de 64 caractères ne s'affiche pas en 20 s. Le test échoue dans la
 
 ## Review
 
-Niveau `medium`, par un relecteur indépendant en lecture seule. Aucun défaut trouvé, aucune remarque rejetée. Tous les fichiers confiés ont été relus. Une observation est reprise dans « Essai du sponsor » : la saturation.
+Niveau `medium`, par un relecteur indépendant en lecture seule. Aucun défaut trouvé, aucune remarque rejetée. Tous les fichiers confiés ont été relus. Une observation : avec Graves ou Aigus à +10 et un volume fort, le son peut saturer, dès un volume de 57 environ sur un son grave au maximum. Un limiteur est possible si cela gêne.
 
 ## Rulings
 
@@ -60,8 +62,4 @@ Niveau `medium`, par un relecteur indépendant en lecture seule. Aucun défaut t
 
 ## Reste à faire
 
-- **Tess :** retirer les marqueurs `skip`, puis valider.
-- **Essai du sponsor,** sur son Mac :
-  - régler les graves et les aigus à l'oreille, et juger la hauteur des barres ;
-  - changer Mono pendant l'écoute : aucun clic ne doit s'entendre, ce que les tests ne mesurent pas ;
-  - monter Graves ou Aigus à +10 avec un volume fort. Le son peut saturer : sur un son grave au maximum, dès un volume de 57 environ. Un limiteur est possible si cela gêne.
+Rien.

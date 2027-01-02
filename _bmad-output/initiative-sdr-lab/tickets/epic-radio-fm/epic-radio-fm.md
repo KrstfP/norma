@@ -8,6 +8,7 @@ invariants: ["INV-2", "INV-3", "INV-4", "INV-5", "INV-7"]
 sources: ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md"]
 companions: ["_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/arch-epic-radio-fm/arch-epic-radio-fm.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/ux-epic-radio-fm.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/EXPERIENCE.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/DESIGN.md", "_bmad-output/initiative-sdr-lab/tickets/epic-radio-fm/ux-epic-radio-fm/mockups/key-radio.html", "_bmad-output/arch-sdr-lab/arch-spine-sdr-lab.md", "_bmad-output/arch-sdr-lab/contrat-interface.md", "_bmad-output/ux-spectre/EXPERIENCE.md"]
 after: []
+status: done
 refined: true
 risk: high
 ---
@@ -167,6 +168,7 @@ Les textes exacts, l'aspect et les valeurs détaillées sont dans l'[UX](ux-epic
 - Decision: 2026-12-29 — S2 peut être codée avant l'essai S1 ; sa vérification finale se fait sur le Pi 5, installé pendant S1.
 - Decision: 2026-12-30 — essai S1 validé (sponsor) : le Pi 5 tient la radio FM et toute la FFT ; garder `SDRLAB_FFTS_PER_LINE=59` et 2,4 Méch/s. Le prototype demande 20,9 % d'un cœur ; estimation avec l'application réelle : environ 31 %, sans le décodage RDS.
 - Decision: 2026-12-30 — contrat d'interface de la radio validé (sponsor) : mode, station, son et écran. Le navigateur confirme chaque paquet de son ; la radio demande au moins 1,2 Méch/s.
+- Decision: 2027-01-02 — epic clos par le sponsor, avec trois réserves. L'heure de radio à 1 % de pertes au plus (E08-REQ-34) n'est pas démontrée : essai abandonné le 2026-12-31 ; la plus longue mesure avec la vraie clé est de 10 minutes sans perte, avant l'ajout du RDS. L'anomalie `e8-s3-237dd24-A1`, des échecs passagers de lecture de la vraie clé, reste ouverte, à traiter à part. La reprise après débranchement de la vraie clé repose sur la déclaration du sponsor ; seul le pilote simulé la prouve.
 - Assumption: S3 vérifie la charge réelle pendant une heure avec 1 % de pertes au plus, le seuil de OKR-4. Le prototype ne compte pas le décodage du RDS.
 - Assumption: les valeurs non confirmées de l'architecture et de l'UX sont listées dans leurs sections « Assumptions » ; elles se règlent à l'oreille sur le Pi.
 - Assumption: le RDS peut manquer alors que le son est audible, sur une station faible.
